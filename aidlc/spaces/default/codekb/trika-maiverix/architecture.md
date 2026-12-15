@@ -15,38 +15,44 @@ Monolithic Next.js App — single deployable, all pages and API routes co-locate
 ```mermaid
 flowchart TD
     Browser["Browser (Client)"]
+    Landing["LandingPage /\n(boilerplate)"]
     GuidePage["GuidePage\n/upload/guide"]
     UploadPage["UploadPage\n/upload"]
     ReportPage["ReportPage\n/report"]
     AnalyzeAPI["API Route\nPOST /api/analyze"]
+    CameraCapture["lib/cameraCapture"]
     FaceCheck["lib/faceCheck\n(MediaPipe FaceDetector)"]
     ResizeImage["lib/resizeImage\n(OffscreenCanvas)"]
     QualityMessages["lib/qualityMessages\n(error strings)"]
     SessionStorage["sessionStorage\ndf_analysis key"]
     ExternalCDN["External CDN/GCS\nMediaPipe WASM + TFLite"]
 
-    Browser --> GuidePage
+    Browser --> Landing
+    Landing -.-> GuidePage
+    Landing -.-> UploadPage
     GuidePage --> UploadPage
+    UploadPage --> CameraCapture
     UploadPage --> FaceCheck
     UploadPage --> ResizeImage
     UploadPage --> QualityMessages
     FaceCheck --> ExternalCDN
     UploadPage --> AnalyzeAPI
-    AnalyzeAPI --> SessionStorage
+    UploadPage --> SessionStorage
     SessionStorage --> ReportPage
+    ReportPage -.-> GuidePage
 ```
 
-Text fallback: Browser navigates Guide → Upload. Upload page calls lib/faceCheck (which lazy-loads MediaPipe from CDN) then lib/resizeImage, then POSTs to /api/analyze. The JSON response is stored in sessionStorage. Report page reads sessionStorage to render.
+Text fallback: Browser navigates Guide → Upload (the landing page links nowhere useful yet; `/upload` and `/upload/guide` are directly reachable by URL). Upload page offers camera capture (`lib/cameraCapture`) or file choice, calls lib/faceCheck (lazy-loads MediaPipe from CDN) then lib/resizeImage, then POSTs to /api/analyze. The JSON response is written to sessionStorage by UploadPage. Report page reads sessionStorage to render and links back to the guide page (dotted edges: navigation links with no gate).
 
 ### Data Flow
 
-1. User lands on /upload/guide — static instructions.
-2. User picks a file (or will pick camera — intent of this AI-DLC run). `handleFileChange` validates size (≤10 MB) and creates a local object URL for preview.
-3. On submit: `checkFace` (MediaPipe, lazy import) validates face count. If ok: `resizeImage` (OffscreenCanvas) scales to 1024 px max.
+1. User lands on /upload/guide — static instructions, including the sentence "Your photo is used only for analysis and is not stored after this session." (`app/upload/guide/page.tsx:42-44`).
+2. User picks a file or opens the camera; both paths end in `handleFile` (`app/upload/page.tsx:36`), which validates size (≤10 MB) and creates a local object URL for preview.
+3. On submit (`handleSubmit`, line 97): `checkFace` (MediaPipe, lazy import) validates face count. If ok: `resizeImage` scales to 1024 px max.
 4. `fetch POST /api/analyze` with `multipart/form-data` containing the resized JPEG blob.
-5. API route returns JSON matching the section 8 contract. Response stored in `sessionStorage['df_analysis']`.
+5. API route returns JSON matching the section 8 contract. Response stored in `sessionStorage['df_analysis']` (`app/upload/page.tsx:134`), written before the `usable` check, so unusable-photo results persist too.
 6. If `photo_quality.usable` is true, router pushes to /report.
-7. /report reads sessionStorage and renders skin type, concerns, severity badges, sensitivity flags, disclaimer, and optional dermatologist banner.
+7. /report reads `df_analysis` (`app/report/page.tsx:27`) and renders skin type, concerns, severity badges, sensitivity flags, disclaimer (lines 108-110), and optional dermatologist banner. With empty sessionStorage it shows "No analysis found" — the only guarded page.
 
 ### Key Design Decisions
 
@@ -59,16 +65,27 @@ Text fallback: Browser navigates Guide → Upload. Upload page calls lib/faceChe
 | API route stub with `?fail=quality` | Allows full flow to run before real vision AI is integrated |
 | Singleton MediaPipe detector | Acceptable for single-user browser context; ponytail comment marks it |
 
+### Consent Hook Points (for the photo-consent-page intent)
+
+No consent logic exists. There is no gating between any pages. Natural hook points:
+
+- New `app/consent/page.tsx`: client component in the existing Tailwind, `max-w-sm` layout style (as `app/upload/guide/page.tsx`), `data-testid` on controls, dark-mode `dark:` pairs on buttons.
+- A consent flag in `sessionStorage`, matching the `df_analysis` pattern. `sessionStorage` is browser-only, so the check must be in a client component or effect, never a server component.
+- Guard in `app/upload/guide/page.tsx` (a server component with no client logic today) and in `app/upload/page.tsx`, the real capture and upload boundary: `handleOpenCamera` (line 55; `getUserMedia` is itself a capture of personal data), the file chooser, and `handleSubmit` (line 97).
+- Entry links to re-point at `/consent`: landing CTA (`app/page.tsx`), guide "Back" link (to `/`), and report "Start over" / "Analyse another photo" links (to `/upload/guide`), which bypass consent unless consent is remembered or gated.
+- Server side: `/api/analyze` has no consent check, so consent would be client-side only; a server-side record or header would need a new contract.
+
 ### Improvement Opportunities
 
 - Replace sessionStorage hand-off with URL param or server-side session for resilience to direct navigation.
-- Add CDN fallback or local copy of MediaPipe WASM for offline/poor-network scenarios.
+- Add CDN fallback or local copy of MediaPipe WASM for offline/poor-network scenarios; pin the `@latest` CDN URL.
 - Add zod validation of API response in the client (task A1).
 - Introduce a consent gate before /upload/guide (task C1).
+- Move the `df_analysis` write after the `usable` check so unusable photos do not persist analysis data.
 
 ## Interaction Diagrams
 
-### Photo Upload and Analysis Flow
+### Photo Upload and Analysis Flow (current, no consent)
 
 ```mermaid
 sequenceDiagram
@@ -81,8 +98,8 @@ sequenceDiagram
     participant SS as sessionStorage
     participant RP as ReportPage
 
-    U->>UP: selects file
-    UP->>UP: validate size ≤10 MB
+    U->>UP: selects file or opens camera
+    UP->>UP: handleFile, validate size ≤10 MB
     UP->>FC: checkFace(file) [lazy import]
     FC->>CDN: load WASM + TFLite model (first call)
     CDN-->>FC: model ready
@@ -105,4 +122,4 @@ sequenceDiagram
     end
 ```
 
-Text fallback: User selects file → UploadPage validates size → calls checkFace (lazy-loading MediaPipe from CDN on first call) → if face ok, resizes image → POSTs to /api/analyze → stores result in sessionStorage → navigates to /report which reads sessionStorage and renders the report. Any failure at face-check or quality-check shows an inline error with retry.
+Text fallback: User selects a file or opens the camera → UploadPage validates size → calls checkFace (lazy-loading MediaPipe from CDN on first call) → if face ok, resizes image → POSTs to /api/analyze → stores result in sessionStorage → navigates to /report which reads sessionStorage and renders the report. Any failure at face-check or quality-check shows an inline error with retry. No step checks consent.

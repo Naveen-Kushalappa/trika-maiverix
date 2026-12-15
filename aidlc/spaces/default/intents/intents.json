@@ -6,5 +6,13 @@
     "scope": "express",
     "status": "in-flight",
     "request": "bf853502"
+  },
+  {
+    "uuid": "01a27a9c-2972-73a2-b3b0-f327f9b2ea56",
+    "slug": "photo-consent-page",
+    "dirName": "261215-photo-consent-page",
+    "scope": "express",
+    "status": "complete",
+    "request": "c9944a18"
   }
 ]

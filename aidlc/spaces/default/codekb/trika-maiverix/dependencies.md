@@ -5,7 +5,7 @@
 | Package | Version | License | Used in |
 |---|---|---|---|
 | next | 16.5.1 | MIT | Entire application framework |
-| react | 19.3.1 | MIT | All client and server components |
+| react | 19.3.1 | MIT | All components |
 | react-dom | 19.3.1 | MIT | DOM rendering |
 | @mediapipe/tasks-vision | ^1.4.0 | Apache-2.0 | lib/faceCheck.ts (dynamic import, browser-only) |
 
@@ -13,59 +13,45 @@
 
 | Package | Version | Purpose |
 |---|---|---|
-| tailwindcss | 4.3.3 | CSS utility framework |
-| @tailwindcss/turbopack | 4.3.3 | Turbopack CSS loader for Tailwind |
+| tailwindcss, @tailwindcss/turbopack | 4.3.3 | CSS utilities and Turbopack loader |
 | typescript | ^5 | Type checking |
-| eslint | ^10 | Linting |
-| eslint-config-next | 16.5.1 | ESLint preset for Next.js |
-| @types/node | ^20 | Node.js types |
-| @types/react | ^19 | React types |
-| @types/react-dom | ^19 | React DOM types |
+| eslint, eslint-config-next | ^10, 16.5.1 | Linting |
+| @types/node, @types/react, @types/react-dom | ^20, ^19, ^19 | Type definitions |
 
 ## Internal Cross-Module Dependencies
 
 ```
 app/upload/page.tsx
+  → lib/cameraCapture.ts    (camera path)
   → lib/faceCheck.ts        (dynamic import on submit)
   → lib/resizeImage.ts      (direct import)
   → lib/qualityMessages.ts  (direct import)
   → next/navigation         (useRouter)
+  ⇄ sessionStorage['df_analysis'] (write) → app/report/page.tsx (read)
 
-app/report/page.tsx
-  → next/link
-
-app/upload/guide/page.tsx
-  → next/link
-
-app/api/analyze/route.ts
-  → next/server (NextRequest type only)
-
-lib/faceCheck.ts
-  → @mediapipe/tasks-vision (dynamic import)
-  → (browser globals: URL, Image, HTMLImageElement)
-
-lib/resizeImage.ts
-  → (browser globals: createImageBitmap, OffscreenCanvas)
-
-lib/qualityMessages.ts
-  → (no imports — constants only)
+app/report/page.tsx, app/upload/guide/page.tsx → next/link
+app/api/analyze/route.ts → next/server (NextRequest type only)
+lib/faceCheck.ts → @mediapipe/tasks-vision, browser globals
+lib/resizeImage.ts → createImageBitmap, OffscreenCanvas
+lib/qualityMessages.ts → none
 ```
 
-## Runtime-Only External Resources (not npm packages)
+Navigation links (no data dependency): report → `/upload/guide` ("Start over", "Analyse another photo"); guide → `/` ("Back") and `/upload`. A new consent page adds links into and out of these edges (see `architecture.md`, Consent Hook Points).
 
-- MediaPipe WASM runtime: `cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/wasm`
-- BlazeFace TFLite model: `storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite`
-- Google Fonts (Geist, Geist Mono): loaded via `next/font/google` at build time
+## Runtime-Only External Resources
+
+- MediaPipe WASM: `cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/wasm`
+- BlazeFace TFLite: `storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite`
+- Google Fonts (Geist, Geist Mono) via `next/font/google` at build time
 
 ## Planned Dependencies (not yet added)
 
-Per SPEC.md and PLAN.md:
-- `zod` — for schema validation of API contract (task A1)
-- Vision AI provider SDK (open decision #2 in SPEC §16) — for real `/api/analyze`
-- LLM provider SDK — for `summary` generation (task A4) and product explanations (task B4)
+- `zod` — API contract validation (task A1)
+- Vision AI provider SDK (open decision #2, SPEC §16) and LLM SDK (tasks A4, B4)
+- None required for consent; the project avoids new dependencies (SPEC §15). DOM test tooling would be a new dependency.
 
 ## Security Notes
 
-- No API keys are present in the codebase; `.env.local` is gitignored.
-- `@mediapipe/tasks-vision` is loaded from an external CDN at runtime — network unavailability blocks face detection. No integrity check (SRI hash) on the CDN resource.
-- No known security advisories flagged by inspection; dependency count is minimal.
+- No API keys in the codebase; `.env.local` is gitignored.
+- CDN resources are loaded unpinned (`@latest`) and without SRI; network loss blocks face detection.
+- `/api/analyze` is unauthenticated and consent-unaware.

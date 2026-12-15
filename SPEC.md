@@ -287,3 +287,15 @@ Record where AI drove and where Maverix decided. One line per decision.
 - [ ] Face diagram vs overlay on the user's own photo for the report
 - [ ] Our one differentiator vs existing skin-analysis apps (pin down after a 1-hour competitor scan)
 - [ ] Who presents which part on Friday
+| Requirements | | | |
+| Design | | | |
+| Code | | | |
+| Tests | | | |
+
+## 16. Open decisions
+
+- [ ] Tech stack (section 7)
+- [ ] Which vision AI provider/model, and confirm its data-retention terms
+- [ ] Face diagram vs overlay on the user's own photo for the report
+- [ ] Our one differentiator vs existing skin-analysis apps (pin down after a 1-hour competitor scan)
+- [ ] Who presents which part on Friday

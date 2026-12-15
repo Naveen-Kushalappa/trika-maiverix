@@ -13,6 +13,16 @@ AIDLC feature build command for the Daily Face / Maverix hackathon project.
 - `--depth comprehensive` (default): ask all meaningful clarifying questions at each stage
 - `--depth lite`: one key question per stage, move faster
 
+## Current repo state (update after each feature)
+
+Done (commit faeef00): US-2 guided upload (front photo only, resize to 1024px), US-3 face-count check via `FaceDetector`, report page against stub, unit tests for `lib/qualityMessages` and `lib/resizeImage`. `/api/analyze` is a stub (`?fail=quality` for the error case); analysis passes to `/report` via `sessionStorage`.
+
+Not started: US-1 consent, landing page, zod contract (`lib/contract.ts`), real vision analysis, face-zone overlay (`FaceLandmarker`), catalogue, matching rules, `/api/recommend`, recommendations UI, stretch US-7.
+
+Settled decisions: Next.js 16 / TypeScript / Tailwind v4; `FaceDetector` for the quality gate; side photos deferred. Still open: vision provider, report face diagram vs overlay, differentiator, presenters (SPEC.md section 16).
+
+Task breakdown and owners: see `PLAN.md` / `tasks.csv` (task IDs like A3, B4 map to stories).
+
 ## Stages
 
 Work through these in order. At each stage, ask questions and **wait for answers** before moving on.

@@ -33,7 +33,7 @@ export default function ReportPage() {
       <main className="flex flex-1 flex-col items-center justify-center px-6 py-16">
         <p className="text-zinc-500 dark:text-zinc-400 text-sm">
           No analysis found.{' '}
-          <Link href="/upload/guide" className="underline">Start over</Link>
+          <Link href="/consent" className="underline">Start over</Link>
         </p>
       </main>
     );
@@ -111,7 +111,7 @@ export default function ReportPage() {
 
         {/* Retake */}
         <Link
-          href="/upload/guide"
+          href="/consent"
           className="flex h-11 w-full items-center justify-center rounded-full border border-zinc-200 text-sm text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800 transition-colors"
         >
           Analyse another photo

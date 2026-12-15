@@ -54,12 +54,21 @@ export default function UploadPage() {
 
   async function handleOpenCamera() {
     try {
-      const stream = await openCamera(videoRef.current!);
-      streamRef.current = stream;
+      // The <video> only mounts in 'camera' status, so render it before attaching the stream.
       setError(null);
       setStatus('camera');
-    } catch {
-      setError('Could not open camera. Please allow camera access and try again.');
+      await new Promise(requestAnimationFrame);
+      streamRef.current = await openCamera(videoRef.current!);
+    } catch (e) {
+      console.error('openCamera failed', e);
+      stopStream(streamRef.current);
+      streamRef.current = null;
+      const denied = e instanceof DOMException && e.name === 'NotAllowedError';
+      setError(
+        denied
+          ? 'Camera access is blocked. Allow it in your browser settings and try again.'
+          : 'Could not open camera. Please check that no other app is using it and try again.',
+      );
       setStatus('error');
     }
   }

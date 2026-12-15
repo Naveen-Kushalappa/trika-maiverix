@@ -1,0 +1,34 @@
+ID,Day,Task,Owner,Depends,Status
+A1,Tue,Zod contract + TS types + mock JSON,Naveen,,To do
+A2,Tue,Pick vision provider + retention terms + .env.example,Naveen,,To do
+B1,Tue,Catalogue types + skeleton JSON + validator script,Jayaprakash,A1,To do
+B2,Tue,Concern-to-ingredient map module,Mahantha,A1,To do
+C1,Tue,Consent page + gate (US-1),Sivasankari,,To do
+C2,Tue,Replace default landing page,Sivasankari,C1,To do
+D1,Tue,Spike FaceLandmarker in browser,Aravind,,To do
+E1,Tue,Deploy stub to public URL,Jayaprakash,,To do
+P1,Tue,Competitor scan + differentiator,Naveen,,To do
+A3,Wed,Real /api/analyze (validate + retry once),Naveen,"A1,A2",To do
+A4,Wed,LLM summary in analyze,Naveen,A3,To do
+A5,Wed,Wire quality-fail + API errors in upload UI,Naveen,A3,To do
+B3,Wed,Pure matching functions + node tests,Mahantha,"A1,B2",To do
+B4,Wed,/api/recommend + LLM why + fallback,Mahantha,"B3,B1",To do
+B5,Wed,Fill 30-50 product catalogue,Jayaprakash,B1,To do
+B6,Wed,Explanation guard for ingredient mentions,Jayaprakash,B4,To do
+D2,Wed,FaceLandmarker zone overlay,Aravind,"D1,A1",To do
+D3,Wed,Report page with overlay + mobile polish,Aravind,D2,To do
+C3,Wed,Recommendations page + budget selector,Sivasankari,A1,To do
+C4,Wed,Report-to-recommendations navigation,Sivasankari,C3,To do
+I1,Wed night,Integration on deployed URL,Naveen + all,"A3,B4,D3,C4",To do
+S1,Wed night,Stretch: AM/PM routine,Mahantha/Sivasankari,I1,To do
+T-A,Thu,T1 repeatability script,Jayaprakash,I1,To do
+T-B,Thu,T2 skin-tone volunteer test,Sivasankari,I1,To do
+T-C,Thu,T3 bad photo cases,Aravind,I1,To do
+T-D,Thu,T4/T5 automated rule + explanation tests,Mahantha,I1,To do
+T-E,Thu,T6 severe image derma banner,Aravind,I1,To do
+T-F,Thu,T7 Android Chrome full flow,Sivasankari,I1,To do
+T-G,Thu,T8 secrets/privacy checks,Jayaprakash,I1,To do
+T-H,Thu,Bug triage and fixes,Everyone,T-A..T-G,To do
+T-I,Thu,Lint/build/README/AIDLC log cleanup,Jayaprakash + Naveen,T-H,To do
+T-J,Thu night,Persona + deck + backup demo (submit),PM + Naveen,T-H,To do
+F1,Fri,Rehearse + present,Whole team,T-J,To do

@@ -1,36 +1,62 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Daily Face
 
-## Getting Started
+Upload a face photo, get a plain-language skin report and product recommendations that fit it.
+Team Maverix · Trika Hackathon, Dec 14–18, 2026. Full requirements: [SPEC.md](SPEC.md). Task plan and owners: [PLAN.md](PLAN.md) / [tasks.csv](tasks.csv).
 
-First, run the development server:
+Stack: Next.js 16 (App Router), TypeScript, Tailwind v4, MediaPipe Tasks Vision. Read `node_modules/next/dist/docs/` before writing Next.js code — this version differs from older releases (see [AGENTS.md](AGENTS.md)).
+
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # http://localhost:3000
+npm test         # node:test, no framework
+npm run lint
+npm run build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Secrets (AI provider keys) go in `.env.local` (gitignored), read only in server code. Never import them into client components or commit them.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Where things live
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Path | What |
+|---|---|
+| `app/` | Pages (`upload`, `upload/guide`, `report`) and API routes (`api/analyze`) |
+| `lib/` | Pure helpers (`resizeImage`, `qualityMessages`, `faceCheck`) |
+| `__tests__/` | Unit tests, one `*.test.ts` per lib module |
+| `SPEC.md` | Source of truth: user stories (§6), data contract (§8), recommendation rules (§10) |
+| `aidlc/` | AI-DLC records: state, audit trail, per-stage artifacts |
+| `.claude/` | AI-DLC engine (skills, agents, hooks, scopes) — don't hand-edit |
 
-## Learn More
+## Building a feature (AI-DLC)
 
-To learn more about Next.js, take a look at the following resources:
+We build features with the AWS [AI-DLC workflow](https://github.com/awslabs/aidlc-workflows). AI drives; a human approves every gate.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. **Pick a task** from [PLAN.md](PLAN.md) (e.g. `B3`) and tell the team in the channel. Check the user story's acceptance criteria in SPEC.md §6.
+2. **Start the workflow** in Claude Code from the repo root:
+   ```
+   /aidlc <describe the feature, name the user story and task ID>
+   ```
+   It proposes a plan (scope). For hackathon work use **`mvp`** (skips operations) unless told otherwise; `/aidlc compose "<task>"` suggests a tailored plan. Existing code means brownfield — it will scan the repo first.
+3. **Answer the questions and approve each gate.** Stages ask questions in `*-questions.md` files and stop for Approve / Request Changes. Read what you approve; do not click through. A gate needs a real human message.
+4. **Code generation** writes to `app/`, `lib/`, `__tests__/` as normal source. Review the diff yourself before the final gate.
+5. **Check locally:** `npm test && npm run lint && npm run build` must pass.
+6. **Commit the AI-DLC records too** (`aidlc/` state, audit, stage artifacts) — they feed our closing slide. Do not commit `aidlc/.aidlc-engine/`.
+7. **Update SPEC.md §15** (AIDLC log) with one line: what AI produced, what we decided or changed, why. Tick settled items in §16.
+8. Branch `feat/<task-id>-<slug>`, open a PR, get one review, Naveen merges.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Useful commands: `/aidlc --status` (progress), `/aidlc --doctor` (health check), `/aidlc --stage <name>` (jump to a stage), `/aidlc intent list`. For several devs on one feature: `/aidlc unit status` shows claimable Units and `/aidlc --claim <unit>` claims one so two people don't build the same thing.
 
-## Deploy on Vercel
+## Project rules
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- **Contract first.** The analysis JSON in SPEC.md §8 is frozen after Tue noon. Build UI and recommendations against mock JSON, not the live model.
+- **Rules pick, AI explains.** Product selection is deterministic, unit-tested code. The LLM only writes explanations for products already chosen.
+- **Stateless and private.** Photos are processed in memory, never written to disk or a database. No analytics on the upload page.
+- **Disclaimer always visible**, derma banner on `severe` or `referral_flag`.
+- **No extras.** Implement the story's acceptance criteria, nothing more. Stretch work (US-7) starts only after US-1–6 pass.
+- **Tests:** pure logic gets a `node:test` file in `__tests__/`. Photo-quality cases (T3) stay manual; see SPEC.md §13.
+- Conventional Commits (`feat(us-6): …`), small PRs.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Deploy
+
+Public URL is required for the demo. Set the same env vars on the host as in `.env.local`. Never expose server keys to the browser bundle (test T8).

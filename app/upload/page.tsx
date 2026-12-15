@@ -1,26 +1,39 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { resizeImage } from '@/lib/resizeImage';
 import { FACE_CHECK_MESSAGES, QUALITY_MESSAGES } from '@/lib/qualityMessages';
+import { isCameraSupported, openCamera, captureFrame, stopStream } from '@/lib/cameraCapture';
 import type { PhotoQualityReason } from '@/lib/qualityMessages';
 
 const MAX_BYTES = 10 * 1024 * 1024;
 
-type Status = 'idle' | 'preview' | 'submitting' | 'error';
+type Status = 'idle' | 'preview' | 'submitting' | 'error' | 'camera';
 
 export default function UploadPage() {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
   const [status, setStatus] = useState<Status>('idle');
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [isCameraAvailable, setIsCameraAvailable] = useState(false);
 
-  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const f = e.target.files?.[0];
-    if (!f) return;
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setIsCameraAvailable(isCameraSupported());
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      stopStream(streamRef.current);
+    };
+  }, []);
+
+  function handleFile(f: File) {
     if (f.size > MAX_BYTES) {
       setError('Photo must be under 10 MB. Please choose a smaller file.');
       setStatus('error');
@@ -31,6 +44,45 @@ export default function UploadPage() {
     setPreviewUrl(URL.createObjectURL(f));
     setStatus('preview');
     setError(null);
+  }
+
+  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    handleFile(f);
+  }
+
+  async function handleOpenCamera() {
+    try {
+      const stream = await openCamera(videoRef.current!);
+      streamRef.current = stream;
+      setError(null);
+      setStatus('camera');
+    } catch {
+      setError('Could not open camera. Please allow camera access and try again.');
+      setStatus('error');
+    }
+  }
+
+  async function handleCapturePhoto() {
+    try {
+      const blob = await captureFrame(videoRef.current!);
+      stopStream(streamRef.current);
+      streamRef.current = null;
+      const f = new File([blob], 'camera-capture.jpg', { type: 'image/jpeg' });
+      handleFile(f);
+    } catch {
+      stopStream(streamRef.current);
+      streamRef.current = null;
+      setError('Could not capture photo. Please try again.');
+      setStatus('error');
+    }
+  }
+
+  function handleCancelCamera() {
+    stopStream(streamRef.current);
+    streamRef.current = null;
+    setStatus('idle');
   }
 
   async function handleSubmit() {
@@ -95,27 +147,85 @@ export default function UploadPage() {
       <div className="w-full max-w-sm space-y-6">
         <h1 className="text-2xl font-semibold tracking-tight">Upload your photo</h1>
 
-        {/* Photo picker / preview */}
-        <button
-          type="button"
-          onClick={() => inputRef.current?.click()}
-          disabled={isSubmitting}
-          className="relative w-full aspect-square rounded-2xl border-2 border-dashed border-zinc-200 bg-zinc-50 hover:border-zinc-400 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:border-zinc-500 flex flex-col items-center justify-center gap-2 transition-colors disabled:opacity-50 overflow-hidden"
-        >
-          {previewUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={previewUrl}
-              alt="Your selected photo"
-              className="absolute inset-0 w-full h-full object-cover"
+        {status === 'camera' ? (
+          /* Camera viewfinder */
+          <div className="space-y-3">
+            <video
+              ref={videoRef}
+              autoPlay
+              playsInline
+              muted
+              data-testid="camera-viewfinder"
+              className="w-full aspect-square rounded-2xl object-cover bg-black"
             />
-          ) : (
-            <>
-              <span className="text-4xl" aria-hidden>📷</span>
-              <span className="text-sm text-zinc-500 dark:text-zinc-400">Tap to choose a photo</span>
-            </>
-          )}
-        </button>
+            <div className="flex gap-3">
+              <button
+                type="button"
+                onClick={handleCapturePhoto}
+                data-testid="btn-capture"
+                className="flex-1 h-12 rounded-full bg-zinc-900 text-white hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200 text-sm font-medium transition-colors"
+              >
+                Take Photo
+              </button>
+              <button
+                type="button"
+                onClick={handleCancelCamera}
+                data-testid="btn-cancel-camera"
+                className="flex-1 h-12 rounded-full border border-zinc-300 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800 text-sm font-medium transition-colors"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        ) : (
+          /* Photo picker / preview */
+          <>
+            <button
+              type="button"
+              onClick={() => inputRef.current?.click()}
+              disabled={isSubmitting}
+              className="relative w-full aspect-square rounded-2xl border-2 border-dashed border-zinc-200 bg-zinc-50 hover:border-zinc-400 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:border-zinc-500 flex flex-col items-center justify-center gap-2 transition-colors disabled:opacity-50 overflow-hidden"
+            >
+              {previewUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={previewUrl}
+                  alt="Your selected photo"
+                  className="absolute inset-0 w-full h-full object-cover"
+                />
+              ) : (
+                <>
+                  <span className="text-4xl" aria-hidden>📷</span>
+                  <span className="text-sm text-zinc-500 dark:text-zinc-400">Tap to choose a photo</span>
+                </>
+              )}
+            </button>
+
+            {/* Side-by-side upload / camera buttons */}
+            <div className="flex gap-3">
+              <button
+                type="button"
+                onClick={() => inputRef.current?.click()}
+                disabled={isSubmitting}
+                data-testid="btn-upload-photo"
+                className="flex-1 h-12 rounded-full border border-zinc-300 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800 text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                Upload Photo
+              </button>
+              {isCameraAvailable && (
+                <button
+                  type="button"
+                  onClick={handleOpenCamera}
+                  disabled={isSubmitting}
+                  data-testid="btn-open-camera"
+                  className="flex-1 h-12 rounded-full border border-zinc-300 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800 text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  Open Camera
+                </button>
+              )}
+            </div>
+          </>
+        )}
 
         <input
           ref={inputRef}

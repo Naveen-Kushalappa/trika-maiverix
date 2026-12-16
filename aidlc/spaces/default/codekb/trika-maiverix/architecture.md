@@ -98,6 +98,44 @@ Consent now exists (`/consent`, `ConsentGuard`, `lib/consent.ts`, `sessionStorag
 - Next 16 `cacheComponents: true` (and `partialPrefetching`): `Copyright.tsx` uses `'use cache'` + `cacheLife('days')` and is wrapped in `Suspense` so the `new Date()` year read is allowed at prerender; new server pages should avoid request-time/dynamic reads outside such a pattern.
 - Tests (`__tests__/site.test.ts`, node:test) pin the exact NAV/FOOTER link pairs and grep `app/page.tsx` and `app/layout.tsx` source.
 
+### Recommendations Wiring (product-recommendations scan, 2026-12-16)
+
+SPEC §7 and §10 design: rules pick, AI explains. Current code covers only the pure building blocks; the rest is the plug-in surface for this intent.
+
+```mermaid
+flowchart TD
+    Report["ReportPage /report\n(reads df_analysis)"]
+    RecPage["RecommendationsPage /recommendations\n(NOT BUILT, C3/C4)"]
+    Api["POST /api/recommend\n(NOT BUILT, B4)"]
+    Sel["candidates / score / pickByStep\n(NOT BUILT, B3 rest)"]
+    Map["lib/ingredientMap\nlookFor, avoid, toIngredientId"]
+    Cat["lib/catalogue\ntypes, tierForPrice"]
+    Data["data/catalogue.json\n44 products"]
+    LLM["LLM (why text only)\n(NOT BUILT)"]
+    Guard["lib/explanationGuard\nguardExplanation"]
+    SS["sessionStorage df_analysis"]
+
+    SS --> Report
+    Report -.link.-> RecPage
+    SS --> RecPage
+    RecPage -->|"analysis + budget_tier"| Api
+    Api --> Sel
+    Sel --> Map
+    Sel --> Cat
+    Sel --> Data
+    Api --> LLM
+    LLM --> Guard
+    Guard --> Api
+```
+
+Text fallback: the (to be built) recommendations page reads `df_analysis` from sessionStorage and POSTs `{analysis, budget_tier}` to `/api/recommend`; the route filters the catalogue with `avoid`/`lookFor`/`tierForPrice`, picks per step, asks the LLM for `why` on the chosen products only, checks each with `guardExplanation`, and returns products with `why`. Boxes marked NOT BUILT do not exist in the repo.
+
+Facts that shape the design:
+- Catalogue ingredient strings (`data/catalogue.json`) are not all canonical IDs (`ceramide_np`, `peptide_complex`, `vitamin_e`, `chamomile_extract`), so comparisons with `AVOID`/`LOOK_FOR` need `toIngredientId` and `isIngredientId`.
+- SPEC §10 step 5 (treatment 1 to 2, one each of the others) gives at most 5 products, within US-6 AC2's 3 to 6.
+- The report page owns the only analysis consumer today; there is no shared analysis type, so the recommend route needs its own input validation (SPEC §11 error envelope).
+- UI rules: Tailwind v4 classes only, `bg-brand`/`text-brand-foreground`/`bg-brand-soft` from `app/globals.css`, no inline `style`; page shells reuse `CARD_MAIN_CLASS`/`CARD_CLASS` or `PAGE_MAIN_CLASS` from `lib/site.ts` (pinned by `__tests__/layout.test.ts`).
+
 ### Improvement Opportunities
 
 - Replace sessionStorage hand-off with URL param or server-side session for resilience to direct navigation.
@@ -145,6 +183,34 @@ sequenceDiagram
 ```
 
 Text fallback: User selects a file or opens the camera → UploadPage validates size → calls checkFace (lazy-loading MediaPipe from CDN on first call) → if face ok, resizes image → POSTs to /api/analyze → stores result in sessionStorage → navigates to /report which reads sessionStorage and renders the report. Any failure at face-check or quality-check shows an inline error with retry. No step checks consent.
+
+### Recommendation Flow (target, SPEC §10; not yet implemented)
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant RP as ReportPage
+    participant RC as RecommendationsPage
+    participant API as /api/recommend
+    participant R as rules (lookFor, avoid, tierForPrice)
+    participant L as LLM
+    participant G as guardExplanation
+
+    U->>RP: opens report
+    RP->>RC: link to /recommendations (analysis in sessionStorage)
+    U->>RC: picks budget tier (default all)
+    RC->>API: POST {analysis, budget_tier?}
+    API->>R: filter catalogue by skin type, avoid, tier; score; pick per step
+    R-->>API: chosen products
+    API->>L: chosen products + analysis, why text only
+    L-->>API: why per product
+    API->>G: check why against own ingredients
+    G-->>API: ok or fallback text
+    API-->>RC: products with why
+    RC->>U: cards grouped by step
+```
+
+Text fallback: Report links to the recommendations page, the user picks a tier, the page posts the analysis and tier, the server selects products by rules, the LLM writes `why` for those products only, the guard checks it, and the page shows cards grouped by step.
 
 ### Layout and Spacing Structure (responsive-spacing scan, 2026-12-16)
 

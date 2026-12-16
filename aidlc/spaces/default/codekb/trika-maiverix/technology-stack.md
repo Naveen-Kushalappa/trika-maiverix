@@ -32,6 +32,10 @@ Not present: zod, UI kit, state library, DOM/React test tooling (jsdom, Testing 
 
 Tailwind v4 via `@import "tailwindcss"` and `@theme inline` tokens; dark mode by `prefers-color-scheme` on `:root` tokens plus `dark:` variants. Fonts: Geist, Geist_Mono (`next/font/google`); `body` CSS still forces Arial. Images: `public/` holds only create-next-app SVGs (file, globe, next, vercel, window), none used by the current homepage (no `next/image` import in app/page.tsx; upload preview uses plain `<img>` with an eslint disable); no step images or logo exist. `next.config.ts` has a turbopack rule applying `@tailwindcss/turbopack` to `*.css`.
 
+## Brand and Rules (project.md, confirmed in `app/globals.css`)
+
+Tailwind v4 classes only; brand is black (`bg-brand` + `text-brand-foreground`, light in dark mode, `bg-brand-soft`); no CSS modules, styled-components, other UI libraries or inline `style` (runtime-only values excepted). Shared colours go in `app/globals.css` `@theme inline`. Catalogue data is a static JSON file (`data/catalogue.json`, `resolveJsonModule` enabled in `tsconfig.json`); no database. No LLM SDK yet (open decision, SPEC §16).
+
 ## Test Runtime
 
 `node:test` + `node:assert/strict`, run as `node --experimental-transform-types --test '__tests__/**/*.test.ts'`. Tests import `../lib/*.ts` directly. Pure `lib/` logic is testable; page behaviour (checkbox gating, redirects) is not without new tooling.

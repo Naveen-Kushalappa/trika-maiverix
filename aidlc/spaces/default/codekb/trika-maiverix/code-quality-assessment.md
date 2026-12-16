@@ -51,6 +51,20 @@ Prior consent-gap items (no consent gate, ungated routes, bypassing links) are r
 | Singleton MediaPipe detector in module scope | Low | `lib/faceCheck.ts` | Accepted (ponytail) |
 | README structure table stale | Low | `README.md` | None |
 
+### Recommendations Debt (product-recommendations scan, 2026-12-16)
+
+Test files are now 9 (about 83 `test(` cases): adds `consent`, `explanationGuard`, `ingredientMap`, `layout`, `pages`. `ingredientMap.test.ts` is the largest (450 lines). No test of `data/catalogue.json` beyond the `validate:catalogue` script; no route-handler tests.
+
+| Debt Item | Severity | Location |
+|---|---|---|
+| Selection functions (`candidates`, `score`, `pickByStep`) and `/api/recommend` absent | High | PLAN B3 rest, B4 |
+| No shared analysis type or validator; report types are `string`-loose | Medium | `app/report/page.tsx:6-15`, PLAN A1 |
+| Catalogue ingredient strings are not canonical IDs (`peptide_complex`, `vitamin_e`, `ceramide_np`); `key_ingredients: string[]` untied from `IngredientId` | Medium | `data/catalogue.json`, `lib/catalogue.ts` |
+| Ingredient map flagged unreviewed (`INGREDIENT_MAP_REVIEWED = false`); catalogue prices and INCI lists approximate | Medium | `lib/ingredientMap.ts`, `data/CATALOGUE_NOTES.md` |
+| SPEC §8 JSON omits `summary` that §11 and the stub return | Low | SPEC.md, `app/api/analyze/route.ts` |
+| Disclaimer wording "Daily Face" (report) vs "DailyFace" (`DISCLAIMER`) | Low | `app/report/page.tsx`, `lib/site.ts` |
+| Only 4 premium products in the catalogue; a tier filter can leave a step empty | Low | `data/catalogue.json` |
+
 ### Spacing / Responsiveness Debt (responsive-spacing scan, 2026-12-16)
 
 | Debt Item | Severity | Location |

@@ -34,12 +34,16 @@ trika-maiverix/
 │   ├── resizeImage.ts      # OffscreenCanvas resize (browser-only)
 │   ├── qualityMessages.ts  # Error string maps keyed by reason codes from spec §8
 │   ├── consent.ts          # Consent rules and CONSENT_NOTICE (pure, tested)
-│   └── catalogue.ts        # Product catalogue types (not scanned)
-├── __tests__/              # node:test; one file per lib module
-│   ├── site.test.ts        # header/footer links, copyright, disclaimer, page/layout source checks
-│   ├── cameraCapture.test.ts
-│   ├── qualityMessages.test.ts
-│   └── resizeImage.test.ts
+│   ├── catalogue.ts        # Catalogue types, step/tier/skin/concern vocab, tierForPrice
+│   ├── ingredientMap.ts    # 34 ingredient IDs, synonyms, LOOK_FOR/AVOID, lookFor(), avoid() (370 lines)
+│   ├── explanationGuard.ts # guardExplanation (LLM "why" post-check)
+│   └── pages.ts            # content-page text
+├── data/                   # catalogue.json (44 products), CATALOGUE_NOTES.md (outside this scan's deep set)
+├── scripts/                # validateCatalogue.ts (npm run validate:catalogue), run-tests.mjs
+├── __tests__/              # node:test; roughly one file per lib module (9 files)
+│   ├── site.test.ts, layout.test.ts, pages.test.ts   # links, layout class tokens, page source greps
+│   ├── ingredientMap.test.ts, explanationGuard.test.ts
+│   └── cameraCapture, consent, qualityMessages, resizeImage tests
 ├── public/                 # next.svg, vercel.svg, file.svg, globe.svg, window.svg (create-next-app defaults; no logo)
 ├── package.json, tsconfig.json, next.config.ts, eslint.config.mjs
 └── SPEC.md, PLAN.md, tasks.csv, README.md
@@ -77,6 +81,11 @@ trika-maiverix/
 - **No custom CSS**: Tailwind utilities only, dark mode via `dark:` variant; `data-testid` on interactive controls.
 - **Error handling**: Try/catch around each async step in `handleSubmit`; each catch sets a user-visible error string and status `'error'`.
 - **Conventions to preserve**: one `*.test.ts` per `lib/` module, branch naming `feat/<ID>-slug`, copy consistent with the existing disclaimer wording.
+
+## Recommendations Conventions (product-recommendations scan, 2026-12-16)
+- Pure rules modules in `lib/` import siblings with the `.ts` extension (`./catalogue.ts`), no React/Next, no I/O; they frozen-export tables and document requirement IDs (FR/BR/NFR) in comments. Client pages import via `@/lib/...`.
+- New work lands as: pure selection functions in `lib/` (new file, plus a `__tests__/<name>.test.ts`), `app/api/recommend/route.ts`, `app/recommendations/page.tsx`, report link in `app/report/page.tsx`. Type-only imports use `import type`.
+- Test style: `node:test` `test(...)` with `assert/strict`; fixtures built inline as typed `CatalogueProduct` objects (`__tests__/explanationGuard.test.ts`).
 
 ## Additions (responsive-spacing scan, 2026-12-16)
 - `app/_components/`: ConsentGuard, ContentPage, Copyright, SiteFooter, SiteHeader, StepIcon.

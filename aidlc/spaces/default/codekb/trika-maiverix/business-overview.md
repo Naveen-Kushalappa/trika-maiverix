@@ -23,10 +23,13 @@ Daily Face is a hackathon prototype (Team Maverix, Trika Hackathon Dec 14–18 2
 | Skin report page (type, severity badges, zones as text, derma banner, disclaimer) | Done against stub |
 | Consent page (US-1, PLAN task C1) | Done (`app/consent/page.tsx`, `lib/consent.ts`, `ConsentGuard`) |
 | Landing page (custom, task C2) | In progress — intent 261216-dailyface-homepage: header, footer, logo, copyright, app name "DailyFace"; page is still boilerplate |
-| POST /api/recommend | Not started |
-| Product catalogue | Not started |
+| POST /api/recommend | Not started (PLAN B4) |
+| Product catalogue | `data/catalogue.json` (44 products), types in `lib/catalogue.ts` (B1, B5) |
+| Ingredient look-for / avoid rules | `lib/ingredientMap.ts` `lookFor`/`avoid` (B2), unreviewed |
+| Explanation guard | `lib/explanationGuard.ts` (B6) |
+| Candidate filter, scoring, pick-by-step (B3 remainder) | Not started |
 | Face-zone overlay (FaceLandmarker) | Not started |
-| Recommendations UI | Not started |
+| Recommendations UI and budget selector (C3, C4) | Not started; intent 261216-product-recommendations |
 | Zod contract validation | Not started |
 
 ## Business Rules
@@ -63,3 +66,6 @@ Out of scope: user accounts, payments, real-time video, progress tracking, shade
 
 ## Responsive Spacing Intent (261216-responsive-spacing)
 Request: make the UI responsive and fix excess whitespace and gaps. Scope is visual layout only (header, footer, homepage, content pages, consent/guide/upload/report); no behaviour or copy change. Findings are in `architecture.md` (Layout and Spacing Structure) and the intent's `developer-scan.md`.
+
+## Product Recommendations Intent (261216-product-recommendations)
+Request: build product recommendations with a budget selector (SPEC US-6). Acceptance: tier choice Budget under 500, Mid 500 to 1,500, Premium above 1,500, default all tiers (AC1); 3 to 6 products grouped by step cleanser, treatment, moisturiser, sunscreen (AC2); only catalogue products, the LLM never adds any (AC3); nothing containing an avoid-list ingredient (AC4); each shows name, brand, price, key ingredients and a 1 to 2 sentence LLM "why" (AC5); sunscreen always recommended (AC6). Current state: the pure rules building blocks and the 44-product catalogue exist; the selection functions, the endpoint and the page do not (see `api-documentation.md`, `component-inventory.md`).

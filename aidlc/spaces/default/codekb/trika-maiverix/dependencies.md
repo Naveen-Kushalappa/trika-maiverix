@@ -60,6 +60,11 @@ Navigation links: `/` → `/consent`; consent → `/upload/guide`; guide → `/`
 - CDN resources are loaded unpinned (`@latest`) and without SRI; network loss blocks face detection.
 - `/api/analyze` is unauthenticated and consent-unaware.
 
+## Internal Dependencies: rules modules (product-recommendations scan)
+- `lib/ingredientMap.ts` -> `lib/catalogue.ts` (CONCERN_TYPES, ConcernType). `lib/explanationGuard.ts` -> `lib/catalogue.ts` (types only). `scripts/validateCatalogue.ts` -> `lib/catalogue.ts`, reads `data/catalogue.json`.
+- `app/report/page.tsx` -> `lib/site` (CARD_MAIN_CLASS, CARD_CLASS), `next/link`; no import of any rules module yet.
+- Planned: `app/api/recommend/route.ts` -> `lib/ingredientMap`, `lib/catalogue`, `lib/explanationGuard`, `data/catalogue.json`, an LLM SDK (new dependency, undecided); `app/recommendations/page.tsx` -> `lib/catalogue` (PRICE_TIERS), `@/lib/site`.
+
 ## Internal Dependencies Added (responsive-spacing scan)
 - `app/layout.tsx` -> `SiteHeader`, `SiteFooter`, `lib/site.ts`; `SiteFooter` -> `Copyright` -> `lib/site.ts`.
 - `app/page.tsx` -> `StepIcon`, `lib/site.ts`. Content pages -> `ContentPage` -> `lib/pages.ts` -> `lib/consent.ts`, `lib/site.ts`.

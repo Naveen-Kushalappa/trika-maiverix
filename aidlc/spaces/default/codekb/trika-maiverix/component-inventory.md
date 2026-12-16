@@ -34,7 +34,9 @@
 **Type**: React client component (`'use client'`)
 **Responsibility**: Reads `df_analysis` from sessionStorage (line 27) and renders skin type, severity-badged concerns, sensitivity tags, summary, conditional dermatologist banner, disclaimer (lines 108-110). Its "Start over" and "Analyse another photo" links now go to `/consent`. Footer line: "Daily Face gives cosmetic guidance, not a medical diagnosis." (line 97, the only in-UI app name, spelled "Daily Face"). It is the only guarded page ("No analysis found").
 
-**Dependencies**: sessionStorage, Next.js `Link`
+**Dependencies**: sessionStorage, Next.js `Link`, `lib/site` (`CARD_MAIN_CLASS`, `CARD_CLASS`)
+
+Update (2026-12-16): sessionStorage read is at line 25; `Analysis`/`Concern` types are local and loose (lines 6-15, no `photo_quality`); severity badges use red/orange/yellow `SEVERITY_COLOUR`; bottom has disclaimer then "Analyse another photo" link to `/consent`. This is where a recommendations link would go.
 
 ---
 
@@ -130,7 +132,7 @@
 
 **File**: `app/globals.css`
 **Type**: Stylesheet
-**Responsibility**: `@import "tailwindcss"` (v4); `:root` tokens `--background` (#ffffff / #0a0a0a dark) and `--foreground` (#171717 / #ededed dark) switched by `prefers-color-scheme`; `@theme inline` exposes `--color-background`, `--color-foreground`, `--font-sans`, `--font-mono`; `body` sets background/color and `font-family: Arial, Helvetica, sans-serif` (overrides Geist). No other custom CSS.
+**Responsibility**: `@import "tailwindcss"` (v4); `:root` tokens `--background` (#ffffff / #0a0a0a dark) and `--foreground` (#171717 / #ededed dark) switched by `prefers-color-scheme`; `@theme inline` exposes `--color-background`, `--color-foreground`, `--font-sans`, `--font-mono`; brand tokens `--brand` (#18181b; #fafafa in dark), `--brand-foreground`, `--brand-soft` mapped to `bg-brand`, `text-brand-foreground`, `bg-brand-soft` (project rule: black brand, no other accent); `body` font is now `var(--font-geist-sans), Arial` (rescan 2026-12-16). No other custom CSS.
 
 ---
 
@@ -174,6 +176,18 @@
 
 **Exports**: `QUALITY_MESSAGES`, `FACE_CHECK_MESSAGES`, `PhotoQualityReason`, `FaceCheckError`
 **Dependencies**: none
+
+## catalogue
+- File: `lib/catalogue.ts`. Pure types and vocab for SPEC §9: `PRODUCT_STEPS`, `PRICE_TIERS`, `SKIN_TYPES`, `CONCERN_TYPES`, `CatalogueProduct`, `Catalogue`, `tierForPrice`. Data lives in `data/catalogue.json` (44 products: cleanser 10, treatment 19, moisturiser 8, sunscreen 7; budget 22, mid 18, premium 4). Validated by `scripts/validateCatalogue.ts`. No dependencies.
+
+## ingredientMap
+- File: `lib/ingredientMap.ts`. Pure module (B2): `INGREDIENT_IDS`, `isIngredientId`, `INGREDIENT_SYNONYMS`, `toIngredientId`, `LOOK_FOR`, `AVOID`, `lookFor`, `avoid`, `SensitivityFlag`, `INGREDIENT_MAP_REVIEWED` (false). Depends on `lib/catalogue.ts`. Tested by `__tests__/ingredientMap.test.ts`. Rule data is unreviewed by the domain owners.
+
+## explanationGuard
+- File: `lib/explanationGuard.ts`. Pure `guardExplanation(product, explanation, catalogue)` (B6). Depends on `lib/catalogue.ts` types. Tested by `__tests__/explanationGuard.test.ts`.
+
+## RecommendationsPage (planned, not in repo)
+- Intent target `app/recommendations/page.tsx` (PLAN C3): client page, tier selector all/budget/mid/premium, cards grouped by step (name, brand, price, key ingredients, why), loading and error states, reads `df_analysis`. Report page gets a link (C4). Brand styling via `bg-brand` classes.
 
 ## ContentPage
 - File: `app/_components/ContentPage.tsx` (server). Shared shell for faq, about, terms, disclaimer, privacy.

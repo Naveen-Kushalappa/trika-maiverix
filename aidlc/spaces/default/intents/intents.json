@@ -1,48 +1,10 @@
 [
   {
-    "uuid": "01a279c8-c977-7133-99db-a984873bbb45",
-    "slug": "camera-capture-option",
-    "dirName": "261215-camera-capture-option",
+    "uuid": "01a27e75-b3c1-7014-9468-f8e60dacccef",
+    "slug": "product-recommendations",
+    "dirName": "261216-product-recommendations",
     "scope": "express",
     "status": "complete",
-    "request": "bf853502"
-  },
-  {
-    "uuid": "01a27a9c-2972-73a2-b3b0-f327f9b2ea56",
-    "slug": "photo-consent-page",
-    "dirName": "261215-photo-consent-page",
-    "scope": "express",
-    "status": "complete",
-    "request": "c9944a18"
-  },
-  {
-    "uuid": "01a27d8b-c55c-7e47-9da8-650de56b3d5d",
-    "slug": "dailyface-homepage",
-    "dirName": "261216-dailyface-homepage",
-    "scope": "express",
-    "status": "complete",
-    "request": "98f57c32"
-  },
-  {
-    "uuid": "01a27dc0-ff2b-734f-b132-9a64c4374566",
-    "slug": "footer-menu-steps",
-    "dirName": "261216-footer-menu-steps",
-    "scope": "express",
-    "status": "complete",
-    "request": "6bad63f9"
-  },
-  {
-    "uuid": "01a27ddd-05d7-7bb5-84dc-9262c13b7841",
-    "slug": "responsive-spacing",
-    "dirName": "261216-responsive-spacing",
-    "scope": "express",
-    "status": "complete",
-    "request": "39956ba1"
-    "uuid": "01a27d16-cf99-7256-a90e-2668a378f6e8",
-    "slug": "ingredient-map",
-    "dirName": "261216-ingredient-map",
-    "scope": "mvp",
-    "status": "complete",
-    "request": "e6326331"
+    "request": "b89994e2"
   }
 ]

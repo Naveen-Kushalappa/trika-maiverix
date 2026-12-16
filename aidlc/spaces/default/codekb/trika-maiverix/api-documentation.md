@@ -10,7 +10,7 @@
 | `/upload` | `app/upload/page.tsx` | behind `ConsentGuard` |
 | `/report` | `app/report/page.tsx` | shows "No analysis found" if `df_analysis` is empty |
 
-Routes that do NOT exist yet (scan 2026-12-16, footer-menu-steps): `/faq`, `/privacy`, `/about`, `/terms`, `/disclaimer`. Header and footer links today (from `lib/site.ts`): NAV_LINKS = Home `/`, How it works `/#how-it-works`, Privacy `/consent`, Get started `/consent`; FOOTER_LINKS = Home `/`, Get started `/consent`. Each link has a `testId` (`nav-*`, `footer-*`).
+Route that does NOT exist yet: `/recommendations` (PLAN C3; intent 261216-product-recommendations). The content pages `/faq`, `/privacy`, `/about`, `/terms`, `/disclaimer` now exist (see Additional Page Routes). Header links (from `lib/site.ts`): About Us `/about`, Privacy `/privacy`, Get started `/consent` (button); each link has a `testId` (`nav-*`, `footer-*`).
 
 ## Implemented Endpoints
 
@@ -74,7 +74,14 @@ Routes that do NOT exist yet (scan 2026-12-16, footer-menu-steps): `/faq`, `/pri
 
 ### POST /api/recommend
 
-Defined in SPEC.md §11 (tasks B3, B4). Planned request `{ "analysis": {...}, "budget_tier": "budget | mid | premium | null" }`; planned response `{ "products": [{ "...catalogueItem", "why": "string" }] }`.
+Defined in SPEC.md §11 (tasks B3, B4); confirmed absent from `app/api/` (scan 2026-12-16, intent 261216-product-recommendations). Planned request `{ "analysis": {...}, "budget_tier": "budget | mid | premium | null" }`; planned response `{ "products": [{ "...catalogueItem", "why": "string" }] }`; errors `{ "error": { "code", "message" } }`; target under 5 s (SPEC §12). Per SPEC §10 and PLAN B4 the handler validates input, runs the pure rules (steps 1 to 5), asks the LLM for `why` for the chosen products only, runs `guardExplanation` on each `why`, and falls back to a fixed `why` if the LLM fails. Reuse points that already exist: `lookFor`/`avoid` (`lib/ingredientMap.ts`), `tierForPrice` and types (`lib/catalogue.ts`), `guardExplanation` (`lib/explanationGuard.ts`), catalogue data `data/catalogue.json`.
+
+### Analysis contract (SPEC §8) as typed in code
+
+- SPEC §8 fields: `photo_quality{usable, reason}`, `skin_type`, `concerns[{type, severity, zones}]`, `sensitivity_flags`, `referral_flag`, `confidence`; §11 adds `summary`. The stub emits all of them.
+- No shared type or validator exists (PLAN A1 open, no zod). Local loose `Analysis`/`Concern` types sit inside `app/report/page.tsx:6-15` (`skin_type: string`, `concerns[].type: string`, no `photo_quality`).
+- Reusable vocabularies: `SKIN_TYPES`, `CONCERN_TYPES` (`lib/catalogue.ts`), `SensitivityFlag` (`lib/ingredientMap.ts`), `PhotoQualityReason` (`lib/qualityMessages.ts`). Severity, zones and confidence are not typed anywhere shared.
+- Recommend input is a subset: `skin_type`, `concerns[].type` and `severity` (scoring weight mild 1, moderate 2, severe 3), `sensitivity_flags`.
 
 ---
 
@@ -92,12 +99,24 @@ Client-side only. `createImageBitmap` + `OffscreenCanvas`, default `maxPx = 1024
 
 `QUALITY_MESSAGES: Record<PhotoQualityReason, string>`, `FACE_CHECK_MESSAGES: Record<FaceCheckError, string>`.
 
+### lib/ingredientMap — pure rules API (B2)
+
+`INGREDIENT_IDS` (34 canonical, frozen), `isIngredientId(value)`, `toIngredientId(name): string` (canonical ID, or a best-guess snake_case string to be checked with `isIngredientId`), `LOOK_FOR` / `AVOID: Record<ConcernType, readonly IngredientId[]>`, `lookFor(concerns): IngredientId[]` (look-for union minus avoid union), `avoid(concerns, sensitivityFlags): IngredientId[]` (adds `fragrance` for `redness`/`irritation`). All outputs are sorted by code unit, de-duplicated, fresh arrays; unknown input is dropped and nothing throws. `INGREDIENT_MAP_REVIEWED = false`.
+
+### lib/catalogue — types and tier rule
+
+`CatalogueProduct {id, name, brand, step, price_inr, tier, skin_types, key_ingredients, all_ingredients, targets, fragrance_free, image_url?}`, `Catalogue`, `PRODUCT_STEPS`, `PRICE_TIERS`, `tierForPrice(price)` (under 500 budget; 500 to 1500 mid; above 1500 premium).
+
+### lib/explanationGuard — `guardExplanation(product, explanation, catalogue): {ok, unverifiedMentions}`
+
+Pure post-check (B6, SPEC §13 T5): flags any catalogue-wide ingredient term in the text that is not in this product's `all_ingredients`.
+
 ### lib/cameraCapture
 
 Browser-only camera-capture helper used by the upload page's camera path; covered by `__tests__/cameraCapture.test.ts`.
 ### sessionStorage contract
 
-- `df_analysis`: the analysis JSON. Written at `app/upload/page.tsx:134` (before the `usable` check), read at `app/report/page.tsx:27`. It is the only inter-page state: no photo state across pages and no URL params. No consent key exists yet.
+- `df_analysis`: the analysis JSON. Written at `app/upload/page.tsx:167` (before the `usable` check), read at `app/report/page.tsx:25`; a recommendations page would read the same key (PLAN C4). It is the only inter-page state: no photo state across pages and no URL params. No consent key exists yet.
 
 ## Error Format
 

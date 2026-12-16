@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import ConsentGuard from '@/app/_components/ConsentGuard';
+import { CARD_CLASS, CARD_MAIN_CLASS } from '@/lib/site';
 
 const TIPS = [
   'Face a window or bright light — no overhead lighting',
@@ -12,8 +13,8 @@ const TIPS = [
 export default function GuidePage() {
   return (
     <ConsentGuard>
-    <main className="flex flex-1 flex-col items-center justify-center px-6 py-16">
-      <div className="w-full max-w-sm space-y-8">
+    <main className={CARD_MAIN_CLASS}>
+      <div className={CARD_CLASS}>
         <Link href="/" className="text-sm text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200">
           ← Back
         </Link>

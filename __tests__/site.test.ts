@@ -115,10 +115,15 @@ test('layout renders the header and the footer (FR1.1)', () => {
   assert.match(src, /<SiteFooter/);
 });
 
-test('homepage hero shows the local placeholder face as a decorative image', () => {
+test('homepage hero shows the face-scan illustration as a decorative visual', () => {
   const src = readFileSync(new URL('../app/page.tsx', import.meta.url), 'utf8');
-  assert.match(src, /src="\/face-placeholder\.svg"\s+alt=""/);
-  assert.ok(existsSync(new URL('../public/face-placeholder.svg', import.meta.url)));
+  assert.match(src, /<FaceScanIllustration/);
+  assert.match(src, /data-testid="hero-face"/);
+  const illustration = readFileSync(
+    new URL('../app/_components/FaceScanIllustration.tsx', import.meta.url),
+    'utf8'
+  );
+  assert.match(illustration, /aria-hidden="true"/);
 });
 
 test('footer links and text are centred', () => {

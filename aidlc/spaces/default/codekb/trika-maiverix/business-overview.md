@@ -11,7 +11,7 @@ Daily Face is a hackathon prototype (Team Maverix, Trika Hackathon Dec 14–18 2
 1. A structured **skin report** — skin type, visible concerns with severity and affected face zones, and an AI-written summary.
 2. **Product recommendations** — a curated set of real Indian skincare products matched to the user's concerns, budget tier, and ingredient compatibility, each with an AI-written explanation.
 
-## Key Functionality (as of commit dde73a9)
+## Key Functionality (as of commit a195d08; rows for the matching work refreshed)
 
 | Feature | Status |
 |---|---|
@@ -21,13 +21,15 @@ Daily Face is a hackathon prototype (Team Maverix, Trika Hackathon Dec 14–18 2
 | Client-side image resize to 1024 px max | Done |
 | POST /api/analyze (stub — hardcoded JSON) | Stub only |
 | Skin report page (type, severity badges, zones as text, derma banner, disclaimer) | Done against stub |
+| Consent rules (US-1, PLAN task C1) | `lib/consent.ts` pure helpers exist (`giveConsent`, `hasConsent`, `clearConsent`, notice v2); the `/consent` page was not re-checked this run (outside the snapshot paths) |
+| Landing page (custom, task C2) | Not started — still create-next-app boilerplate |
 | Consent page (US-1, PLAN task C1) | Done (`app/consent/page.tsx`, `lib/consent.ts`, `ConsentGuard`) |
 | Landing page (custom, task C2) | In progress — intent 261216-dailyface-homepage: header, footer, logo, copyright, app name "DailyFace"; page is still boilerplate |
 | POST /api/recommend | Not started (PLAN B4) |
-| Product catalogue | `data/catalogue.json` (44 products), types in `lib/catalogue.ts` (B1, B5) |
-| Ingredient look-for / avoid rules | `lib/ingredientMap.ts` `lookFor`/`avoid` (B2), unreviewed |
+| Product catalogue (B5) | Done: `data/catalogue.json`, 44 products (cleanser 10, treatment 19, moisturiser 8, sunscreen 7; budget 22, mid 18, premium 4), validated by `scripts/validateCatalogue.ts` |
+| Ingredient map and per-concern look-for/avoid lists (B2) | Done in `lib/ingredientMap.ts`; marked UNREVIEWED by the BA/HR/PM owners |
+| Matching functions `candidates`, `score`, `pickByStep` (B3, SPEC §10 steps 3-5) | Done in `lib/recommend.ts`; no `lib/contract.ts` yet (A1 not merged) |
 | Explanation guard | `lib/explanationGuard.ts` (B6) |
-| Candidate filter, scoring, pick-by-step (B3 remainder) | Not started |
 | Face-zone overlay (FaceLandmarker) | Not started |
 | Recommendations UI and budget selector (C3, C4) | Not started; intent 261216-product-recommendations |
 | Zod contract validation | Not started |
@@ -40,6 +42,7 @@ Daily Face is a hackathon prototype (Team Maverix, Trika Hackathon Dec 14–18 2
 - Analysis JSON follows a fixed schema (SPEC.md §8) frozen after Tue noon.
 - API keys live server-side only; never bundled into the frontend.
 
+## Consent Requirements (earlier intent, photo-consent-page; kept for reference)
 ## Homepage Intent (261216-dailyface-homepage)
 
 Request: homepage with header and footer layout, logo and copyright added, application name DailyFace. Current state: no header, footer or logo exists; layout title is "Create Next App"; UI spells the name "Daily Face" once (report disclaimer); package name is `dailyface`. Homepage "Get started" CTA must keep leading to `/consent`.
@@ -54,6 +57,14 @@ Request: footer pages FAQ, Privacy, About Us, Terms & Conditions, Disclaimer and
 - PLAN task C1 (`PLAN.md:37`): `/consent` page, required checkbox, Continue disabled until ticked, and it must gate `/upload/guide`. Task C2 points the landing CTA at consent.
 - SPEC §5 flow: Landing → Consent → Photo guidance → Upload. SPEC §12: consent "in line with India's DPDP Act principles".
 - Open design choices (not specified): notice content, purpose limitation, withdrawal, and the storage opt-in (the app has no storage, so the opt-in controls nothing yet).
+
+## Matching Rules (SPEC §10, this intent: matching-functions)
+
+- Look-for and avoid ingredient lists come from the concern tables in `lib/ingredientMap.ts`; `fragrance` is added to avoid when a sensitivity flag is `redness` or `irritation`.
+- Candidates: product `skin_types` includes the user's skin type, no ingredient of the product is on the avoid list, and the tier equals the budget tier when one is given.
+- Score: +3 per matching concern in `targets`, weighted by severity (mild 1, moderate 2, severe 3), plus +1 per `key_ingredient` in look-for.
+- Pick: treatment top 1 to 2; cleanser, moisturiser and sunscreen always one. The LLM only explains the products already chosen.
+- Data caveat: prices and ingredient lists are approximate (`data/CATALOGUE_NOTES.md`); the premium tier has one product per step.
 
 ## Primary Persona
 

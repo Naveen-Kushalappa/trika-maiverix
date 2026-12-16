@@ -15,36 +15,36 @@ export default function GuidePage() {
     <ConsentGuard>
     <main className={CARD_MAIN_CLASS}>
       <div className={CARD_CLASS}>
-        <Link href="/" className="text-sm text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200">
+        <Link href="/" className="text-sm text-muted hover:text-brand">
           ← Back
         </Link>
 
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Get your photo ready</h1>
-          <p className="mt-2 text-zinc-500 dark:text-zinc-400">A clear photo gives you a better analysis.</p>
+          <p className="mt-2 text-muted">A clear photo gives you a better analysis.</p>
         </div>
 
         <ul className="space-y-4">
           {TIPS.map((tip) => (
             <li key={tip} className="flex items-start gap-3">
-              <span className="mt-0.5 h-5 w-5 shrink-0 rounded-full bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 text-[10px] font-bold flex items-center justify-center">
+              <span className="mt-0.5 h-5 w-5 shrink-0 rounded-full bg-brand text-brand-foreground text-[10px] font-bold flex items-center justify-center">
                 ✓
               </span>
-              <span className="text-sm text-zinc-700 dark:text-zinc-300">{tip}</span>
+              <span className="text-sm text-foreground">{tip}</span>
             </li>
           ))}
         </ul>
 
         <Link
           href="/upload"
-          className="flex h-12 w-full items-center justify-center rounded-full bg-zinc-900 text-white hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200 text-sm font-medium transition-colors"
+          className="flex h-12 w-full items-center justify-center rounded-lg bg-brand text-brand-foreground text-sm font-semibold shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-dark hover:shadow-md"
         >
           I&apos;m ready
         </Link>
 
-        <p className="text-xs text-zinc-400 dark:text-zinc-500 text-center">
+        <p className="text-xs text-muted text-center">
           How your photo is used is explained on the{' '}
-          <Link href="/consent" className="underline hover:text-zinc-600 dark:hover:text-zinc-300">
+          <Link href="/consent" className="underline hover:text-brand">
             consent page
           </Link>
           .

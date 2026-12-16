@@ -177,17 +177,66 @@ Update (2026-12-16): sessionStorage read is at line 25; `Analysis`/`Concern` typ
 **Exports**: `QUALITY_MESSAGES`, `FACE_CHECK_MESSAGES`, `PhotoQualityReason`, `FaceCheckError`
 **Dependencies**: none
 
+---
+
 ## catalogue
-- File: `lib/catalogue.ts`. Pure types and vocab for SPEC §9: `PRODUCT_STEPS`, `PRICE_TIERS`, `SKIN_TYPES`, `CONCERN_TYPES`, `CatalogueProduct`, `Catalogue`, `tierForPrice`. Data lives in `data/catalogue.json` (44 products: cleanser 10, treatment 19, moisturiser 8, sunscreen 7; budget 22, mid 18, premium 4). Validated by `scripts/validateCatalogue.ts`. No dependencies.
+
+**File**: `lib/catalogue.ts`
+**Type**: Pure types and constants module
+**Responsibility**: SPEC §9 catalogue contract: step, tier, skin-type and concern vocabularies (same as SPEC §8), `CatalogueProduct`, `tierForPrice`.
+
+**Exports**: `PRODUCT_STEPS`, `PRICE_TIERS`, `SKIN_TYPES`, `CONCERN_TYPES`, `CatalogueProduct`, `Catalogue`, `tierForPrice`, union types
+**Dependencies**: none
+
+---
 
 ## ingredientMap
-- File: `lib/ingredientMap.ts`. Pure module (B2): `INGREDIENT_IDS`, `isIngredientId`, `INGREDIENT_SYNONYMS`, `toIngredientId`, `LOOK_FOR`, `AVOID`, `lookFor`, `avoid`, `SensitivityFlag`, `INGREDIENT_MAP_REVIEWED` (false). Depends on `lib/catalogue.ts`. Tested by `__tests__/ingredientMap.test.ts`. Rule data is unreviewed by the domain owners.
+
+**File**: `lib/ingredientMap.ts`
+**Type**: Pure rules module (370 lines)
+**Responsibility**: Canonical ingredient IDs, name-to-ID lookup, per-concern look-for and avoid tables and the `lookFor` and `avoid` functions. UNREVIEWED content.
+
+**Exports**: `INGREDIENT_IDS`, `IngredientId`, `isIngredientId`, `toIngredientId`, `INGREDIENT_SYNONYMS`, `INGREDIENT_MAP_REVIEWED`, `INGREDIENT_MAP_SOURCES`, `LOOK_FOR`, `AVOID`, `SensitivityFlag`, `lookFor`, `avoid`
+**Dependencies**: `lib/catalogue.ts`
+
+---
+
+## consent
+
+**File**: `lib/consent.ts`
+**Type**: Pure rules module
+**Responsibility**: Consent entry stored under `df_consent` with notice version; `hasConsent` fails closed on bad storage or JSON.
+
+**Exports**: `CONSENT_KEY`, `NOTICE_VERSION`, `CONSENT_NOTICE`, `ConsentStorage`, `ConsentEntry`, `giveConsent`, `hasConsent`, `clearConsent`
+**Dependencies**: none
+
+---
+
+## catalogueData
+
+**File**: `data/catalogue.json`
+**Type**: Static data (44 products) with `scripts/validateCatalogue.ts` as its validator
+**Responsibility**: Curated Indian-market catalogue consumed by the matching rules. Per step: cleanser 10, treatment 19, moisturiser 8, sunscreen 7. Per tier: budget 22, mid 18, premium 4.
+
+**Dependencies**: `lib/catalogue.ts` (validator only)
+
+---
+
+## matching (B3)
+
+**File**: `lib/recommend.ts`
+**Type**: Pure rules module
+**Responsibility**: `candidates`, `score`, `pickByStep` per SPEC §10 steps 3 to 5. Not yet called by the page, which runs on `lib/mockRecommend.ts` until the route (B4) exists.
+
+**Dependencies**: `lib/ingredientMap.ts`, `lib/catalogue.ts`
+
+---
 
 ## explanationGuard
 - File: `lib/explanationGuard.ts`. Pure `guardExplanation(product, explanation, catalogue)` (B6). Depends on `lib/catalogue.ts` types. Tested by `__tests__/explanationGuard.test.ts`.
 
-## RecommendationsPage (planned, not in repo)
-- Intent target `app/recommendations/page.tsx` (PLAN C3): client page, tier selector all/budget/mid/premium, cards grouped by step (name, brand, price, key ingredients, why), loading and error states, reads `df_analysis`. Report page gets a link (C4). Brand styling via `bg-brand` classes.
+## RecommendationsPage
+- File: `app/recommendations/page.tsx` (PLAN C3, client page) with `BudgetSelector` and `ProductCard`: tier selector all/budget/mid/premium, cards grouped by step, loading and error states, reads `df_analysis`. Linked from the report page (C4). Data comes from the mock `lib/mockRecommend.ts`; view logic is in `lib/recommendations.ts`.
 
 ## ContentPage
 - File: `app/_components/ContentPage.tsx` (server). Shared shell for faq, about, terms, disclaimer, privacy.

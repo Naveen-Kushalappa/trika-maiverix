@@ -36,16 +36,16 @@ export default function ConsentPage() {
             <li key={line} className="flex items-start gap-3">
               <span
                 aria-hidden
-                className="mt-0.5 h-5 w-5 shrink-0 rounded-full bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 text-[10px] font-bold flex items-center justify-center"
+                className="mt-0.5 h-5 w-5 shrink-0 rounded-full bg-brand text-brand-foreground text-[10px] font-bold flex items-center justify-center"
               >
                 ✓
               </span>
-              <span className="text-sm text-zinc-700 dark:text-zinc-300">{line}</span>
+              <span className="text-sm text-foreground">{line}</span>
             </li>
           ))}
         </ul>
 
-        <label className="flex items-start gap-3 text-sm text-zinc-900 dark:text-zinc-100">
+        <label className="flex items-start gap-3 text-sm text-foreground">
           <input
             type="checkbox"
             checked={agreed}
@@ -57,7 +57,7 @@ export default function ConsentPage() {
         </label>
 
         {error && (
-          <p role="alert" className="text-sm text-red-700 dark:text-red-400">
+          <p role="alert" className="text-sm text-accent">
             {error}
           </p>
         )}
@@ -67,7 +67,7 @@ export default function ConsentPage() {
           onClick={handleContinue}
           disabled={!agreed}
           data-testid="consent-continue"
-          className="flex h-12 w-full items-center justify-center rounded-full bg-zinc-900 text-white hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200 text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          className="flex h-12 w-full items-center justify-center rounded-lg bg-brand text-brand-foreground text-sm font-semibold shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-dark hover:shadow-md disabled:translate-y-0 disabled:opacity-40 disabled:shadow-none disabled:cursor-not-allowed"
         >
           Continue
         </button>

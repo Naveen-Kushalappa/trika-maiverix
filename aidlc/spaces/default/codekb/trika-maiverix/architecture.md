@@ -51,6 +51,24 @@ flowchart TD
 
 Text fallback: RootLayout wraps every page with SiteHeader and SiteFooter; header, footer and the homepage How it works steps all read their links/text from `lib/site.ts`. Landing `/` links to `/consent` ("Get started"), Consent leads to Guide, Guide to Upload (Guide and Upload sit behind `ConsentGuard`, which redirects to `/consent`). Upload page offers camera capture (`lib/cameraCapture`) or file choice, calls lib/faceCheck (lazy-loads MediaPipe from CDN) then lib/resizeImage, then POSTs to /api/analyze. The JSON response is written to sessionStorage by UploadPage. Report page reads sessionStorage to render and links back to the guide page (dotted edges: navigation links with no gate).
 
+### Recommendation Core (lib/, pure, no I/O)
+
+```mermaid
+flowchart LR
+    Cat["lib/catalogue.ts\nvocabularies, CatalogueProduct, tierForPrice"]
+    IM["lib/ingredientMap.ts\nIDs, toIngredientId, LOOK_FOR, AVOID, lookFor, avoid"]
+    Data["data/catalogue.json\n44 products"]
+    B3["B3 (planned): candidates, score, pickByStep"]
+    Con["SPEC section 8 analysis\n(no lib/contract.ts yet)"]
+    IM --> Cat
+    B3 --> IM
+    B3 --> Cat
+    B3 -.reads.-> Data
+    B3 -.input.-> Con
+```
+
+Text fallback: `lib/ingredientMap.ts` imports only `lib/catalogue.ts`. The planned B3 module imports both, takes catalogue products (from `data/catalogue.json`, a bare JSON array, no loader exists) and the section 8 analysis (no shared type yet), and returns products per step. All of it is pure TypeScript with no React or Next imports; `/api/recommend` (B4) is the only planned caller.
+
 ### Data Flow
 
 1. User lands on /upload/guide — static instructions, including the sentence "Your photo is used only for analysis and is not stored after this session." (`app/upload/guide/page.tsx:42-44`).
@@ -74,6 +92,7 @@ Text fallback: RootLayout wraps every page with SiteHeader and SiteFooter; heade
 
 ### Consent Hook Points (historical, from photo-consent-page; since implemented)
 
+Written at commit dde73a9, before `lib/consent.ts` existed (the pure helper is there now; page wiring was not re-checked this run). At that time no consent logic existed. There is no gating between any pages. Natural hook points:
 Consent now exists (`/consent`, `ConsentGuard`, `lib/consent.ts`, `sessionStorage['df_consent']`); the list below is the earlier pre-implementation analysis, retained as prior prose:
 
 - New `app/consent/page.tsx`: client component in the existing Tailwind, `max-w-sm` layout style (as `app/upload/guide/page.tsx`), `data-testid` on controls, dark-mode `dark:` pairs on buttons.
@@ -144,6 +163,24 @@ Facts that shape the design:
 - Move the `df_analysis` write after the `usable` check so unusable photos do not persist analysis data.
 
 ## Interaction Diagrams
+
+### Recommendation Selection (planned, SPEC section 10 steps 1 to 5)
+
+```mermaid
+sequenceDiagram
+    participant R as /api/recommend (B4, planned)
+    participant M as B3 matching (planned)
+    participant I as lib/ingredientMap
+    participant C as catalogue products
+    R->>M: analysis + budget_tier
+    M->>I: lookFor(concerns), avoid(concerns, flags)
+    I-->>M: sorted IngredientId lists
+    M->>C: candidates by skin_type, avoid (via toIngredientId), tier
+    M->>M: score by severity weight and key_ingredients
+    M-->>R: top product per step (treatment 1 to 2)
+```
+
+Text fallback: the route passes the analysis and optional budget tier to the matching functions. They ask `lookFor` and `avoid` for ingredient IDs, filter catalogue products by skin type, avoid list (ingredient names normalised with `toIngredientId`) and tier, score the rest, and return the best product per step. Only those products go on to the LLM for explanations. Steps 1 to 2 exist today; B3 and B4 do not.
 
 ### Photo Upload and Analysis Flow (current, no consent)
 

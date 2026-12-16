@@ -214,7 +214,7 @@ function UploadContent() {
                 type="button"
                 onClick={handleCancelCamera}
                 data-testid="btn-cancel-camera"
-                className="flex-1 h-12 rounded-full border border-zinc-300 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800 text-sm font-medium transition-colors"
+                className="flex-1 h-12 rounded-full border border-brand/30 text-foreground hover:bg-brand-soft hover:border-brand text-sm font-medium transition-colors"
               >
                 Cancel
               </button>
@@ -228,19 +228,39 @@ function UploadContent() {
               onClick={openFileChooser}
               disabled={isSubmitting}
               data-testid="btn-choose-photo"
-              className="relative w-full aspect-square rounded-2xl border-2 border-dashed border-zinc-200 bg-zinc-50 hover:border-brand hover:bg-brand-soft dark:border-zinc-700 dark:bg-zinc-900 flex flex-col items-center justify-center gap-2 transition-colors disabled:opacity-50 overflow-hidden"
+              className="relative w-full aspect-square rounded-2xl border-2 border-dashed border-zinc-200 bg-zinc-50 hover:border-brand hover:bg-brand-soft dark:border-zinc-700 dark:bg-zinc-900 flex flex-col items-center justify-center gap-3 transition-colors disabled:opacity-50 overflow-hidden"
             >
               {previewUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={previewUrl}
-                  alt="Your selected photo"
-                  className="absolute inset-0 w-full h-full object-cover"
-                />
+                <>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={previewUrl}
+                    alt="Your selected photo"
+                    className="absolute inset-0 w-full h-full object-cover"
+                  />
+                  {isSubmitting && (
+                    <div aria-hidden="true" className="absolute inset-0">
+                      <div className="absolute inset-0 bg-black/35" />
+                      <div
+                        className="pointer-events-none absolute inset-x-0 h-0.5 bg-[image:linear-gradient(90deg,transparent,#5eead4,transparent)] shadow-[0_0_16px_3px_#2dd4bf] [animation:scan-line_1.8s_ease-in-out_infinite]"
+                        style={{ top: '4%' }}
+                      />
+                      <div className="absolute inset-x-0 bottom-4 flex items-center justify-center gap-2">
+                        <Loader size={14} />
+                        <span className="text-xs font-medium tracking-wide text-white">Analysing your skin…</span>
+                      </div>
+                    </div>
+                  )}
+                </>
               ) : (
                 <>
-                  <span className="text-4xl" aria-hidden>📷</span>
-                  <span className="text-sm text-zinc-500 dark:text-zinc-400">Tap to choose a photo</span>
+                  <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-soft" aria-hidden>
+                    <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="h-7 w-7 text-brand">
+                      <path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2.3l1-2h6.4l1 2h2.3A1.5 1.5 0 0 1 20 8.5v9A1.5 1.5 0 0 1 18.5 19h-13A1.5 1.5 0 0 1 4 17.5v-9zM12 16a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z" />
+                    </svg>
+                  </span>
+                  <span className="text-sm font-medium text-foreground">Tap to choose a photo</span>
+                  <span className="text-xs text-zinc-400 dark:text-zinc-500">Front-facing, well-lit, no filters</span>
                 </>
               )}
             </button>
@@ -252,7 +272,7 @@ function UploadContent() {
                 onClick={openFileChooser}
                 disabled={isSubmitting}
                 data-testid="btn-upload-photo"
-                className="flex-1 h-12 rounded-full border border-zinc-300 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800 text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                className="flex-1 h-12 rounded-full border border-brand/30 text-foreground hover:bg-brand-soft hover:border-brand text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 Upload Photo
               </button>
@@ -262,7 +282,7 @@ function UploadContent() {
                   onClick={handleOpenCamera}
                   disabled={isSubmitting}
                   data-testid="btn-open-camera"
-                  className="flex-1 h-12 rounded-full border border-zinc-300 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800 text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="flex-1 h-12 rounded-full border border-brand/30 text-foreground hover:bg-brand-soft hover:border-brand text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   Open Camera
                 </button>

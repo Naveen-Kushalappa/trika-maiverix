@@ -1,16 +1,26 @@
 # API Documentation — trika-maiverix (Daily Face)
 
+## Page Routes
+
+| Route | File | Notes |
+|---|---|---|
+| `/` | `app/page.tsx` | create-next-app boilerplate |
+| `/upload/guide` | `app/upload/guide/page.tsx` | directly reachable, ungated |
+| `/upload` | `app/upload/page.tsx` | directly reachable, ungated |
+| `/report` | `app/report/page.tsx` | shows "No analysis found" if `df_analysis` is empty |
+| `/consent` | (absent) | specified by SPEC US-1 / PLAN C1, not implemented |
+
 ## Implemented Endpoints
 
 ### POST /api/analyze
 
 **File**: `app/api/analyze/route.ts`
-**Status**: Stub — returns hardcoded JSON; real vision AI call not yet implemented.
+**Status**: Stub — ignores the request body and returns hardcoded JSON after an 800 ms delay; real vision AI call not yet implemented. No validation, no error envelope, no authentication, and no consent check.
 
 **Request**
 - Content-Type: `multipart/form-data`
-- Field `front` (required): image file (JPEG, resized to ≤1024 px by client before upload)
-- Fields `left`, `right` (optional): side photos — parsed by the route but ignored in the stub
+- Field `front` (required by contract): image file (JPEG, resized to ≤1024 px by client before upload)
+- Fields `left`, `right` (optional): side photos — ignored in the stub
 
 **Query Parameters**
 - `?fail=quality`: triggers the quality-fail response (dev/QA testing only)
@@ -56,52 +66,37 @@
 | `confidence` | `low`, `medium`, `high` |
 | `photo_quality.reason` | `null`, `too_dark`, `blurry`, `face_not_visible`, `multiple_faces`, `filter_detected` |
 
-**Simulated latency**: 800 ms (stub).
-
 ---
 
 ## Planned but Not Implemented
 
 ### POST /api/recommend
 
-Defined in SPEC.md §11. Not yet implemented (tasks B3, B4).
-
-**Planned request**
-```json
-{ "analysis": { ... }, "budget_tier": "budget | mid | premium | null" }
-```
-
-**Planned response**
-```json
-{ "products": [{ "...catalogueItem", "why": "string" }] }
-```
+Defined in SPEC.md §11 (tasks B3, B4). Planned request `{ "analysis": {...}, "budget_tier": "budget | mid | premium | null" }`; planned response `{ "products": [{ "...catalogueItem", "why": "string" }] }`.
 
 ---
 
-## Internal Browser APIs
+## Internal Browser APIs and State
 
 ### lib/faceCheck — `checkFace(file: File): Promise<FaceCheckResult>`
 
-Client-side only. Lazy-loaded. Uses MediaPipe Tasks Vision `FaceDetector` with BlazeFace Short Range model loaded from Google Cloud Storage. Returns `{ ok: true }` or `{ ok: false; reason: 'no_face' | 'multiple_faces' }`.
+Client-side only, lazy-loaded. MediaPipe `FaceDetector` (BlazeFace Short Range) fetched at runtime from jsdelivr (WASM, `@latest`) and googleapis (model). Returns `{ ok: true }` or `{ ok: false; reason: 'no_face' | 'multiple_faces' }`.
 
 ### lib/resizeImage — `resizeImage(file: File, maxPx?: number): Promise<Blob>`
 
-Client-side only. Uses `createImageBitmap` and `OffscreenCanvas`. Default `maxPx = 1024`. Returns JPEG Blob at quality 0.92. Pure helper `calcScale(width, height, maxPx): number` is exported for unit testing.
+Client-side only. `createImageBitmap` + `OffscreenCanvas`, default `maxPx = 1024`, JPEG at 0.92. Pure `calcScale(width, height, maxPx)` exported for unit tests.
 
 ### lib/qualityMessages — constants
 
-```typescript
-QUALITY_MESSAGES: Record<PhotoQualityReason, string>  // 5 reason codes → user strings
-FACE_CHECK_MESSAGES: Record<FaceCheckError, string>   // 2 error codes → user strings
-```
+`QUALITY_MESSAGES: Record<PhotoQualityReason, string>`, `FACE_CHECK_MESSAGES: Record<FaceCheckError, string>`.
 
----
+### lib/cameraCapture
+
+Browser-only camera-capture helper used by the upload page's camera path; covered by `__tests__/cameraCapture.test.ts`.
+### sessionStorage contract
+
+- `df_analysis`: the analysis JSON. Written at `app/upload/page.tsx:134` (before the `usable` check), read at `app/report/page.tsx:27`. It is the only inter-page state: no photo state across pages and no URL params. No consent key exists yet.
 
 ## Error Format
 
-SPEC.md §11 defines the standard error envelope (not yet enforced by the stub):
-```json
-{ "error": { "code": "...", "message": "..." } }
-```
-
-The upload page catches HTTP non-ok responses with a generic "Something went wrong" message; it does not parse structured error codes yet.
+SPEC.md §11 defines `{ "error": { "code": "...", "message": "..." } }` (not enforced by the stub). The upload page shows a generic "Something went wrong" on any non-ok response and does not parse structured error codes.

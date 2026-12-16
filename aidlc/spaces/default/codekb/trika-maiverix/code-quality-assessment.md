@@ -4,68 +4,48 @@
 
 | Metric | Value |
 |---|---|
-| Test framework | Node.js built-in `node:test` |
-| Test files | 2 |
-| Total assertions | 12 |
-| Coverage tooling | None configured |
-| Coverage % | Unknown (no instrumentation) |
+| Test framework | Node.js built-in `node:test` + `node:assert/strict` |
+| Test files | 3 (`cameraCapture`, `qualityMessages`, `resizeImage`), flat in `__tests__/` |
+| Coverage tooling | None configured; coverage % unknown |
 
-**What is tested**:
-- `lib/qualityMessages.ts`: all 5 `PhotoQualityReason` codes and both `FaceCheckError` codes produce non-empty strings (7 assertions)
-- `lib/resizeImage.ts`: `calcScale` for 5 boundary cases — no scale-up, landscape, portrait, exact fit, over-large input (5 assertions)
+**Tested**: pure `lib/` logic — quality/face-check message maps, `calcScale` boundaries, camera-capture helper.
 
-**What is not tested**:
-- `lib/faceCheck.ts` — requires browser globals (`URL`, `Image`, `HTMLImageElement`) not available in Node
-- `app/upload/page.tsx` — full state machine (file selection, face check path, resize path, API call, error branches, navigation)
-- `app/report/page.tsx` — sessionStorage read, rendering branches (referral flag, concerns, sensitivity)
-- `app/api/analyze/route.ts` — route handler, multipart parsing, `?fail=quality` path
-- No integration tests
-- Photo quality edge cases (T3: dark, blurry, no-face, two-face) are manually tested per SPEC.md §13
+**Not tested**:
+- `lib/faceCheck.ts` (needs browser globals)
+- All pages (`app/upload/page.tsx`, `app/report/page.tsx`, guide, landing) and `app/api/analyze/route.ts`
+- No DOM or React test tooling (no jsdom, no Testing Library); no integration tests. A consent feature is automatically testable only as a pure `lib/` module (e.g. a consent-state helper); checkbox gating and redirects are manual unless tooling is added, which conflicts with "zero new dependencies" (SPEC §15).
 
-## Linting
+## Linting and Types
 
-| Setting | Value |
-|---|---|
-| Tool | ESLint 10 |
-| Config | eslint.config.mjs using `eslint-config-next/core-web-vitals` + `eslint-config-next/typescript` |
-| Run | `npm run lint` |
-| CI enforcement | None — no pipeline |
-
-One `eslint-disable` comment present in `app/upload/page.tsx` line 106 (`@next/next/no-img-element`) — intentional, suppressing Next.js Image component suggestion for the preview `<img>` whose src is a local object URL that the Next.js Image component does not support.
-
-## Type Safety
-
-- TypeScript strict mode enabled in `tsconfig.json`
-- `noEmit: true` — TypeScript used for type checking only, not emit
-- `allowImportingTsExtensions: true` — allows `import ... from '*.ts'` (used in test files)
-- `isolatedModules: true` — compatible with Turbopack's per-file transform
-- Path alias `@/*` → `./` consistent across imports
+- ESLint 10 flat config (`eslint.config.mjs`, Next core-web-vitals + typescript); `npm run lint`; no CI enforcement.
+- Inline disables: `react-hooks/set-state-in-effect`, `@next/next/no-img-element` (preview `<img>` with object URL).
+- TypeScript strict, `noEmit`, `isolatedModules`, `allowImportingTsExtensions`, `@/*` alias.
 
 ## Documentation Quality
 
-| Artifact | Quality |
-|---|---|
-| README.md | Good — covers run commands, directory layout, feature build workflow, project rules, deploy notes |
-| SPEC.md | Authoritative — user stories, acceptance criteria, data contract, recommendation rules, test plan, AIDLC log |
-| PLAN.md | Detailed — task IDs, owners, dependencies, timeline, risks |
-| tasks.csv | Machine-readable task list |
-| Inline comments | Targeted — ponytail simplification markers, spec cross-references, TODOs |
+- `README.md`: good (run steps, structure table, AI-DLC workflow) but "Where things live" is stale (lists 3 `lib/` helpers, omits `cameraCapture`).
+- `SPEC.md`: thorough; ends with a duplicated §15 table and §16 (PLAN task T-I covers the cleanup).
+- `PLAN.md`, `tasks.csv`: detailed task IDs and dependencies. `lib/` has partial doc comments.
 
 ## CI/CD
 
-No CI/CD pipeline found. No GitHub Actions workflows, no Dockerfile, no deployment scripts. Manual build check documented in README (`npm test && npm run lint && npm run build`).
+None (no `.github/`, no pipeline files, no Dockerfile). Manual check per README: `npm test && npm run lint && npm run build`. Deployment (E1) not started.
 
 ## Technical Debt
 
 | Debt Item | Severity | Location | Planned fix |
 |---|---|---|---|
-| Landing page is create-next-app boilerplate | Medium | app/page.tsx | Task C2 |
-| /api/analyze is a stub | High | app/api/analyze/route.ts | Tasks A2, A3, A4 |
+| No consent gate or consent code (US-1) | High | (absent); `app/upload/guide/page.tsx`, `app/upload/page.tsx` | Task C1 (this intent) |
+| Camera `getUserMedia` and file capture precede any consent | High | `app/upload/page.tsx:55,97` | Task C1 |
+| Report "Start over"/"Analyse another photo" links bypass consent | Medium | `app/report/page.tsx` | Task C1 |
+| Pages directly reachable by URL, no gating | Medium | `/upload`, `/upload/guide` | Task C1 |
+| Guide-page privacy sentence overlaps/contradicts future consent copy | Medium | `app/upload/guide/page.tsx:42-44` | Decide in C1 |
+| `df_analysis` written before `usable` check | Low | `app/upload/page.tsx:134-135` | None |
+| /api/analyze is a stub, unauthenticated, consent-unaware | High | `app/api/analyze/route.ts` | Tasks A2-A4 |
+| Landing page is boilerplate; layout metadata "Create Next App" | Medium | `app/page.tsx`, `app/layout.tsx` | Task C2 / unowned |
 | /api/recommend not implemented | High | (absent) | Tasks B3, B4 |
-| No consent gate (US-1) | High | (absent) | Task C1 |
 | No zod contract validation | Medium | upload page, API route | Task A1 |
-| sessionStorage hand-off fragile on direct navigation | Low | app/report/page.tsx | No task; acknowledged in design |
-| MediaPipe loads from external CDN with no fallback | Medium | lib/faceCheck.ts | No task; acceptable for hackathon |
-| No coverage instrumentation | Low | package.json | No task; manual T-test plan covers it |
-| No CI/CD pipeline | Low | (absent) | Task E1 (deploy only, no CI) |
-| Singleton MediaPipe detector in module scope | Low | lib/faceCheck.ts | Acceptable for browser; ponytail comment marks it |
+| MediaPipe from CDN, unpinned `@latest`, no fallback | Medium | `lib/faceCheck.ts` | None |
+| No coverage instrumentation; no CI | Low | `package.json` | E1 (deploy only) |
+| Singleton MediaPipe detector in module scope | Low | `lib/faceCheck.ts` | Accepted (ponytail) |
+| README structure table stale | Low | `README.md` | None |

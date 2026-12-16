@@ -6,12 +6,22 @@ import { resizeImage } from '@/lib/resizeImage';
 import { FACE_CHECK_MESSAGES, QUALITY_MESSAGES } from '@/lib/qualityMessages';
 import { isCameraSupported, openCamera, captureFrame, stopStream } from '@/lib/cameraCapture';
 import type { PhotoQualityReason } from '@/lib/qualityMessages';
+import { clearConsent, hasConsent } from '@/lib/consent';
+import ConsentGuard from '@/app/_components/ConsentGuard';
 
 const MAX_BYTES = 10 * 1024 * 1024;
 
 type Status = 'idle' | 'preview' | 'submitting' | 'error' | 'camera';
 
 export default function UploadPage() {
+  return (
+    <ConsentGuard>
+      <UploadContent />
+    </ConsentGuard>
+  );
+}
+
+function UploadContent() {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -33,7 +43,25 @@ export default function UploadPage() {
     };
   }, []);
 
+  // Returns true when consent is on record; otherwise sends the user to /consent.
+  function requireConsent(): boolean {
+    let ok = false;
+    try {
+      ok = hasConsent(sessionStorage);
+    } catch {
+      ok = false;
+    }
+    if (!ok) router.replace('/consent');
+    return ok;
+  }
+
+  function openFileChooser() {
+    if (!requireConsent()) return;
+    inputRef.current?.click();
+  }
+
   function handleFile(f: File) {
+    if (!requireConsent()) return;
     if (f.size > MAX_BYTES) {
       setError('Photo must be under 10 MB. Please choose a smaller file.');
       setStatus('error');
@@ -53,6 +81,7 @@ export default function UploadPage() {
   }
 
   async function handleOpenCamera() {
+    if (!requireConsent()) return;
     try {
       // The <video> only mounts in 'camera' status, so render it before attaching the stream.
       setError(null);
@@ -96,6 +125,7 @@ export default function UploadPage() {
 
   async function handleSubmit() {
     if (!file) return;
+    if (!requireConsent()) return;
     setStatus('submitting');
     setError(null);
 
@@ -128,6 +158,8 @@ export default function UploadPage() {
     try {
       const form = new FormData();
       form.append('front', blob, 'front.jpg');
+      // Consent covers one analysis only: clear it as the request goes out.
+      clearConsent(sessionStorage);
       const res = await fetch('/api/analyze', { method: 'POST', body: form });
       if (!res.ok) throw new Error('server_error');
       const data = await res.json();
@@ -191,8 +223,9 @@ export default function UploadPage() {
           <>
             <button
               type="button"
-              onClick={() => inputRef.current?.click()}
+              onClick={openFileChooser}
               disabled={isSubmitting}
+              data-testid="btn-choose-photo"
               className="relative w-full aspect-square rounded-2xl border-2 border-dashed border-zinc-200 bg-zinc-50 hover:border-zinc-400 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:border-zinc-500 flex flex-col items-center justify-center gap-2 transition-colors disabled:opacity-50 overflow-hidden"
             >
               {previewUrl ? (
@@ -214,7 +247,7 @@ export default function UploadPage() {
             <div className="flex gap-3">
               <button
                 type="button"
-                onClick={() => inputRef.current?.click()}
+                onClick={openFileChooser}
                 disabled={isSubmitting}
                 data-testid="btn-upload-photo"
                 className="flex-1 h-12 rounded-full border border-zinc-300 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800 text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
@@ -266,6 +299,7 @@ export default function UploadPage() {
           type="button"
           onClick={handleSubmit}
           disabled={!file || isSubmitting}
+          data-testid="btn-submit"
           className="flex h-12 w-full items-center justify-center rounded-full bg-zinc-900 text-white hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200 text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
         >
           {isSubmitting ? 'Analysing…' : 'Analyse my skin'}

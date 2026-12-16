@@ -280,6 +280,7 @@ Record where AI drove and where Maverix decided. One line per decision.
 | Code | Dark mode: inverted primary buttons (white on dark bg), tinted severity badges | Approved | System dark theme was broken without it |
 | Tests | `node:test` + `--experimental-transform-types`; zero new dependencies | Approved; T3 (bad photos) stays manual on Thursday | Node 22 ships the test runner; no framework needed for 12 assertions |
 | Code (B2) | `lib/ingredientMap.ts`: 34 ingredient IDs, name lookup with synonym table, look-for/avoid tables for the nine concerns, `lookFor()`/`avoid()`; 22 tests written first | Approved; lists marked unreviewed until BA/HR/PM verify them; `peptide_complex` and `shea_butter` synonyms left for the owners; ESLint now ignores `.claude/` and `aidlc/` so lint passes | One shared ingredient vocabulary lets B3 match catalogue names to the rules without silent misses |
+| Code (B3) | `lib/recommend.ts`: `candidates`, `score`, `pickByStep` per §10 steps 3 to 5; 15 tests written first, including T4 on the real catalogue | Approved; ties go to the cheaper product, then the smaller id; a second treatment only for a different concern; an empty budget tier falls back to other tiers with `outside_budget: true`; products with `fragrance_free: false` are dropped when fragrance is avoided; built with the lighter `express` AI-DLC scope instead of `mvp` (a pure module, no reviewer passes) | Deterministic, unit-tested selection keeps unsafe products out; the express scope was enough for one pure function module |
 
 ## 16. Open decisions
 

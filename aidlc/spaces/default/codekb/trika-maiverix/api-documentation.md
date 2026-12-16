@@ -74,9 +74,37 @@ Routes that do NOT exist yet (scan 2026-12-16, footer-menu-steps): `/faq`, `/pri
 
 ### POST /api/recommend
 
-Defined in SPEC.md §11 (tasks B3, B4). Planned request `{ "analysis": {...}, "budget_tier": "budget | mid | premium | null" }`; planned response `{ "products": [{ "...catalogueItem", "why": "string" }] }`.
+Defined in SPEC.md §11 (tasks B3, B4). Matching logic per §10 steps 3 to 5 is B3 (this intent), the route is B4. Planned request `{ "analysis": {...}, "budget_tier": "budget | mid | premium | null" }`; planned response `{ "products": [{ "...catalogueItem", "why": "string" }] }`.
 
 ---
+
+## Internal Pure Library APIs (B2 and catalogue)
+
+### lib/ingredientMap
+
+- `INGREDIENT_IDS` (frozen, 34 snake_case IDs), `type IngredientId`, `isIngredientId(value): value is IngredientId`.
+- `toIngredientId(name): string` — normalise, synonym lookup, retry without bracketed notes, else snake_case guess (may be non-canonical; check with `isIngredientId`); `''` for empty input; never throws.
+- `INGREDIENT_SYNONYMS: ReadonlyArray<readonly [string, IngredientId]>`.
+- `LOOK_FOR`, `AVOID: Readonly<Record<ConcernType, readonly IngredientId[]>>`, frozen, alphabetical rows.
+- `type SensitivityFlag = 'redness' | 'irritation' | 'none'`.
+- `lookFor(concerns): IngredientId[]` — union of look-for rows minus the same concerns' avoid rows; sorted, fresh, unknown input dropped.
+- `avoid(concerns, sensitivityFlags): IngredientId[]` — union of avoid rows plus `fragrance` for `redness` or `irritation`; sorted, fresh.
+- `INGREDIENT_MAP_REVIEWED = false`, `INGREDIENT_MAP_SOURCES` — lists are unreviewed.
+
+### lib/catalogue
+
+- `PRODUCT_STEPS`, `PRICE_TIERS`, `SKIN_TYPES`, `CONCERN_TYPES` (as const) and their union types.
+- `CatalogueProduct { id, name, brand, step, price_inr, tier, skin_types, key_ingredients, all_ingredients, targets, fragrance_free, image_url? }`, `Catalogue`.
+- `tierForPrice(price_inr)` — under 500 budget, 500 to 1500 mid, above 1500 premium.
+- No severity or analysis type, and no JSON loader, yet (`lib/contract.ts` is task A1, not merged).
+
+### lib/consent
+
+`CONSENT_KEY`, `NOTICE_VERSION` ('v2'), `CONSENT_NOTICE`, `giveConsent`, `hasConsent`, `clearConsent` over a `ConsentStorage` interface (`getItem`, `setItem`, `removeItem`).
+
+### data/catalogue.json
+
+Bare JSON array of 44 `CatalogueProduct` objects (ids c001 on, no `image_url`). `all_ingredients` entries are snake_case names, not guaranteed canonical IDs: 18 distinct entries (for example aqua, dimethicone, vitamin_e, titanium_dioxide) are not in `INGREDIENT_IDS`, and some of those resolve through synonyms. No product lists `fragrance`; 34 are `fragrance_free: true`.
 
 ## Internal Browser APIs and State
 

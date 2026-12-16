@@ -28,6 +28,21 @@ trika-maiverix/
 │   └── report/
 │       └── page.tsx        # Skin report page (reads sessionStorage)
 ├── lib/                    # Helpers (no React, no Next.js dependencies)
+│   ├── catalogue.ts        # Product types, step/tier/skin/concern vocabularies, tierForPrice (pure)
+│   ├── ingredientMap.ts    # 34 ingredient IDs, synonyms, toIngredientId, LOOK_FOR/AVOID, lookFor, avoid (pure, 370 lines)
+│   ├── consent.ts          # Consent storage rules over a storage-like object (pure)
+│   ├── cameraCapture.ts    # Camera capture helper (browser-only)
+│   ├── faceCheck.ts        # MediaPipe FaceDetector wrapper (browser-only)
+│   ├── resizeImage.ts      # OffscreenCanvas resize (browser-only)
+│   └── qualityMessages.ts  # Error string maps keyed by reason codes from spec §8
+├── data/
+│   ├── catalogue.json      # 44 products, bare JSON array
+│   └── CATALOGUE_NOTES.md  # sourcing notes: prices and ingredient lists approximate
+├── scripts/
+│   ├── validateCatalogue.ts # npm run validate:catalogue
+│   └── run-tests.mjs       # node --test wrapper (not wired into npm scripts)
+├── __tests__/              # node:test; one file per lib module
+│   ├── cameraCapture.test.ts, consent.test.ts, ingredientMap.test.ts
 │   ├── site.ts             # APP_NAME, DISCLAIMER, NAV_LINKS, FOOTER_LINKS, HOW_IT_WORKS_STEPS, copyrightLine
 │   ├── cameraCapture.ts    # Camera capture helper (browser-only)
 │   ├── faceCheck.ts        # MediaPipe FaceDetector wrapper (browser-only)
@@ -64,7 +79,12 @@ trika-maiverix/
 | lib/faceCheck.ts | Utility — browser-only | MediaPipe singleton |
 | lib/resizeImage.ts | Utility — browser-only | `calcScale` is unit-tested |
 | lib/qualityMessages.ts | Config / constants | Error string maps |
-| __tests__/*.test.ts | Test | 3 files, one per lib module (no faceCheck test) |
+| lib/catalogue.ts | Types / constants (pure) | `CatalogueProduct`, vocabularies, `tierForPrice` |
+| lib/ingredientMap.ts | Pure rules module | IDs, name lookup, concern look-for/avoid; frozen tables |
+| lib/consent.ts | Pure rules module | Consent helpers over `ConsentStorage` |
+| data/catalogue.json | Data | 44 products; shape per `CatalogueProduct` |
+| scripts/validateCatalogue.ts | Script | Catalogue validator, run with Node type stripping |
+| __tests__/*.test.ts | Test | 5 files, one per lib module except faceCheck (22 tests in ingredientMap, 10 consent, 6 cameraCapture, 5 resizeImage) |
 
 ## Code Patterns
 
@@ -76,6 +96,7 @@ trika-maiverix/
 - **Ponytail comments** mark deliberate simplifications; comments cross-reference SPEC.md sections.
 - **No custom CSS**: Tailwind utilities only, dark mode via `dark:` variant; `data-testid` on interactive controls.
 - **Error handling**: Try/catch around each async step in `handleSubmit`; each catch sets a user-visible error string and status `'error'`.
+- **Pure-module pattern (lib/ingredientMap.ts)**: `as const` tuples plus derived union types, `Object.freeze` on exported tables, exhaustive `Record<ConcernType, ...>` maps, private `Set`/`Map` lookups (no prototype keys), untrusted input cleaned before use, results returned as fresh sorted arrays, header comment citing FR/BR requirement IDs. B3 should follow it.
 - **Conventions to preserve**: one `*.test.ts` per `lib/` module, branch naming `feat/<ID>-slug`, copy consistent with the existing disclaimer wording.
 
 ## Additions (responsive-spacing scan, 2026-12-16)

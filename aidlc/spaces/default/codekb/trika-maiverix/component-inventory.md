@@ -175,6 +175,54 @@
 **Exports**: `QUALITY_MESSAGES`, `FACE_CHECK_MESSAGES`, `PhotoQualityReason`, `FaceCheckError`
 **Dependencies**: none
 
+---
+
+## catalogue
+
+**File**: `lib/catalogue.ts`
+**Type**: Pure types and constants module
+**Responsibility**: SPEC §9 catalogue contract: step, tier, skin-type and concern vocabularies (same as SPEC §8), `CatalogueProduct`, `tierForPrice`.
+
+**Exports**: `PRODUCT_STEPS`, `PRICE_TIERS`, `SKIN_TYPES`, `CONCERN_TYPES`, `CatalogueProduct`, `Catalogue`, `tierForPrice`, union types
+**Dependencies**: none
+
+---
+
+## ingredientMap
+
+**File**: `lib/ingredientMap.ts`
+**Type**: Pure rules module (370 lines)
+**Responsibility**: Canonical ingredient IDs, name-to-ID lookup, per-concern look-for and avoid tables and the `lookFor` and `avoid` functions. UNREVIEWED content.
+
+**Exports**: `INGREDIENT_IDS`, `IngredientId`, `isIngredientId`, `toIngredientId`, `INGREDIENT_SYNONYMS`, `INGREDIENT_MAP_REVIEWED`, `INGREDIENT_MAP_SOURCES`, `LOOK_FOR`, `AVOID`, `SensitivityFlag`, `lookFor`, `avoid`
+**Dependencies**: `lib/catalogue.ts`
+
+---
+
+## consent
+
+**File**: `lib/consent.ts`
+**Type**: Pure rules module
+**Responsibility**: Consent entry stored under `df_consent` with notice version; `hasConsent` fails closed on bad storage or JSON.
+
+**Exports**: `CONSENT_KEY`, `NOTICE_VERSION`, `CONSENT_NOTICE`, `ConsentStorage`, `ConsentEntry`, `giveConsent`, `hasConsent`, `clearConsent`
+**Dependencies**: none
+
+---
+
+## catalogueData
+
+**File**: `data/catalogue.json`
+**Type**: Static data (44 products) with `scripts/validateCatalogue.ts` as its validator
+**Responsibility**: Curated Indian-market catalogue consumed by the matching rules. Per step: cleanser 10, treatment 19, moisturiser 8, sunscreen 7. Per tier: budget 22, mid 18, premium 4.
+
+**Dependencies**: `lib/catalogue.ts` (validator only)
+
+---
+
+## matching (planned, B3)
+
+Not implemented: `candidates`, `score`, `pickByStep` per SPEC §10 steps 3 to 5, to build on `lib/ingredientMap.ts` and `lib/catalogue.ts`. Not a component yet and not listed in the scope block.
 ## ContentPage
 - File: `app/_components/ContentPage.tsx` (server). Shared shell for faq, about, terms, disclaimer, privacy.
 - Spacing: outer `div.flex.flex-1.flex-col.bg-zinc-50.dark:bg-black.font-sans`; `main[data-testid]` `mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 bg-white px-6 py-12 sm:px-16 dark:bg-black`; header `gap-3`; sections `gap-2`; paragraphs `leading-7 break-words`.

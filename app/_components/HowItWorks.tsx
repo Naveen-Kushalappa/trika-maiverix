@@ -18,13 +18,13 @@ export default function HowItWorks() {
           <li
             key={step.title}
             data-testid={`how-step-${index + 1}`}
-            className="relative flex flex-col items-center gap-2 rounded-3xl bg-brand-soft px-4 pt-8 pb-6 text-center transition-all duration-200 hover:-translate-y-1 hover:shadow-lg"
+            className="relative flex flex-col items-center gap-2 rounded-xl border border-surface-border bg-surface px-4 pt-8 pb-6 text-center shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-lg"
           >
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-background shadow-sm sm:h-16 sm:w-16">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-soft sm:h-16 sm:w-16">
               <StepIcon number={index + 1} />
             </div>
-            <h3 className="text-lg font-semibold text-zinc-900 dark:text-zinc-50">{step.title}</h3>
-            <p className="text-sm leading-6 text-zinc-700 dark:text-zinc-300">{step.text}</p>
+            <h3 className="text-lg font-semibold text-foreground">{step.title}</h3>
+            <p className="text-sm leading-6 text-muted">{step.text}</p>
             {index < HOW_IT_WORKS_STEPS.length - 1 && (
               <svg
                 viewBox="0 0 24 24"

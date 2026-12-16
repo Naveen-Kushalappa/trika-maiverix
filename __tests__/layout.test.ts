@@ -122,7 +122,7 @@ test('step icon badge is 48px on small screens and 64px from sm: (FR4.4)', () =>
 
 test('header button is inline-flex so its padding counts towards the header height (FR4.2)', () => {
   const header = read('app/_components/SiteHeader.tsx');
-  assert.match(header, /`inline-flex items-center rounded-full [^`]*py-2/);
+  assert.match(header, /`inline-flex items-center rounded-lg [^`]*py-2/);
 });
 
 test('step cards stay inside the shared page width so edges line up with the header and footer (FR3.1)', () => {

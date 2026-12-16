@@ -22,7 +22,7 @@ export default function Home() {
           <Link
             href="/consent"
             data-testid="btn-get-started"
-            className="flex h-12 items-center justify-center rounded-full bg-[image:var(--brand-gradient)] px-8 text-base font-medium text-brand-foreground shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:brightness-110 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            className="flex h-12 items-center justify-center rounded-lg bg-brand px-8 text-base font-semibold text-brand-foreground shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-dark hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           >
             Get started
           </Link>

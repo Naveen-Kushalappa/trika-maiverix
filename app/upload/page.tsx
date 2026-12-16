@@ -206,7 +206,7 @@ function UploadContent() {
                 type="button"
                 onClick={handleCapturePhoto}
                 data-testid="btn-capture"
-                className="flex-1 h-12 rounded-full bg-[image:var(--brand-gradient)] text-brand-foreground text-sm font-medium shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:brightness-110 hover:shadow-md"
+                className="flex-1 h-12 rounded-lg bg-brand text-brand-foreground text-sm font-semibold shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-dark hover:shadow-md"
               >
                 Take Photo
               </button>
@@ -214,7 +214,7 @@ function UploadContent() {
                 type="button"
                 onClick={handleCancelCamera}
                 data-testid="btn-cancel-camera"
-                className="flex-1 h-12 rounded-full border border-brand/30 text-foreground hover:bg-brand-soft hover:border-brand text-sm font-medium transition-colors"
+                className="flex-1 h-12 rounded-lg border border-sage/50 bg-surface text-brand hover:bg-brand-soft text-sm font-medium transition-colors"
               >
                 Cancel
               </button>
@@ -260,7 +260,7 @@ function UploadContent() {
                     </svg>
                   </span>
                   <span className="text-sm font-medium text-foreground">Tap to choose a photo</span>
-                  <span className="text-xs text-zinc-400 dark:text-zinc-500">Front-facing, well-lit, no filters</span>
+                  <span className="text-xs text-muted">Front-facing, well-lit, no filters</span>
                 </>
               )}
             </button>
@@ -272,7 +272,7 @@ function UploadContent() {
                 onClick={openFileChooser}
                 disabled={isSubmitting}
                 data-testid="btn-upload-photo"
-                className="flex-1 h-12 rounded-full border border-brand/30 text-foreground hover:bg-brand-soft hover:border-brand text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                className="flex-1 h-12 rounded-lg border border-sage/50 bg-surface text-brand hover:bg-brand-soft text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 Upload Photo
               </button>
@@ -282,7 +282,7 @@ function UploadContent() {
                   onClick={handleOpenCamera}
                   disabled={isSubmitting}
                   data-testid="btn-open-camera"
-                  className="flex-1 h-12 rounded-full border border-brand/30 text-foreground hover:bg-brand-soft hover:border-brand text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="flex-1 h-12 rounded-lg border border-sage/50 bg-surface text-brand hover:bg-brand-soft text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   Open Camera
                 </button>
@@ -304,13 +304,13 @@ function UploadContent() {
         {error && (
           <div
             role="alert"
-            className="rounded-xl bg-red-50 border border-red-200 px-4 py-3 space-y-1 dark:bg-red-950 dark:border-red-800"
+            className="rounded-xl bg-accent-soft border border-accent/40 px-4 py-3 space-y-1"
           >
-            <p className="text-sm text-red-700 dark:text-red-400">{error}</p>
+            <p className="text-sm text-accent">{error}</p>
             <button
               type="button"
               onClick={() => { setError(null); setStatus(file ? 'preview' : 'idle'); }}
-              className="text-xs font-medium text-red-600 dark:text-red-400 underline"
+              className="text-xs font-medium text-accent underline"
             >
               Try again
             </button>
@@ -322,7 +322,7 @@ function UploadContent() {
           onClick={handleSubmit}
           disabled={!file || isSubmitting}
           data-testid="btn-submit"
-          className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[image:var(--brand-gradient)] text-brand-foreground text-sm font-medium shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:brightness-110 hover:shadow-md disabled:translate-y-0 disabled:opacity-40 disabled:shadow-none disabled:cursor-not-allowed"
+          className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-brand text-brand-foreground text-sm font-semibold shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-dark hover:shadow-md disabled:translate-y-0 disabled:opacity-40 disabled:shadow-none disabled:cursor-not-allowed"
         >
           {isSubmitting ? (
             <>
@@ -334,7 +334,7 @@ function UploadContent() {
           )}
         </button>
 
-        <p className="text-xs text-zinc-400 dark:text-zinc-500 text-center">
+        <p className="text-xs text-muted text-center">
           JPEG or PNG · max 10 MB · front-facing, no filters
         </p>
       </div>

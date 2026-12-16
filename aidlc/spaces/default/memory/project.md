@@ -58,11 +58,49 @@
 <!-- Format: - NEVER [behavior] (affirmed [date]) -->
 <!-- Example: - NEVER throw exceptions across service layer boundaries (affirmed 2026-05-17) -->
 
+- NEVER push directly to `main`, the lead included. (affirmed 2026-12-16)
+
+- NEVER change the SPEC.md §8 analysis JSON contract after its freeze (Tue Dec 15, 12:00). (affirmed 2026-12-16)
+
+- NEVER write user photos to disk or a database; process them in memory only. (affirmed 2026-12-16)
+
+- NEVER add analytics to the upload page. (affirmed 2026-12-16)
+
+- NEVER import AI provider keys into client components, expose them in the browser bundle, or commit them to the repo. (affirmed 2026-12-16)
+
+- NEVER implement more than the user story's acceptance criteria. (affirmed 2026-12-16)
+
+- NEVER start stretch work (US-7) before US-1 to US-6 pass. (affirmed 2026-12-16)
+
+- NEVER commit `aidlc/.aidlc-engine/`. (affirmed 2026-12-16)
+
 ## Mandated
 
 <!-- Populated by practices-discovery affirmation gate. -->
 <!-- Format: - ALWAYS [behavior] (affirmed [date]) -->
 <!-- Example: - ALWAYS use Result<T,E> for fallible operations in service layer (affirmed 2026-05-17) -->
+
+- ALWAYS build UI and recommendation code against the SPEC.md §8 analysis contract and mock JSON, not the live model. (affirmed 2026-12-16)
+
+- ALWAYS select products with deterministic, unit-tested code; the LLM only writes explanations for products already chosen. (affirmed 2026-12-16)
+
+- ALWAYS keep the medical disclaimer visible, and show the dermatologist banner when any concern is `severe` or `referral_flag` is true. (affirmed 2026-12-16)
+
+- ALWAYS give pure logic a `node:test` file in `__tests__/`. (affirmed 2026-12-16)
+
+- ALWAYS keep AI provider keys in `.env.local` locally and in host environment variables, read only in server code. (affirmed 2026-12-16)
+
+- ALWAYS make `npm test && npm run lint && npm run build` pass locally before opening a PR. (affirmed 2026-12-16)
+
+- ALWAYS commit the AI-DLC records (`aidlc/` state, audit, stage artifacts) together with the feature they belong to. (affirmed 2026-12-16)
+
+- ALWAYS add one line to SPEC.md §15 (AIDLC log) per feature: what AI produced, what the team decided or changed, and why. (affirmed 2026-12-16)
+
+- ALWAYS write commit messages as Conventional Commits (for example `feat(us-6): ...`) and keep PRs small. (affirmed 2026-12-16)
+
+- ALWAYS bring every change to `main` through a pull request from a `feat/<task-id>-<slug>` branch, with one review from another developer and the merge left to Naveen; this applies to everyone, the lead included. (affirmed 2026-12-16)
+
+- ALWAYS read the relevant guide in `node_modules/next/dist/docs/` before writing Next.js code. (affirmed 2026-12-16)
 
 ## Corrections
 

@@ -28,7 +28,8 @@
 app/upload/page.tsx
   → lib/faceCheck.ts        (dynamic import on submit)
   → lib/resizeImage.ts      (direct import)
-  → lib/qualityMessages.ts  (direct import)
+  → lib/qualityMessages.ts  (direct import; values and PhotoQualityReason type)
+  → lib/cameraCapture.ts    (direct import; added at dde73a9)
   → next/navigation         (useRouter)
 
 app/report/page.tsx
@@ -40,6 +41,9 @@ app/upload/guide/page.tsx
 app/api/analyze/route.ts
   → next/server (NextRequest type only)
 
+lib/cameraCapture.ts
+  → (browser globals: navigator.mediaDevices, HTMLVideoElement, OffscreenCanvas)
+
 lib/faceCheck.ts
   → @mediapipe/tasks-vision (dynamic import)
   → (browser globals: URL, Image, HTMLImageElement)
@@ -49,7 +53,23 @@ lib/resizeImage.ts
 
 lib/qualityMessages.ts
   → (no imports — constants only)
+
+__tests__/cameraCapture.test.ts    → node:test, node:assert/strict, ../lib/cameraCapture.ts
+__tests__/qualityMessages.test.ts  → node:test, node:assert/strict, ../lib/qualityMessages.ts
+__tests__/resizeImage.test.ts      → node:test, node:assert/strict, ../lib/resizeImage.ts
 ```
+
+No `lib/` module imports another `lib/` module, and none imports React or Next.js. There are no circular references.
+
+### Planned internal dependencies (SPEC.md §10, PLAN.md B2–B4; not present)
+
+```
+lib/ingredientMap.ts   → (none expected; §8 concern vocabulary + ingredient IDs as constants)
+recommendation rules   → lib/ingredientMap.ts, catalogue JSON
+app/api/recommend      → recommendation rules, LLM provider SDK
+```
+
+PLAN.md lists task A1 (zod contract) as a prerequisite of B2. A1 is not done, so no shared concern-type module exists for B2 to import.
 
 ## Runtime-Only External Resources (not npm packages)
 
@@ -67,5 +87,5 @@ Per SPEC.md and PLAN.md:
 ## Security Notes
 
 - No API keys are present in the codebase; `.env.local` is gitignored.
-- `@mediapipe/tasks-vision` is loaded from an external CDN at runtime — network unavailability blocks face detection. No integrity check (SRI hash) on the CDN resource.
+- `@mediapipe/tasks-vision` is loaded from an external CDN at runtime — network unavailability blocks face detection. No integrity check (SRI hash) on the CDN resource, and the WASM URL uses `@latest`, so the runtime binary can drift from the `^1.4.0` npm version.
 - No known security advisories flagged by inspection; dependency count is minimal.

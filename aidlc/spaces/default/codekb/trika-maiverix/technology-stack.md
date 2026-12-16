@@ -1,5 +1,7 @@
 # Technology Stack — trika-maiverix (Daily Face)
 
+`package.json` and `tsconfig.json` were re-verified at dde73a9; versions below are unchanged since 33773e8.
+
 ## Languages
 
 | Language | Version | Usage |
@@ -12,7 +14,9 @@
 | Runtime | Version | Usage |
 |---|---|---|
 | Node.js | (not pinned; ≥22 required for `--experimental-transform-types` in test) | Build, dev server, API route execution |
-| Browser | Modern Chrome/Safari/Firefox (ES2017+ target) | Client components, face detection, image resize |
+| Browser | Modern Chrome/Safari/Firefox (ES2017+ target) | Client components, camera capture, face detection, image resize |
+
+No `engines` field in `package.json` and no `.nvmrc` at the root, so the Node requirement is implicit in the `test` script.
 
 ## Frameworks
 
@@ -48,6 +52,8 @@
 | node:test | built-in (Node ≥22) | Test runner; zero additional dependencies |
 | node:assert/strict | built-in | Assertions |
 
+Test command: `node --experimental-transform-types --test '__tests__/**/*.test.ts'`. The quoted glob is expanded by Node's test runner, not the shell. Any new `__tests__/<name>.test.ts` file is picked up with no configuration change. Node strips TypeScript types at load time, so test files import lib modules with an explicit `.ts` extension.
+
 ## External Services (runtime)
 
 | Service | URL | Purpose |
@@ -61,8 +67,14 @@
 | Setting | Value |
 |---|---|
 | tsconfig target | ES2017 |
-| tsconfig moduleResolution | bundler |
+| tsconfig lib | dom, dom.iterable, esnext |
+| tsconfig module / moduleResolution | esnext / bundler |
 | tsconfig strict | true |
+| tsconfig noEmit | true |
+| tsconfig allowImportingTsExtensions | true |
+| tsconfig isolatedModules | true |
+| tsconfig resolveJsonModule | true (a JSON catalogue could be imported directly) |
+| tsconfig include | `**/*.ts`, `**/*.tsx`, `**/*.mts`, next types — `__tests__/` and `lib/` are type-checked |
 | Path alias | `@/*` → `./` (workspace root) |
 | Next.js cacheComponents | true |
 | Next.js partialPrefetching | true |

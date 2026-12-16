@@ -1,13 +1,15 @@
 # Component Inventory — trika-maiverix (Daily Face)
 
+Sections for `app/` components were written by the camera-capture-option scan and were only skimmed by the ingredient-map scan (imports re-checked at dde73a9). The `lib/` components were re-analyzed at dde73a9.
+
 ## UploadPage
 
 **File**: `app/upload/page.tsx`
 **Type**: React client component (`'use client'`)
-**Responsibility**: Orchestrates the full photo submission flow — file selection, size validation, face detection, image resize, API call, error handling, and navigation to report.
+**Responsibility**: Orchestrates the full photo submission flow — file selection or camera capture, size validation, face detection, image resize, API call, error handling, and navigation to report.
 
 **State**
-- `status`: `'idle' | 'preview' | 'submitting' | 'error'`
+- `status`: `'idle' | 'preview' | 'submitting' | 'error' | 'camera'` (the `'camera'` state was added at dde73a9)
 - `file`: `File | null`
 - `previewUrl`: `string | null` (object URL)
 - `error`: `string | null`
@@ -18,7 +20,7 @@
 - On submit: runs face check → resize → POST /api/analyze → sessionStorage → router.push('/report')
 - Inline error panel with retry button on any failure
 
-**Dependencies**: `lib/faceCheck` (lazy), `lib/resizeImage`, `lib/qualityMessages`, Next.js `useRouter`
+**Dependencies**: `lib/faceCheck` (lazy), `lib/resizeImage`, `lib/qualityMessages`, `lib/cameraCapture`, Next.js `useRouter`
 
 ---
 
@@ -38,7 +40,7 @@
 **Type**: React client component (`'use client'`)
 **Responsibility**: Reads `df_analysis` from sessionStorage and renders the structured skin report — skin type, severity-badged concerns with zones, sensitivity tags, plain-language summary, dermatologist referral banner (conditional), disclaimer, and "Analyse another photo" link.
 
-**Key types**: `Analysis`, `Concern` (local), `SEVERITY_COLOUR` map
+**Key types**: `Analysis`, `Concern` (local; `Concern.type` is `string`, not a §8 union), `SEVERITY_COLOUR` map
 **Dependencies**: sessionStorage (browser), Next.js `Link`; no lib dependencies
 
 ---
@@ -73,6 +75,18 @@
 
 ---
 
+## cameraCapture
+
+**File**: `lib/cameraCapture.ts`
+**Type**: Browser API wrapper module (SSR-safe to import)
+**Responsibility**: Detects camera support, opens the rear-facing camera into a `<video>` element, captures the current frame as a JPEG Blob, and stops the stream's tracks.
+
+**Exports**: `isCameraSupported`, `openCamera`, `captureFrame`, `stopStream`
+**Dependencies**: Browser `navigator.mediaDevices.getUserMedia`, `HTMLVideoElement`, `OffscreenCanvas` — no npm packages
+**Tests**: `__tests__/cameraCapture.test.ts` (6 cases, including a `NotAllowedError` rejection)
+
+---
+
 ## faceCheck
 
 **File**: `lib/faceCheck.ts`
@@ -81,6 +95,7 @@
 
 **Exports**: `checkFace`, `FaceCheckResult` type
 **Dependencies**: `@mediapipe/tasks-vision` (dynamic import); external CDN for WASM and TFLite model
+**Tests**: none (needs browser globals)
 
 ---
 
@@ -92,6 +107,7 @@
 
 **Exports**: `resizeImage`, `calcScale`
 **Dependencies**: Browser `createImageBitmap`, `OffscreenCanvas` — no npm packages
+**Tests**: `__tests__/resizeImage.test.ts` (5 cases on `calcScale`)
 
 ---
 
@@ -99,7 +115,17 @@
 
 **File**: `lib/qualityMessages.ts`
 **Type**: Constants module (isomorphic)
-**Responsibility**: Maps spec §8 reason codes to user-facing English strings. Keeps all copy in one place so PM/UX can edit strings without touching logic.
+**Responsibility**: Maps spec §8 reason codes to user-facing English strings. Keeps all copy in one place so PM/UX can edit strings without touching logic. It is the closest existing precedent for a spec-keyed lookup module such as the planned ingredient map.
 
 **Exports**: `QUALITY_MESSAGES`, `FACE_CHECK_MESSAGES`, `PhotoQualityReason` type, `FaceCheckError` type
 **Dependencies**: none
+**Tests**: `__tests__/qualityMessages.test.ts` (7 generated cases, one per spec code)
+
+---
+
+## Planned (not present at dde73a9)
+
+- `lib/ingredientMap.ts` — task B2; concern → look-for / avoid ingredient IDs from SPEC.md §9.
+- Recommendation rules — task B3; `lookFor`, `avoid`, `candidates`, `score`, `pickByStep` per SPEC.md §10.
+- `catalogue.json` — SPEC.md §9; 30–50 products.
+- `POST /api/recommend` — task B4.

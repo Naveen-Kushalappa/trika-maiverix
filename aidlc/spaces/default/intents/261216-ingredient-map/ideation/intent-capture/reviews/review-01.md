@@ -1,0 +1,21 @@
+## Review
+
+**Verdict:** READY
+**Reviewer:** aidlc-product-lead-agent
+**Date:** 2026-12-16T05:08:55Z
+**Iteration:** 1
+**Verdict Dictated:** no
+
+### Findings
+
+| ID | Severity | Location | Finding | Required action | Status |
+|---|---|---|---|---|---|
+| R-01 | Major | aidlc/spaces/default/intents/261216-ingredient-map/ideation/intent-capture/intent-statement.md > Initial Scope Signal (third bullet) | The boundary says the module "models ingredient strength in some way". That is not buildable or testable. The Q11 example avoid entries, "high-strength retinol" and "High-strength Glycolic Acid", have no matching concentration field in the product data. The original request (pure module, canonical snake_case IDs, no new dependencies) never mentioned strength. The user's "nothing excluded" answer pulled it in, so scope grew without any definition of what strength handling means. | Before approving, decide what strength handling means (for example a separate strength-qualified ID, a flag on the avoid entry, or deferred to a later version). Then restate it as a concrete pass/fail boundary. The alternative is to record it explicitly as an open question. | New |
+| R-02 | Major | aidlc/spaces/default/intents/261216-ingredient-map/ideation/intent-capture/intent-statement.md > Success Metrics and Problem Statement | The headline outcome is that a product with an avoided ingredient is "never shown". This module only supplies lists, and the matching functions (B3) do the filtering. No success metric covers lookups or checks that the mapping itself is correct. "Tests pass" and "every concern has a mapping" prove structure, not coverage of the avoid entries. Success also lacks a check that every vague SPEC §9 avoid entry became a concrete list. The user chose option B in Q3, which left that check out, but the Problem Statement still promises concrete lists. | Add measurable criteria. Examples: each of the four vague avoid categories resolves to a non-empty list of canonical IDs. Every ID used exists in ingredient_guide.json. avoid() adds fragrance for the redness or irritation flags. Alternatively, state that safety of the recommendation is B3's metric and not this intent's. | New |
+| R-03 | Minor | aidlc/spaces/default/intents/261216-ingredient-map/ideation/intent-capture/intent-statement.md > Target Customer (Priya row) and Sources for the Lists | The row says the user "is never recommended a product that could aggravate her skin". The lists stay unreviewed until the BA/HR/PM owners verify them, so this overclaims. Nothing states what happens if the lists ship unverified: no named verifier, no deadline, no merge condition. | Soften the benefit claim to match the unreviewed status. Name who verifies, or record explicitly that verification is not gating the merge. | New |
+| R-04 | Minor | aidlc/spaces/default/intents/261216-ingredient-map/ideation/intent-capture/intent-statement.md > Initial Scope Signal; ideation/intent-capture/intent-capture-questions.md > Q11 | Q11 option A covered both display names and synonyms. Q8 listed synonyms or alternative spellings such as INCI names as a possible exclusion. The statement carries only "display names" and drops synonyms. Whether synonym handling is in scope is unstated. | State whether synonyms and alternative spellings are in scope or deferred. | New |
+| R-05 | Minor | aidlc/spaces/default/intents/261216-ingredient-map/ideation/intent-capture/intent-statement.md > Initiative Trigger | The Q4 timing (B2 due Dec 15, B3 due Dec 16) is dropped. The review date is Dec 16, so B2 is already at or past its date. Urgency and the dependency on B3 are not conveyed. | Add the dates or note that the plan date has passed so priority is visible at the gate. | New |
+
+### Summary
+
+The intent is well grounded in the Q&A and the source tags resolve. The problem, beneficiaries, trigger and stakeholders are clear enough to proceed. The main risk is the undefined "strength" scope item, which would force engineering to guess. The success metrics also do not measure the concrete avoid lists that the problem statement promises. I rate these Major but non-blocking at the advisory gate. The human should settle strength handling before approving or at the start of requirements.

@@ -7,30 +7,40 @@ Single package (`dailyface`) at workspace root. No monorepo, no workspaces.
 ```
 trika-maiverix/
 ├── app/                    # Next.js App Router — pages and API routes
-│   ├── layout.tsx          # Root layout (Geist fonts, dark mode body); metadata still "Create Next App"
-│   ├── page.tsx            # Landing page — BOILERPLATE (not yet replaced)
+│   ├── layout.tsx          # Root layout (Geist fonts, body flex-col; SiteHeader, children, SiteFooter); metadata from lib/site.ts
+│   ├── _components/
+│   │   ├── ConsentGuard.tsx  # client guard redirecting to /consent
+│   │   ├── SiteHeader.tsx    # brand + nav from NAV_LINKS
+│   │   ├── SiteFooter.tsx    # FOOTER_LINKS + disclaimer + Copyright
+│   │   └── Copyright.tsx     # 'use cache' year line
+│   ├── page.tsx            # DailyFace homepage (hero, How it works text list)
 │   ├── globals.css         # Tailwind v4 base + CSS custom properties
 │   ├── favicon.ico
 │   ├── api/
 │   │   └── analyze/
 │   │       └── route.ts    # POST /api/analyze — STUB
+│   ├── consent/
+│   │   └── page.tsx        # Consent page (client)
 │   ├── upload/
 │   │   ├── page.tsx        # Upload page (camera/file input, face check, resize, submit)
 │   │   └── guide/
 │   │       └── page.tsx    # Photo guidance page (tips list, privacy sentence)
 │   └── report/
 │       └── page.tsx        # Skin report page (reads sessionStorage)
-│   (no app/consent/ — the consent route does not exist)
 ├── lib/                    # Helpers (no React, no Next.js dependencies)
+│   ├── site.ts             # APP_NAME, DISCLAIMER, NAV_LINKS, FOOTER_LINKS, HOW_IT_WORKS_STEPS, copyrightLine
 │   ├── cameraCapture.ts    # Camera capture helper (browser-only)
 │   ├── faceCheck.ts        # MediaPipe FaceDetector wrapper (browser-only)
 │   ├── resizeImage.ts      # OffscreenCanvas resize (browser-only)
-│   └── qualityMessages.ts  # Error string maps keyed by reason codes from spec §8
+│   ├── qualityMessages.ts  # Error string maps keyed by reason codes from spec §8
+│   ├── consent.ts          # Consent rules and CONSENT_NOTICE (pure, tested)
+│   └── catalogue.ts        # Product catalogue types (not scanned)
 ├── __tests__/              # node:test; one file per lib module
+│   ├── site.test.ts        # header/footer links, copyright, disclaimer, page/layout source checks
 │   ├── cameraCapture.test.ts
 │   ├── qualityMessages.test.ts
 │   └── resizeImage.test.ts
-├── public/                 # Default create-next-app SVGs
+├── public/                 # next.svg, vercel.svg, file.svg, globe.svg, window.svg (create-next-app defaults; no logo)
 ├── package.json, tsconfig.json, next.config.ts, eslint.config.mjs
 └── SPEC.md, PLAN.md, tasks.csv, README.md
 ```
@@ -40,8 +50,12 @@ trika-maiverix/
 | File | Classification | Notes |
 |---|---|---|
 | app/layout.tsx | Layout / shell | Root HTML, fonts |
-| app/page.tsx | Page | Boilerplate — to be replaced (task C2) |
-| app/globals.css | Style | Tailwind import + CSS vars (skimmed only) |
+| app/page.tsx | Page (server component) | DailyFace homepage; How it works section at `#how-it-works` |
+| app/_components/SiteHeader.tsx, SiteFooter.tsx, Copyright.tsx | Server components | Shared shell; links data-driven from lib/site.ts |
+| lib/site.ts | Config / constants | Plain module, node:test-loadable |
+| app/consent/page.tsx | Page (client component) | Consent notice and agreement |
+| app/_components/ConsentGuard.tsx | Client component | Redirects to /consent without consent |
+| app/globals.css | Style | Tailwind import + CSS vars + dark-mode tokens |
 | app/upload/page.tsx | Page (client component) | Core upload flow; real capture/upload boundary |
 | app/upload/guide/page.tsx | Page (server component) | Static tips; no client logic |
 | app/report/page.tsx | Page (client component) | Analysis display |
@@ -63,3 +77,9 @@ trika-maiverix/
 - **No custom CSS**: Tailwind utilities only, dark mode via `dark:` variant; `data-testid` on interactive controls.
 - **Error handling**: Try/catch around each async step in `handleSubmit`; each catch sets a user-visible error string and status `'error'`.
 - **Conventions to preserve**: one `*.test.ts` per `lib/` module, branch naming `feat/<ID>-slug`, copy consistent with the existing disclaimer wording.
+
+## Additions (responsive-spacing scan, 2026-12-16)
+- `app/_components/`: ConsentGuard, ContentPage, Copyright, SiteFooter, SiteHeader, StepIcon.
+- Routes: `app/{about,disclaimer,faq,privacy,terms}/page.tsx` (ContentPage consumers), plus consent, upload, upload/guide, report, api/analyze.
+- `lib/site.ts` (links, steps, wording), `lib/pages.ts` (content-page text). Tests: `__tests__/site.test.ts`, `__tests__/pages.test.ts` (source-text greps, no class assertions).
+- Pattern: Tailwind v4 utility classes inline in TSX; no CSS modules, no shared container component, so wrapper padding is repeated per page.

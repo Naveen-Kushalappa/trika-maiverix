@@ -4,11 +4,13 @@
 
 | Route | File | Notes |
 |---|---|---|
-| `/` | `app/page.tsx` | create-next-app boilerplate |
-| `/upload/guide` | `app/upload/guide/page.tsx` | directly reachable, ungated |
-| `/upload` | `app/upload/page.tsx` | directly reachable, ungated |
+| `/` | `app/page.tsx` | DailyFace homepage: hero + `btn-get-started` to `/consent`; `section#how-it-works` renders HOW_IT_WORKS_STEPS as a text `<ol>` |
+| `/consent` | `app/consent/page.tsx` | consent notice, continues to `/upload/guide` |
+| `/upload/guide` | `app/upload/guide/page.tsx` | behind `ConsentGuard` |
+| `/upload` | `app/upload/page.tsx` | behind `ConsentGuard` |
 | `/report` | `app/report/page.tsx` | shows "No analysis found" if `df_analysis` is empty |
-| `/consent` | (absent) | specified by SPEC US-1 / PLAN C1, not implemented |
+
+Routes that do NOT exist yet (scan 2026-12-16, footer-menu-steps): `/faq`, `/privacy`, `/about`, `/terms`, `/disclaimer`. Header and footer links today (from `lib/site.ts`): NAV_LINKS = Home `/`, How it works `/#how-it-works`, Privacy `/consent`, Get started `/consent`; FOOTER_LINKS = Home `/`, Get started `/consent`. Each link has a `testId` (`nav-*`, `footer-*`).
 
 ## Implemented Endpoints
 
@@ -100,3 +102,9 @@ Browser-only camera-capture helper used by the upload page's camera path; covere
 ## Error Format
 
 SPEC.md §11 defines `{ "error": { "code": "...", "message": "..." } }` (not enforced by the stub). The upload page shows a generic "Something went wrong" on any non-ok response and does not parse structured error codes.
+
+## Additional Page Routes (footer-menu-steps, seen in responsive-spacing scan)
+
+| Route | File | Notes |
+|---|---|---|
+| /faq, /about, /terms, /disclaimer, /privacy | `app/<name>/page.tsx` | Static server pages via `ContentPage`; `metadata.title` `<Name> | DailyFace`; test ids `page-faq` etc. |

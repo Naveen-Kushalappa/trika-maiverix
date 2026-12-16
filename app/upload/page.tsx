@@ -8,6 +8,7 @@ import { isCameraSupported, openCamera, captureFrame, stopStream } from '@/lib/c
 import type { PhotoQualityReason } from '@/lib/qualityMessages';
 import { clearConsent, hasConsent } from '@/lib/consent';
 import ConsentGuard from '@/app/_components/ConsentGuard';
+import { CARD_CLASS, CARD_MAIN_CLASS } from '@/lib/site';
 
 const MAX_BYTES = 10 * 1024 * 1024;
 
@@ -184,8 +185,8 @@ function UploadContent() {
   const isSubmitting = status === 'submitting';
 
   return (
-    <main className="flex flex-1 flex-col items-center justify-center px-6 py-16">
-      <div className="w-full max-w-sm space-y-6">
+    <main className={CARD_MAIN_CLASS}>
+      <div className={CARD_CLASS}>
         <h1 className="text-2xl font-semibold tracking-tight">Upload your photo</h1>
 
         {status === 'camera' ? (

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { CONSENT_NOTICE, clearConsent, giveConsent } from '@/lib/consent';
+import { CARD_CLASS, CARD_MAIN_CLASS } from '@/lib/site';
 
 export default function ConsentPage() {
   const router = useRouter();
@@ -26,8 +27,8 @@ export default function ConsentPage() {
   }
 
   return (
-    <main className="flex flex-1 flex-col items-center justify-center px-6 py-16">
-      <div className="w-full max-w-sm space-y-6">
+    <main className={CARD_MAIN_CLASS}>
+      <div className={CARD_CLASS}>
         <h1 className="text-2xl font-semibold tracking-tight">Before you start</h1>
 
         <ul className="space-y-4" data-testid="consent-notice">

@@ -21,8 +21,8 @@ Daily Face is a hackathon prototype (Team Maverix, Trika Hackathon Dec 14–18 2
 | Client-side image resize to 1024 px max | Done |
 | POST /api/analyze (stub — hardcoded JSON) | Stub only |
 | Skin report page (type, severity badges, zones as text, derma banner, disclaimer) | Done against stub |
-| Consent page (US-1, PLAN task C1) | Not started — no consent code exists anywhere in the repo |
-| Landing page (custom, task C2) | Not started — still create-next-app boilerplate |
+| Consent page (US-1, PLAN task C1) | Done (`app/consent/page.tsx`, `lib/consent.ts`, `ConsentGuard`) |
+| Landing page (custom, task C2) | In progress — intent 261216-dailyface-homepage: header, footer, logo, copyright, app name "DailyFace"; page is still boilerplate |
 | POST /api/recommend | Not started |
 | Product catalogue | Not started |
 | Face-zone overlay (FaceLandmarker) | Not started |
@@ -37,7 +37,15 @@ Daily Face is a hackathon prototype (Team Maverix, Trika Hackathon Dec 14–18 2
 - Analysis JSON follows a fixed schema (SPEC.md §8) frozen after Tue noon.
 - API keys live server-side only; never bundled into the frontend.
 
-## Consent Requirements (this intent, photo-consent-page)
+## Homepage Intent (261216-dailyface-homepage)
+
+Request: homepage with header and footer layout, logo and copyright added, application name DailyFace. Current state: no header, footer or logo exists; layout title is "Create Next App"; UI spells the name "Daily Face" once (report disclaimer); package name is `dailyface`. Homepage "Get started" CTA must keep leading to `/consent`.
+
+## Footer, Menu and Steps Intent (261216-footer-menu-steps)
+
+Request: footer pages FAQ, Privacy, About Us, Terms & Conditions, Disclaimer and Get Started; remove Home and How it works from the menu; add About Us to the header menu; replace the homepage How it works text with step images. Current state: header = Home, How it works, Privacy (-> /consent), Get started; footer = Home, Get started + disclaimer + copyright; no FAQ/About/Terms/Disclaimer pages; How it works is a four-item text list (see architecture.md and component-inventory.md).
+
+## Consent Requirements (prior intent, photo-consent-page; now implemented)
 
 - SPEC US-1 (`SPEC.md:55-58`): a pre-upload screen with three statements — analysis-only use; not stored after the session unless the user opts in; cosmetic guidance, not medical advice — plus an "I agree" checkbox that gates continuing.
 - PLAN task C1 (`PLAN.md:37`): `/consent` page, required checkbox, Continue disabled until ticked, and it must gate `/upload/guide`. Task C2 points the landing CTA at consent.
@@ -52,3 +60,6 @@ Priya, 26, skincare beginner, Bengaluru — oily/breakout-prone skin, budget-con
 
 In scope: guided upload, skin analysis, report, rule-based recommendations, LLM explanations, consent, disclaimer, mobile-first.
 Out of scope: user accounts, payments, real-time video, progress tracking, shade matching, custom ML model training.
+
+## Responsive Spacing Intent (261216-responsive-spacing)
+Request: make the UI responsive and fix excess whitespace and gaps. Scope is visual layout only (header, footer, homepage, content pages, consent/guide/upload/report); no behaviour or copy change. Findings are in `architecture.md` (Layout and Spacing Structure) and the intent's `developer-scan.md`.

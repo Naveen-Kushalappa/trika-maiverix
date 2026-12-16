@@ -15,7 +15,10 @@ Monolithic Next.js App — single deployable, all pages and API routes co-locate
 ```mermaid
 flowchart TD
     Browser["Browser (Client)"]
-    Landing["LandingPage /\n(boilerplate)"]
+    Layout["RootLayout\n(SiteHeader + SiteFooter)"]
+    Landing["LandingPage /\n(hero + How it works)"]
+    SiteCfg["lib/site.ts\nNAV/FOOTER links, steps"]
+    Consent["ConsentPage\n/consent"]
     GuidePage["GuidePage\n/upload/guide"]
     UploadPage["UploadPage\n/upload"]
     ReportPage["ReportPage\n/report"]
@@ -28,8 +31,12 @@ flowchart TD
     ExternalCDN["External CDN/GCS\nMediaPipe WASM + TFLite"]
 
     Browser --> Landing
-    Landing -.-> GuidePage
-    Landing -.-> UploadPage
+    Layout --> SiteCfg
+    Landing --> SiteCfg
+    Layout --> Landing
+    Layout --> Consent
+    Landing --> Consent
+    Consent --> GuidePage
     GuidePage --> UploadPage
     UploadPage --> CameraCapture
     UploadPage --> FaceCheck
@@ -42,7 +49,7 @@ flowchart TD
     ReportPage -.-> GuidePage
 ```
 
-Text fallback: Browser navigates Guide → Upload (the landing page links nowhere useful yet; `/upload` and `/upload/guide` are directly reachable by URL). Upload page offers camera capture (`lib/cameraCapture`) or file choice, calls lib/faceCheck (lazy-loads MediaPipe from CDN) then lib/resizeImage, then POSTs to /api/analyze. The JSON response is written to sessionStorage by UploadPage. Report page reads sessionStorage to render and links back to the guide page (dotted edges: navigation links with no gate).
+Text fallback: RootLayout wraps every page with SiteHeader and SiteFooter; header, footer and the homepage How it works steps all read their links/text from `lib/site.ts`. Landing `/` links to `/consent` ("Get started"), Consent leads to Guide, Guide to Upload (Guide and Upload sit behind `ConsentGuard`, which redirects to `/consent`). Upload page offers camera capture (`lib/cameraCapture`) or file choice, calls lib/faceCheck (lazy-loads MediaPipe from CDN) then lib/resizeImage, then POSTs to /api/analyze. The JSON response is written to sessionStorage by UploadPage. Report page reads sessionStorage to render and links back to the guide page (dotted edges: navigation links with no gate).
 
 ### Data Flow
 
@@ -65,9 +72,9 @@ Text fallback: Browser navigates Guide → Upload (the landing page links nowher
 | API route stub with `?fail=quality` | Allows full flow to run before real vision AI is integrated |
 | Singleton MediaPipe detector | Acceptable for single-user browser context; ponytail comment marks it |
 
-### Consent Hook Points (for the photo-consent-page intent)
+### Consent Hook Points (historical, from photo-consent-page; since implemented)
 
-No consent logic exists. There is no gating between any pages. Natural hook points:
+Consent now exists (`/consent`, `ConsentGuard`, `lib/consent.ts`, `sessionStorage['df_consent']`); the list below is the earlier pre-implementation analysis, retained as prior prose:
 
 - New `app/consent/page.tsx`: client component in the existing Tailwind, `max-w-sm` layout style (as `app/upload/guide/page.tsx`), `data-testid` on controls, dark-mode `dark:` pairs on buttons.
 - A consent flag in `sessionStorage`, matching the `df_analysis` pattern. `sessionStorage` is browser-only, so the check must be in a client component or effect, never a server component.
@@ -75,12 +82,27 @@ No consent logic exists. There is no gating between any pages. Natural hook poin
 - Entry links to re-point at `/consent`: landing CTA (`app/page.tsx`), guide "Back" link (to `/`), and report "Start over" / "Analyse another photo" links (to `/upload/guide`), which bypass consent unless consent is remembered or gated.
 - Server side: `/api/analyze` has no consent check, so consent would be client-side only; a server-side record or header would need a new contract.
 
+### Layout and Styling Conventions (homepage intent, scan 2026-12-16)
+
+- `app/layout.tsx` is the only shell: Geist + Geist_Mono (`next/font/google`) as CSS variables on `<html>`, `body.min-h-full.flex.flex-col`. No header/footer; each page supplies its own `<main className="flex flex-1 ...">`, so a header and footer added in the layout fit the flex-col body with `main` taking `flex-1`.
+- Styling: Tailwind v4 utilities only; `globals.css` tokens `--background/--foreground` with `prefers-color-scheme` dark mode, plus `dark:` variants on components (zinc palette). `bg-foreground`/`text-background` map to the tokens (homepage CTA).
+- Routes and links: `/` -> `/consent` -> `/upload/guide` -> `/upload` -> `/report`; internal links use `next/link` with absolute paths.
+- Metadata and brand: layout metadata is default ("Create Next App"); in-UI brand appears once as "Daily Face" (report disclaimer), package name `dailyface`. No logo in `public/` (default create-next-app SVGs only) and default `app/favicon.ico`.
+- Next 16 with `cacheComponents: true`: request-time/dynamic values (such as the current date for a copyright year) in server components need care; not verified against `node_modules/next/dist/docs/` in this scan.
+
+### Header, Footer and Homepage Wiring (footer-menu-steps scan, 2026-12-16)
+
+- Header/footer links are data in `lib/site.ts` (`NAV_LINKS`, `FOOTER_LINKS`, each `{label, href, testId}`), rendered by `SiteHeader`/`SiteFooter` with `next/link`. Homepage steps come from `HOW_IT_WORKS_STEPS` (strings) rendered as an `<ol>` in `section#how-it-works` of `app/page.tsx`; the nav "How it works" link targets `/#how-it-works`.
+- Existing routes: `/`, `/consent`, `/upload/guide`, `/upload`, `/report`, `/api/analyze`. No `/faq`, `/privacy`, `/about`, `/terms`, `/disclaimer`; header "Privacy" currently goes to `/consent`.
+- Static assets: `public/` has only create-next-app SVGs, unused by the homepage; no step images. Styling: Tailwind v4 utilities, zinc palette, `dark:` variants, `focus-visible` outline constant duplicated in header and footer.
+- Next 16 `cacheComponents: true` (and `partialPrefetching`): `Copyright.tsx` uses `'use cache'` + `cacheLife('days')` and is wrapped in `Suspense` so the `new Date()` year read is allowed at prerender; new server pages should avoid request-time/dynamic reads outside such a pattern.
+- Tests (`__tests__/site.test.ts`, node:test) pin the exact NAV/FOOTER link pairs and grep `app/page.tsx` and `app/layout.tsx` source.
+
 ### Improvement Opportunities
 
 - Replace sessionStorage hand-off with URL param or server-side session for resilience to direct navigation.
 - Add CDN fallback or local copy of MediaPipe WASM for offline/poor-network scenarios; pin the `@latest` CDN URL.
 - Add zod validation of API response in the client (task A1).
-- Introduce a consent gate before /upload/guide (task C1).
 - Move the `df_analysis` write after the `usable` check so unusable photos do not persist analysis data.
 
 ## Interaction Diagrams
@@ -123,3 +145,19 @@ sequenceDiagram
 ```
 
 Text fallback: User selects a file or opens the camera → UploadPage validates size → calls checkFace (lazy-loading MediaPipe from CDN on first call) → if face ok, resizes image → POSTs to /api/analyze → stores result in sessionStorage → navigates to /report which reads sessionStorage and renders the report. Any failure at face-check or quality-check shows an inline error with retry. No step checks consent.
+
+### Layout and Spacing Structure (responsive-spacing scan, 2026-12-16)
+
+Full class-level table: `inception/reverse-engineering/developer-scan.md` of intent 261216-responsive-spacing. Summary:
+
+- Chain on every page: `html.h-full` > `body.min-h-full.flex.flex-col` > `SiteHeader` + `div.flex.flex-1.flex-col` (`app/layout.tsx:29-31`) + `SiteFooter`. The layout div adds no padding and is not a `<main>`; every page supplies one `<main>`. No nested `<main>`.
+- `flex-1` appears at three levels (layout div, page outer div, `main`) on home and ContentPage pages, so short pages stretch to full viewport height.
+- Two page families: (a) home and `ContentPage` use outer `div.bg-zinc-50` + inner `main.bg-white` (double background; zinc-50 visible only as side gutters beside `max-w-3xl` on ContentPage, fully hidden on home because home main has no `max-w-`); (b) consent, guide, upload, report use `main.flex-1.items-center.justify-center.px-6.py-16` (report loaded: `py-12`, no centering) with an inner `max-w-sm space-y-6|8` column and no own background.
+- Header and footer use `px-4` (`py-3` / `py-6`) with `mx-auto` but no `max-w-`; pages use `px-6 sm:px-16`, so horizontal edges do not align.
+- Breakpoints in use: `sm:px-16` (home, ContentPage), `sm:grid-cols-2`, `lg:grid-cols-4` (home steps). No `md:`.
+- `globals.css`: `:root` tokens + dark `prefers-color-scheme`; `body` sets background, colour and `font-family: Arial`; no height/margin rules.
+- Text fallback: header, a flex-1 stretching content wrapper, and footer stack in a min-height-full column; pages differ in whether they centre a narrow card (`justify-center`) or fill a padded white main, which is where blank space arises.
+
+### Content Pages (footer-menu-steps)
+
+`/faq`, `/about`, `/terms`, `/disclaimer`, `/privacy` are thin server pages rendering `ContentPage` with data from `lib/pages.ts` (`PAGES`); each exports `metadata` titled `<Name> | DailyFace`. Privacy adds one child paragraph with a `Link` to `/consent`.

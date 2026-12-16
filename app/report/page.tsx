@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { CARD_CLASS, CARD_MAIN_CLASS } from '@/lib/site';
 
 type Concern = { type: string; severity: 'mild' | 'moderate' | 'severe'; zones: string[] };
 
@@ -32,7 +33,7 @@ export default function ReportPage() {
 
   if (!analysis) {
     return (
-      <main className="flex flex-1 flex-col items-center justify-center px-6 py-16">
+      <main className={CARD_MAIN_CLASS}>
         <p className="text-zinc-500 dark:text-zinc-400 text-sm">
           No analysis found.{' '}
           <Link href="/consent" className="underline">Start over</Link>
@@ -42,8 +43,8 @@ export default function ReportPage() {
   }
 
   return (
-    <main className="flex flex-1 flex-col items-center px-6 py-12">
-      <div className="w-full max-w-sm space-y-6">
+    <main className={CARD_MAIN_CLASS}>
+      <div className={CARD_CLASS}>
 
         {/* Header */}
         <div>

@@ -1,10 +1,15 @@
-// Ingredient vocabulary: the shared ingredient IDs and name-to-ID lookup (B2, unit u1).
+// Ingredient map (B2): the shared ingredient IDs and name-to-ID lookup (unit u1), and the
+// per-concern look-for and avoid lists with lookFor() and avoid() (unit u2).
 //
-// UNREVIEWED: the ID list and the synonym table below were proposed from the team's
-// files and have not been verified by the BA/HR/PM owners yet (FR8.1, BR3.1).
+// UNREVIEWED: the ID list, the synonym table and the LOOK_FOR and AVOID concern tables
+// below were proposed from the team's files and have not been verified by the BA/HR/PM
+// owners yet (FR8.1, BR3.1).
 // Sources: ingredient_guide.json v2.0, ingredients.json and SPEC section 9.
 //
-// Pure module: no imports, no I/O, no side effects at import (NFR1, BR4.1).
+// Pure module: the only import is ./catalogue.ts (the concern list); no I/O, no
+// side effects at import (NFR1, BR4.1).
+
+import { CONCERN_TYPES, type ConcernType } from './catalogue.ts';
 
 // Canonical IDs of ingredient_guide.json v2.0 (FR1.1, BR1.1).
 export const INGREDIENT_IDS = Object.freeze([
@@ -234,3 +239,132 @@ export const INGREDIENT_MAP_SOURCES: readonly string[] = [
   'ingredients.json',
   'SPEC section 9',
 ];
+
+// ---- Concern look-for and avoid tables (B2, unit u2) ----
+
+/** A SPEC section 8 sensitivity flag passed to avoid() (FR6.1). */
+export type SensitivityFlag = 'redness' | 'irritation' | 'none';
+
+// Ingredients to look for per concern (FR3.1). Rows are alphabetical. adapalene and
+// hydroquinone stay out: they are prescription-grade (FR3.2, BR2.2).
+export const LOOK_FOR: Readonly<Record<ConcernType, readonly IngredientId[]>> = Object.freeze({
+  acne: Object.freeze<IngredientId[]>([
+    'azelaic_acid',
+    'benzoyl_peroxide',
+    'niacinamide',
+    'salicylic_acid',
+  ]),
+  dark_spots: Object.freeze<IngredientId[]>([
+    'alpha_arbutin',
+    'niacinamide',
+    'tranexamic_acid',
+    'vitamin_c',
+  ]),
+  pigmentation: Object.freeze<IngredientId[]>([
+    'alpha_arbutin',
+    'azelaic_acid',
+    'kojic_acid',
+    'niacinamide',
+    'tranexamic_acid',
+    'vitamin_c',
+  ]),
+  enlarged_pores: Object.freeze<IngredientId[]>(['niacinamide', 'salicylic_acid', 'zinc_pca']),
+  dryness: Object.freeze<IngredientId[]>(['ceramides', 'glycerin', 'hyaluronic_acid', 'squalane']),
+  oiliness: Object.freeze<IngredientId[]>(['niacinamide', 'salicylic_acid', 'zinc_pca']),
+  fine_lines: Object.freeze<IngredientId[]>(['peptides', 'retinol', 'vitamin_c']),
+  redness: Object.freeze<IngredientId[]>(['azelaic_acid', 'centella', 'panthenol']),
+  dark_circles: Object.freeze<IngredientId[]>(['caffeine', 'vitamin_c']),
+});
+
+// Ingredients to avoid per concern (FR4.1). Vague SPEC section 9 entries are resolved
+// to IDs (FR4.2, BR3.2): "heavy oils" is heavy_occlusives; "strong acids and retinoids"
+// for redness is glycolic_acid, lactic_acid, retinol and retinal.
+export const AVOID: Readonly<Record<ConcernType, readonly IngredientId[]>> = Object.freeze({
+  acne: Object.freeze<IngredientId[]>(['fragrance', 'heavy_occlusives']),
+  dark_spots: Object.freeze<IngredientId[]>(['fragrance']),
+  pigmentation: Object.freeze<IngredientId[]>(['fragrance']),
+  enlarged_pores: Object.freeze<IngredientId[]>(['heavy_occlusives']),
+  dryness: Object.freeze<IngredientId[]>([
+    'benzoyl_peroxide',
+    'clay',
+    'glycolic_acid',
+    'retinal',
+    'retinol',
+    'salicylic_acid',
+    'sulfur',
+  ]),
+  oiliness: Object.freeze<IngredientId[]>(['heavy_occlusives']),
+  fine_lines: Object.freeze<IngredientId[]>([]),
+  redness: Object.freeze<IngredientId[]>([
+    'adapalene',
+    'benzoyl_peroxide',
+    'fragrance',
+    'glycolic_acid',
+    'hydroquinone',
+    'kojic_acid',
+    'lactic_acid',
+    'retinal',
+    'retinol',
+    'tea_tree_oil',
+    'vitamin_c',
+  ]),
+  dark_circles: Object.freeze<IngredientId[]>([]),
+});
+
+// Private Sets: a Set has no inherited keys, so "constructor" or "__proto__" can
+// never match a name or reach a property of Object.prototype (NFR1.4).
+const KNOWN_CONCERNS: ReadonlySet<string> = new Set<string>(CONCERN_TYPES);
+const KNOWN_FLAGS: ReadonlySet<string> = new Set<string>(['redness', 'irritation', 'none']);
+
+/** Code-unit order, independent of locale (BR6.1). */
+function byCodeUnit(a: string, b: string): number {
+  if (a < b) return -1;
+  return a > b ? 1 : 0;
+}
+
+/** Keep only the known names of an untrusted argument; a non-array gives [] (BR6.2, NFR1.3). */
+function cleanNames(value: unknown, known: ReadonlySet<string>): string[] {
+  if (!Array.isArray(value)) return [];
+  const out: string[] = [];
+  for (const item of value as unknown[]) {
+    if (typeof item === 'string' && known.has(item)) out.push(item);
+  }
+  return out;
+}
+
+function unionOfRows(
+  table: Readonly<Record<ConcernType, readonly IngredientId[]>>,
+  concerns: string[],
+): Set<IngredientId> {
+  const out = new Set<IngredientId>();
+  for (const concern of concerns) {
+    for (const id of table[concern as ConcernType]) out.add(id);
+  }
+  return out;
+}
+
+/**
+ * Ingredients to look for: the union of the concerns' look-for rows minus the union
+ * of their avoid rows, sorted and de-duplicated in a fresh array (FR5, BR4.1, BR6).
+ * Unknown input is dropped; never throws.
+ */
+export function lookFor(concerns: readonly ConcernType[]): IngredientId[] {
+  const cleaned = cleanNames(concerns, KNOWN_CONCERNS);
+  const avoided = unionOfRows(AVOID, cleaned);
+  return [...unionOfRows(LOOK_FOR, cleaned)].filter((id) => !avoided.has(id)).sort(byCodeUnit);
+}
+
+/**
+ * Ingredients to avoid: the union of the concerns' avoid rows, plus fragrance when a
+ * flag is redness or irritation; sorted and de-duplicated in a fresh array (FR6, BR5,
+ * BR6). Unknown input is dropped; never throws.
+ */
+export function avoid(
+  concerns: readonly ConcernType[],
+  sensitivityFlags: readonly SensitivityFlag[],
+): IngredientId[] {
+  const out = unionOfRows(AVOID, cleanNames(concerns, KNOWN_CONCERNS));
+  const flags = cleanNames(sensitivityFlags, KNOWN_FLAGS);
+  if (flags.includes('redness') || flags.includes('irritation')) out.add('fragrance');
+  return [...out].sort(byCodeUnit);
+}

@@ -208,3 +208,223 @@ test('the unreviewed marker is false and names its sources (FR8.1, BR3.1)', () =
   assert.match(joined, /SPEC/);
   assert.match(joined, /section 9|§9/);
 });
+
+// ---- u2: concern look-for and avoid tables (FR2 to FR6) ----
+
+import { AVOID, LOOK_FOR, avoid, lookFor } from '../lib/ingredientMap.ts';
+import { CONCERN_TYPES, type ConcernType } from '../lib/catalogue.ts';
+
+// FR3.1, FR4.1: the table rows, written out literally from entities.md.
+const EXPECTED_LOOK_FOR: Record<ConcernType, string[]> = {
+  acne: ['azelaic_acid', 'benzoyl_peroxide', 'niacinamide', 'salicylic_acid'],
+  dark_spots: ['alpha_arbutin', 'niacinamide', 'tranexamic_acid', 'vitamin_c'],
+  pigmentation: [
+    'alpha_arbutin',
+    'azelaic_acid',
+    'kojic_acid',
+    'niacinamide',
+    'tranexamic_acid',
+    'vitamin_c',
+  ],
+  enlarged_pores: ['niacinamide', 'salicylic_acid', 'zinc_pca'],
+  dryness: ['ceramides', 'glycerin', 'hyaluronic_acid', 'squalane'],
+  oiliness: ['niacinamide', 'salicylic_acid', 'zinc_pca'],
+  fine_lines: ['peptides', 'retinol', 'vitamin_c'],
+  redness: ['azelaic_acid', 'centella', 'panthenol'],
+  dark_circles: ['caffeine', 'vitamin_c'],
+};
+
+const EXPECTED_AVOID: Record<ConcernType, string[]> = {
+  acne: ['fragrance', 'heavy_occlusives'],
+  dark_spots: ['fragrance'],
+  pigmentation: ['fragrance'],
+  enlarged_pores: ['heavy_occlusives'],
+  dryness: [
+    'benzoyl_peroxide',
+    'clay',
+    'glycolic_acid',
+    'retinal',
+    'retinol',
+    'salicylic_acid',
+    'sulfur',
+  ],
+  oiliness: ['heavy_occlusives'],
+  fine_lines: [],
+  redness: [
+    'adapalene',
+    'benzoyl_peroxide',
+    'fragrance',
+    'glycolic_acid',
+    'hydroquinone',
+    'kojic_acid',
+    'lactic_acid',
+    'retinal',
+    'retinol',
+    'tea_tree_oil',
+    'vitamin_c',
+  ],
+  dark_circles: [],
+};
+
+test('LOOK_FOR and AVOID have exactly the nine concern keys (FR2.1, FR2.2, BR1.1, BR1.2)', () => {
+  assert.equal(CONCERN_TYPES.length, 9);
+  for (const table of [LOOK_FOR, AVOID]) {
+    assert.deepEqual(Object.keys(table).sort(), [...CONCERN_TYPES].sort());
+    for (const concern of CONCERN_TYPES) {
+      assert.ok(Array.isArray(table[concern]), concern);
+    }
+  }
+});
+
+test('every table row equals the entities.md table (FR3.1, FR4.1, BR2.1, BR3.1)', () => {
+  for (const concern of CONCERN_TYPES) {
+    assert.deepEqual([...LOOK_FOR[concern]], EXPECTED_LOOK_FOR[concern], `look-for ${concern}`);
+    assert.deepEqual([...AVOID[concern]], EXPECTED_AVOID[concern], `avoid ${concern}`);
+  }
+});
+
+test('no look-for list holds adapalene or hydroquinone (FR3.2, BR2.2)', () => {
+  for (const concern of CONCERN_TYPES) {
+    assert.equal(LOOK_FOR[concern].includes('adapalene'), false, concern);
+    assert.equal(LOOK_FOR[concern].includes('hydroquinone'), false, concern);
+  }
+});
+
+test('every table ID is canonical and the vague SPEC section 9 entries resolve (FR4.2, BR3.2)', () => {
+  for (const table of [LOOK_FOR, AVOID]) {
+    for (const concern of CONCERN_TYPES) {
+      assert.equal(new Set(table[concern]).size, table[concern].length, `duplicate in ${concern}`);
+      for (const id of table[concern]) assert.equal(isIngredientId(id), true, `${concern}: ${id}`);
+    }
+  }
+  assert.equal(AVOID.acne.includes('heavy_occlusives'), true);
+  for (const id of ['glycolic_acid', 'lactic_acid', 'retinol', 'retinal']) {
+    assert.equal(AVOID.redness.includes(id as (typeof AVOID.redness)[number]), true, id);
+  }
+});
+
+test('both tables and every row are frozen; changes throw in strict mode (NFR2.3)', () => {
+  for (const table of [LOOK_FOR, AVOID]) {
+    assert.equal(Object.isFrozen(table), true);
+    for (const concern of CONCERN_TYPES) assert.equal(Object.isFrozen(table[concern]), true, concern);
+    assert.throws(() => {
+      (table.acne as unknown as string[]).push('x');
+    }, TypeError);
+    assert.throws(() => {
+      (table as unknown as Record<string, unknown>).acne = [];
+    }, TypeError);
+    assert.throws(() => {
+      (table as unknown as Record<string, unknown>).extra = [];
+    }, TypeError);
+  }
+  assert.deepEqual([...LOOK_FOR.acne], EXPECTED_LOOK_FOR.acne);
+});
+
+test('lookFor worked examples: union minus the avoid lists of the same concerns (FR5.1 to FR5.3, BR4.1)', () => {
+  assert.deepEqual(lookFor(['acne']), [
+    'azelaic_acid',
+    'benzoyl_peroxide',
+    'niacinamide',
+    'salicylic_acid',
+  ]);
+  assert.deepEqual(lookFor(['acne', 'redness']), [
+    'azelaic_acid',
+    'centella',
+    'niacinamide',
+    'panthenol',
+    'salicylic_acid',
+  ]);
+  assert.deepEqual(lookFor(['acne', 'dryness']), [
+    'azelaic_acid',
+    'ceramides',
+    'glycerin',
+    'hyaluronic_acid',
+    'niacinamide',
+    'squalane',
+  ]);
+  assert.deepEqual(lookFor(['redness', 'dark_spots']), [
+    'alpha_arbutin',
+    'azelaic_acid',
+    'centella',
+    'niacinamide',
+    'panthenol',
+    'tranexamic_acid',
+  ]);
+  assert.deepEqual(lookFor([]), []);
+});
+
+test('lookFor and avoid never share an ID, for every concern and every pair (BR4.2)', () => {
+  const sets: ConcernType[][] = CONCERN_TYPES.map((c) => [c]);
+  for (const a of CONCERN_TYPES) for (const b of CONCERN_TYPES) sets.push([a, b]);
+  for (const concerns of sets) {
+    const avoided = new Set<string>(avoid(concerns, ['none']));
+    for (const id of lookFor(concerns)) {
+      assert.equal(avoided.has(id), false, `${concerns.join('+')}: ${id}`);
+    }
+  }
+});
+
+test('avoid unions the concern lists and adds fragrance for redness or irritation (FR6.1 to FR6.3, BR5.1, BR5.2)', () => {
+  assert.deepEqual(avoid([], ['irritation']), ['fragrance']);
+  assert.deepEqual(avoid([], ['redness']), ['fragrance']);
+  assert.deepEqual(avoid([], ['none']), []);
+  assert.deepEqual(avoid(['dark_circles'], ['none']), []);
+  assert.deepEqual(avoid(['dark_circles'], ['redness']), ['fragrance']);
+  assert.deepEqual(avoid(['acne'], []), ['fragrance', 'heavy_occlusives']);
+  assert.deepEqual(avoid(['enlarged_pores'], ['none']), ['heavy_occlusives']);
+  assert.deepEqual(avoid(['enlarged_pores'], ['irritation']), ['fragrance', 'heavy_occlusives']);
+  assert.deepEqual(avoid(['acne', 'redness'], ['redness', 'irritation']), [
+    'adapalene',
+    'benzoyl_peroxide',
+    'fragrance',
+    'glycolic_acid',
+    'heavy_occlusives',
+    'hydroquinone',
+    'kojic_acid',
+    'lactic_acid',
+    'retinal',
+    'retinol',
+    'tea_tree_oil',
+    'vitamin_c',
+  ]);
+});
+
+test('results are sorted, de-duplicated, fresh and repeatable (BR6.1, NFR2.1, NFR2.2)', () => {
+  const concerns: ConcernType[] = ['pigmentation', 'dark_spots', 'redness', 'acne'];
+  for (const result of [lookFor(concerns), avoid(concerns, ['redness', 'irritation'])]) {
+    assert.deepEqual(result, [...result].sort());
+    assert.equal(new Set(result).size, result.length);
+  }
+  const first = lookFor(['acne']);
+  first.push('x' as never);
+  first.length = 0;
+  assert.equal(lookFor(['acne']).length, 4);
+  const firstAvoid = avoid(['acne'], []);
+  firstAvoid.pop();
+  assert.deepEqual(avoid(['acne'], []), ['fragrance', 'heavy_occlusives']);
+  assert.deepEqual(lookFor(['acne', 'acne', 'acne']), lookFor(['acne']));
+  assert.deepEqual(
+    avoid(['acne', 'acne'], ['redness', 'redness', 'irritation']),
+    avoid(['acne'], ['irritation']),
+  );
+  assert.deepEqual(lookFor(['acne', 'redness']), lookFor(['redness', 'acne']));
+  assert.deepEqual(lookFor(concerns), lookFor(concerns));
+  assert.deepEqual(avoid(concerns, ['none']), avoid(concerns, ['none']));
+});
+
+test('unknown and odd input never throws and is dropped (BR6.2, NFR1.3, NFR1.4)', () => {
+  const odd = ['constructor', '__proto__', 'toString', 'hasOwnProperty', 'nope', ''];
+  assert.deepEqual(lookFor(odd as never), []);
+  assert.deepEqual(avoid(odd as never, odd as never), []);
+  assert.deepEqual(lookFor(['acne', 'nope', null, 7, undefined] as never), lookFor(['acne']));
+  assert.deepEqual(avoid(['acne', null, 7] as never, [null, 'nope', 'redness'] as never), [
+    'fragrance',
+    'heavy_occlusives',
+  ]);
+  for (const bad of [undefined, null, 'acne', 42, {}, true]) {
+    assert.deepEqual(lookFor(bad as never), []);
+    assert.deepEqual(avoid(bad as never, bad as never), []);
+    assert.deepEqual(avoid(['acne'], bad as never), ['fragrance', 'heavy_occlusives']);
+    assert.deepEqual(avoid(bad as never, ['irritation']), ['fragrance']);
+  }
+});

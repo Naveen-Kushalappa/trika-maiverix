@@ -4864,3 +4864,3481 @@
 **Questions Digest**: {"file":"aidlc/spaces/default/intents/261216-ingredient-map/inception/contract-design/contract-design-questions.md","entries":{"Q1":"3a7ad35aedd64d44","Q2":"42675e32e80525e9","Q3":"c7959cbebf87bca5","Q4":"d96796b00ca5de9e"}}
 
 ---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T06:35:13Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/inception/contract-design/contract-design-questions.md
+**Context**: inception > contract-design > contract-design-questions.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T06:35:17Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/inception/contract-design/contract-design-questions.md
+**Context**: inception > contract-design > contract-design-questions.md
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-16T06:35:20Z
+**Event**: DECISION_RECORDED
+**Stage**: contract-design
+**Decision**: Q1-Q3, Q5 (updated after merging main)
+**Options**: |Q1: A. Use this list|Q1: B. List without raw tables|Q1: C. Rename lookup to ingredientIdFor|Q2: A. Whole name, then bracket-stripped, then best guess|Q2: B. Strip brackets first|Q3: A. none ignored|Q3: B. none overrides|Q5: A. B3 maps catalogue names via toIngredientId|Q5: B. Catalogue stores concept IDs
+**Question Id**: d30c335a
+**Question Type**: stage-question
+**Question Chat**: 478fc93b-afbe-4f47-b3fb-4fd61a5e7e92
+**Question Shows**: sha256:7eab67ad2103487f4ea0b457e7cb9b4d5beb15d42128fd9d6beef13fb69ed8a3
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-16T06:36:17Z
+**Event**: HUMAN_TURN
+**Session**: 478fc93b-afbe-4f47-b3fb-4fd61a5e7e92
+**Origin**: person
+**Source**: picker
+**Picked**: ["A. Use this list","A. Whole name first","B. none overrides","A. B3 maps names"]
+**Message Id**: c99a854c
+**Open Questions**: 606635b8, d30c335a
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261216-ingredient-map/inception/contract-design/contract-design-questions.md","entries":{"Q1":"7b6967ceebe81b31","Q2":"42675e32e80525e9","Q3":"c7959cbebf87bca5","Q4":"d96796b00ca5de9e","Q5":"4e99cb31bc7665d1"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-16T06:36:18Z
+**Event**: QUESTION_REPLIED
+**Session**: 478fc93b-afbe-4f47-b3fb-4fd61a5e7e92
+**Question**: [Architect] Q1. Use this export list for lib/ingredientMap.ts? Updated after the merge: ConcernType/CONCERN_TYPES now come from B1's lib/catalogue.ts, leaving 11 exports (INGREDIENT_IDS, IngredientId, isIngredientId, toIngredientId, INGREDIENT_MAP_REVIEWED, INGREDIENT_MAP_SOURCES, SensitivityFlag, LOOK_FOR, AVOID, lookFor, avoid).
+**Reply**: A. Use this list
+**Options**: ["A. Use this list","B. No raw tables","C. ingredientIdFor"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-16T06:36:18Z
+**Event**: QUESTION_REPLIED
+**Session**: 478fc93b-afbe-4f47-b3fb-4fd61a5e7e92
+**Question**: [Architect] Q2. In what order does toIngredientId() try a name like "Ethyl Ascorbic Acid (Vitamin C Derivative)"?
+**Reply**: A. Whole name first
+**Options**: ["A. Whole name first","B. Strip brackets first"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-16T06:36:18Z
+**Event**: QUESTION_REPLIED
+**Session**: 478fc93b-afbe-4f47-b3fb-4fd61a5e7e92
+**Question**: [Architect] Q3. How is the `none` sensitivity flag treated, e.g. ['none', 'redness']?
+**Reply**: B. none overrides
+**Options**: ["A. Ignore none","B. none overrides"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-16T06:36:18Z
+**Event**: QUESTION_REPLIED
+**Session**: 478fc93b-afbe-4f47-b3fb-4fd61a5e7e92
+**Question**: [Architect] Q5. The merged catalogue lists INCI-level names (ceramide_np, parfum, aqua…), not the guide's concept IDs (ceramides, fragrance…). How do they meet?
+**Reply**: A. B3 maps names
+**Options**: ["A. B3 maps names","B. Catalogue uses IDs"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-12-16T06:36:24Z
+**Event**: QUESTION_ANSWERED
+**Stage**: contract-design
+**Details**: Q1: A. Use this list; Q2: A. (1) the synonym table on the whole normalised name; (2) the synonym table on the name with bracketed notes removed; (3) a best-guess snake_case of the name without bracketed notes; Q3: B. none overrides everything: no fragrance is added if none is present; Q5: A. Contract rule: B3 passes every catalogue key_ingredients and all_ingredients entry through toIngredientId() before comparing; the synonym table includes the catalogue INCI-style names
+**Person Reply**: [User did not answer this question — they sent a message instead. Treat that message as their response; do not re-ask.]\n[User did not answer this question — they sent a message instead. Treat that message as their response; do not re-ask.]\n[User did not answer this question — they sent a message instead. Treat that message as their response; do not re-ask.]\n[User did not answer this question — they sent a message instead. Treat that message as their response; do not re-ask.]\nWaitt take a pull. Few things were pushed including category maps and stuff\nYes, branch and merge\nA. Use this list\nA. Whole name first\nB. none overrides\nA. B3 maps names
+**Message Id**: c99a854c
+**Message Ids**: 4b7431de,5c75fb59,a2cf4ac8,c99a854c
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T06:36:25Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/inception/contract-design/contract-design-questions.md
+**Context**: inception > contract-design > contract-design-questions.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T06:36:26Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/inception/contract-design/contract-design-questions.md
+**Context**: inception > contract-design > contract-design-questions.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T06:36:28Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/inception/contract-design/contract-design-questions.md
+**Context**: inception > contract-design > contract-design-questions.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T06:36:32Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/inception/contract-design/contract-design-questions.md
+**Context**: inception > contract-design > contract-design-questions.md
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-16T06:36:34Z
+**Event**: DECISION_RECORDED
+**Stage**: contract-design
+**Decision**: Q4, Q6
+**Options**: |Q4: A. Additive by PR; breaking needs B3 and B1 owners|Q4: B. Any change by normal PR|Q6: A. Keep FR6.3|Q6: B. none overrides, change FR6.3|Q6: C. Mixed flags are invalid
+**Question Id**: a62b9a21
+**Question Type**: stage-question
+**Question Chat**: 478fc93b-afbe-4f47-b3fb-4fd61a5e7e92
+**Question Shows**: sha256:f7e4ae56dd7bf24a2577209ac5d3b14394d9cce7deb278d3def217b2b6a00c33
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-16T06:37:12Z
+**Event**: HUMAN_TURN
+**Session**: 478fc93b-afbe-4f47-b3fb-4fd61a5e7e92
+**Origin**: person
+**Source**: picker
+**Picked**: ["A. Keep FR6.3","A. Breaking needs owners"]
+**Message Id**: 5be0af27
+**Open Questions**: 606635b8, d30c335a, a62b9a21
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261216-ingredient-map/inception/contract-design/contract-design-questions.md","entries":{"Q1":"7b6967ceebe81b31","Q2":"42675e32e80525e9","Q3":"c7959cbebf87bca5","Q4":"d96796b00ca5de9e","Q5":"4e99cb31bc7665d1","Q6":"bb38fe6fa349afc3"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-16T06:37:12Z
+**Event**: QUESTION_REPLIED
+**Session**: 478fc93b-afbe-4f47-b3fb-4fd61a5e7e92
+**Question**: [Product owner] Q6. Your Q3 answer ("none overrides") conflicts with approved requirement FR6.3 and SPEC §10: with ['none', 'redness'], fragrance would NOT be avoided for a user with redness, so a fragranced product could be recommended. Which wins?
+**Reply**: A. Keep FR6.3
+**Options**: ["A. Keep FR6.3","B. none overrides","C. Mixed is invalid"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-16T06:37:12Z
+**Event**: QUESTION_REPLIED
+**Session**: 478fc93b-afbe-4f47-b3fb-4fd61a5e7e92
+**Question**: [Tech lead] Q4. How are changes to this API agreed after it's merged?
+**Reply**: A. Breaking needs owners
+**Options**: ["A. Breaking needs owners","B. Normal PR"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-12-16T06:37:15Z
+**Event**: QUESTION_ANSWERED
+**Stage**: contract-design
+**Details**: Q6: A. Keep FR6.3: any redness or irritation adds fragrance; none only matters when it is the only flag (this changes Q3 to A); Q4: A. Additive changes need only a normal PR; removing or renaming an export or ID needs agreement from the B3 owner (Mahantha) and the B1 owner (Jayaprakash) in the team channel first
+**Person Reply**: A. Keep FR6.3\nA. Breaking needs owners
+**Message Id**: 5be0af27
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T06:37:17Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/inception/contract-design/contract-design-questions.md
+**Context**: inception > contract-design > contract-design-questions.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T06:37:18Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/inception/contract-design/contract-design-questions.md
+**Context**: inception > contract-design > contract-design-questions.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T06:37:23Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/inception/contract-design/contract-design-questions.md
+**Context**: inception > contract-design > contract-design-questions.md
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-16T06:37:25Z
+**Event**: DECISION_RECORDED
+**Stage**: contract-design
+**Decision**: Does this all look correct before I generate the artifact?
+**Options**: Looks correct,Request changes
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261216-ingredient-map/inception/contract-design/contract-design-questions.md
+**Question Id**: 9c1bd1e5
+**Question Type**: summary-confirmation
+**Question Chat**: 478fc93b-afbe-4f47-b3fb-4fd61a5e7e92
+**Question Shows**: sha256:efe501ce05fcd1c7468e7271b3096d26fb1c78fad6f75d61e77325ac97bf6396
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-16T06:37:45Z
+**Event**: HUMAN_TURN
+**Session**: 478fc93b-afbe-4f47-b3fb-4fd61a5e7e92
+**Origin**: person
+**Source**: picker
+**Picked**: ["Looks correct"]
+**Message Id**: 09d3d1c4
+**Open Questions**: 606635b8, d30c335a, a62b9a21, 9c1bd1e5
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261216-ingredient-map/inception/contract-design/contract-design-questions.md","entries":{"Q1":"7b6967ceebe81b31","Q2":"42675e32e80525e9","Q3":"c7959cbebf87bca5","Q4":"d96796b00ca5de9e","Q5":"4e99cb31bc7665d1","Q6":"bb38fe6fa349afc3","Consolidated Summary Confirmation":"67210390184d475a"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-16T06:37:46Z
+**Event**: QUESTION_REPLIED
+**Session**: 478fc93b-afbe-4f47-b3fb-4fd61a5e7e92
+**Question**: Does this all look correct before I generate the artifact?
+**Question Id**: 9c1bd1e5
+**Reply**: Looks correct
+**Options**: ["Looks correct","Request changes"]
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T06:37:50Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/inception/contract-design/contract-design-questions.md
+**Context**: inception > contract-design > contract-design-questions.md
+
+---
+
+## Summary Confirmation Recorded
+**Timestamp**: 2026-12-16T06:37:55Z
+**Event**: SUMMARY_CONFIRMATION_RECORDED
+**Stage**: contract-design
+**Details**: Looks correct
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261216-ingredient-map/inception/contract-design/contract-design-questions.md
+**Questions SHA-256**: ee8c106f8cc855ca02ee39d555a4e1edfba3e383f3b80c57eec8dccf527d7143
+**Hash Scope**: confirmed-content-v2
+**Message Id**: 09d3d1c4
+**Person Reply**: Looks correct
+**Summary Authorization Id**: fbea672a402002b40e88cbc33422d69241cd92b96cfdb79bc37de354a8ce55ca
+**Git Name**: Mahanth
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T06:38:06Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/inception/contract-design/contract-summary.md
+**Context**: inception > contract-design > contract-summary.md
+**Summary Authorization Id**: fbea672a402002b40e88cbc33422d69241cd92b96cfdb79bc37de354a8ce55ca
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T06:38:07Z
+**Event**: SENSOR_FIRED
+**Fire id**: b3274fa3
+**Sensor ID**: required-sections
+**Stage slug**: contract-design
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/inception/contract-design/contract-summary.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T06:38:07Z
+**Event**: SENSOR_PASSED
+**Fire id**: b3274fa3
+**Sensor ID**: required-sections
+**Stage slug**: contract-design
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/inception/contract-design/contract-summary.md
+**Duration ms**: 108
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T06:38:07Z
+**Event**: SENSOR_FIRED
+**Fire id**: df941e9a
+**Sensor ID**: upstream-coverage
+**Stage slug**: contract-design
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/inception/contract-design/contract-summary.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T06:38:07Z
+**Event**: SENSOR_PASSED
+**Fire id**: df941e9a
+**Sensor ID**: upstream-coverage
+**Stage slug**: contract-design
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/inception/contract-design/contract-summary.md
+**Duration ms**: 112
+
+---
+
+## Review Requested
+**Timestamp**: 2026-12-16T06:38:07Z
+**Event**: REVIEW_REQUESTED
+**Stage**: contract-design
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Iteration**: 1
+**Artifact Fingerprint**: sha256:49abda594436b0990d10e40dff665a13fc82e87b9f9274d64c3585c3237a0797
+**Request Id**: review:8d85197df93dcb727b8bc8b9355e7f19
+**Review File**: .aidlc-engine/reviews/contract-design/stage/a80e0ffea4a7a460/1.8d85197df93dcb727b8bc8b9355e7f19.review.md
+
+---
+
+## Subagent Dispatched
+**Timestamp**: 2026-12-16T06:38:14Z
+**Event**: SUBAGENT_DISPATCHED
+**Agent Type**: aidlc-architecture-reviewer-agent
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T06:39:03Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/.aidlc-engine/reviews/contract-design/stage/a80e0ffea4a7a460/1.8d85197df93dcb727b8bc8b9355e7f19.review.md
+**Context**: .aidlc-engine > reviews > contract-design > stage > a80e0ffea4a7a460 > 1.8d85197df93dcb727b8bc8b9355e7f19.review.md
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-16T06:39:09Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: aidlc-architecture-reviewer-agent
+**Agent ID**: a54d55cc3a2e03ffc
+**Message**: **Reviewer:** aidlc-architecture-reviewer-agent\n\n**Verdict: READY** (advisory, iteration 1). There are no Critical findings, two Major and four Minor. The exports are clear enough to build U1 and U2, 
+**Review File Digest**: .aidlc-engine/reviews/contract-design/stage/a80e0ffea4a7a460/1.8d85197df93dcb727b8bc8b9355e7f19.review.md=f2533d126ef99376da94e4d2405c916365f82efb9df65cf004dd937392862c06
+
+---
+
+## Host Turn
+**Timestamp**: 2026-12-16T06:39:09Z
+**Event**: HOST_TURN
+**Session**: 478fc93b-afbe-4f47-b3fb-4fd61a5e7e92
+**Origin**: host
+**Reason**: claude task notification
+**Source**: template
+
+---
+
+## Review Completed
+**Timestamp**: 2026-12-16T06:39:12Z
+**Event**: REVIEW_COMPLETED
+**Stage**: contract-design
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Iteration**: 1
+**Verdict**: READY
+**Review Verdict Dictated**: no
+**Request Fingerprint**: sha256:49abda594436b0990d10e40dff665a13fc82e87b9f9274d64c3585c3237a0797
+**Artifact Fingerprint**: sha256:49abda594436b0990d10e40dff665a13fc82e87b9f9274d64c3585c3237a0797
+**Request Id**: review:8d85197df93dcb727b8bc8b9355e7f19
+**Review Record**: .aidlc-engine/reviews/contract-design/stage/a80e0ffea4a7a460/1.json
+**Review Record Digest**: sha256:153720224560b1cf52da2ebc56a0743ce6896501da98847b1b9501434fbfe69c
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T06:39:13Z
+**Event**: SENSOR_FIRED
+**Fire id**: 5f51e0dd
+**Sensor ID**: required-sections
+**Stage slug**: contract-design
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/inception/contract-design/contract-summary.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T06:39:13Z
+**Event**: SENSOR_PASSED
+**Fire id**: 5f51e0dd
+**Sensor ID**: required-sections
+**Stage slug**: contract-design
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/inception/contract-design/contract-summary.md
+**Duration ms**: 107
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T06:39:13Z
+**Event**: SENSOR_FIRED
+**Fire id**: ca4175bc
+**Sensor ID**: upstream-coverage
+**Stage slug**: contract-design
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/inception/contract-design/contract-summary.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T06:39:13Z
+**Event**: SENSOR_PASSED
+**Fire id**: ca4175bc
+**Sensor ID**: upstream-coverage
+**Stage slug**: contract-design
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/inception/contract-design/contract-summary.md
+**Duration ms**: 100
+
+---
+
+## Stage Awaiting Approval
+**Timestamp**: 2026-12-16T06:39:13Z
+**Event**: STAGE_AWAITING_APPROVAL
+**Stage**: contract-design
+**Next Stage**: delivery-planning
+**Brief Digest**: none
+**Sensor State**: required-sections@aidlc/spaces/default/intents/261216-ingredient-map/inception/contract-design/contract-summary.md=passed; upstream-coverage@aidlc/spaces/default/intents/261216-ingredient-map/inception/contract-design/contract-summary.md=passed
+**Open Decisions**: 0
+**Question Id**: ba096ca5
+**Question Type**: gate
+**Question Chat**: 478fc93b-afbe-4f47-b3fb-4fd61a5e7e92
+**Question Shows**: sha256:e622c2e0c4da20f6236fe36bca91376c60103056d959c49b38875f95b6901e11
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-16T06:40:03Z
+**Event**: HUMAN_TURN
+**Session**: 478fc93b-afbe-4f47-b3fb-4fd61a5e7e92
+**Origin**: person
+**Source**: picker
+**Picked**: ["Approve"]
+**Message Id**: 2c720253
+**Open Questions**: 606635b8, d30c335a, a62b9a21, ba096ca5
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261216-ingredient-map/inception/contract-design/contract-design-questions.md","entries":{"Q1":"7b6967ceebe81b31","Q2":"42675e32e80525e9","Q3":"c7959cbebf87bca5","Q4":"d96796b00ca5de9e","Q5":"4e99cb31bc7665d1","Q6":"bb38fe6fa349afc3","Consolidated Summary Confirmation":"67210390184d475a"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-16T06:40:03Z
+**Event**: QUESTION_REPLIED
+**Session**: 478fc93b-afbe-4f47-b3fb-4fd61a5e7e92
+**Question**: Contract Design complete. How would you like to proceed?
+**Reply**: Approve
+**Options**: ["Approve","Request Changes"]
+
+---
+
+## Session End
+**Timestamp**: 2026-12-16T06:40:40Z
+**Event**: SESSION_ENDED
+**Reason**: other
+**Session**: 478fc93b-afbe-4f47-b3fb-4fd61a5e7e92
+
+---
+
+## Session Start
+**Timestamp**: 2026-12-16T06:41:19Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-16T06:41:20Z
+**Event**: HUMAN_TURN
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Origin**: person
+**Source**: typed
+**Message Id**: 2f69aded
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261216-ingredient-map/inception/contract-design/contract-design-questions.md","entries":{"Q1":"7b6967ceebe81b31","Q2":"42675e32e80525e9","Q3":"c7959cbebf87bca5","Q4":"d96796b00ca5de9e","Q5":"4e99cb31bc7665d1","Q6":"bb38fe6fa349afc3","Consolidated Summary Confirmation":"67210390184d475a"}}
+
+---
+
+## Question Shown
+**Timestamp**: 2026-12-16T06:41:38Z
+**Event**: QUESTION_SHOWN
+**Question Id**: ba096ca5
+**Question Type**: gate
+**Question Chat**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question Shows**: sha256:e622c2e0c4da20f6236fe36bca91376c60103056d959c49b38875f95b6901e11
+**Stage**: contract-design
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-16T06:41:49Z
+**Event**: HUMAN_TURN
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Origin**: person
+**Source**: picker
+**Picked**: ["Approve"]
+**Message Id**: 87992169
+**Open Questions**: ba096ca5
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261216-ingredient-map/inception/contract-design/contract-design-questions.md","entries":{"Q1":"7b6967ceebe81b31","Q2":"42675e32e80525e9","Q3":"c7959cbebf87bca5","Q4":"d96796b00ca5de9e","Q5":"4e99cb31bc7665d1","Q6":"bb38fe6fa349afc3","Consolidated Summary Confirmation":"67210390184d475a"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-16T06:41:49Z
+**Event**: QUESTION_REPLIED
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question**: Contract Design is ready for your review (contract-summary.md). How do you want to proceed?
+**Reply**: Approve
+**Options**: ["Approve","Request Changes","Review the findings"]
+
+---
+
+## Gate Approved
+**Timestamp**: 2026-12-16T06:41:52Z
+**Event**: GATE_APPROVED
+**Stage**: contract-design
+**User Input**: Approve
+**Person Reply**: I was running an aidlc process here. Continue where we left off\nApprove
+**Message Id**: 87992169
+**Message Ids**: 2f69aded,87992169
+**Review Finding Dispositions**: {"version":1,"dispositions":[{"artifact":"aidlc/spaces/default/intents/261216-ingredient-map/inception/contract-design/contract-summary.md","id":"R-01","fingerprint":"sha256:2eb2e08ffdf7c11cce6c10279675b55b610616ff45a963d737495f45562f6a1c","status":"Accepted risk","decided_at_severity":"Major","reviewed_record":{"path":".aidlc-engine/reviews/contract-design/stage/a80e0ffea4a7a460/1.json","digest":"sha256:153720224560b1cf52da2ebc56a0743ce6896501da98847b1b9501434fbfe69c"}},{"artifact":"aidlc/spaces/default/intents/261216-ingredient-map/inception/contract-design/contract-summary.md","id":"R-02","fingerprint":"sha256:ba82da27bf92b0accc8388c590af6d4ffd4df772d8572dd16ff44d851349bf47","status":"Accepted risk","decided_at_severity":"Major","reviewed_record":{"path":".aidlc-engine/reviews/contract-design/stage/a80e0ffea4a7a460/1.json","digest":"sha256:153720224560b1cf52da2ebc56a0743ce6896501da98847b1b9501434fbfe69c"}},{"artifact":"aidlc/spaces/default/intents/261216-ingredient-map/inception/contract-design/contract-summary.md","id":"R-03","fingerprint":"sha256:037c320906a282857d08587eff2d67217e946cb782c33b4409e7f88ac394f314","status":"Accepted risk","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/contract-design/stage/a80e0ffea4a7a460/1.json","digest":"sha256:153720224560b1cf52da2ebc56a0743ce6896501da98847b1b9501434fbfe69c"}},{"artifact":"aidlc/spaces/default/intents/261216-ingredient-map/inception/contract-design/contract-summary.md","id":"R-04","fingerprint":"sha256:c3fbca270c7a2c17142c615be1b2b60bf7f459a0df551e8d4c0349a77996af6e","status":"Accepted risk","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/contract-design/stage/a80e0ffea4a7a460/1.json","digest":"sha256:153720224560b1cf52da2ebc56a0743ce6896501da98847b1b9501434fbfe69c"}},{"artifact":"aidlc/spaces/default/intents/261216-ingredient-map/inception/contract-design/contract-summary.md","id":"R-05","fingerprint":"sha256:2cfd80bc97e60d4f492f05e13817586e569ec221a2aa768c83ce8889ab754e95","status":"Accepted risk","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/contract-design/stage/a80e0ffea4a7a460/1.json","digest":"sha256:153720224560b1cf52da2ebc56a0743ce6896501da98847b1b9501434fbfe69c"}},{"artifact":"aidlc/spaces/default/intents/261216-ingredient-map/inception/contract-design/contract-summary.md","id":"R-06","fingerprint":"sha256:0be15ddb1a189823d9e65f9350d9a301a4507baaa8ded4d6cab69675592ccad8","status":"Accepted risk","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/contract-design/stage/a80e0ffea4a7a460/1.json","digest":"sha256:153720224560b1cf52da2ebc56a0743ce6896501da98847b1b9501434fbfe69c"}}]}
+**Brief Digest**: sha256:3f87bd6d7371341052c9f358def09ec2b74d0cfd494a9e1656b7b0457274aacb
+**Git Name**: Mahanth
+
+---
+
+## Stage Completion
+**Timestamp**: 2026-12-16T06:41:52Z
+**Event**: STAGE_COMPLETED
+**Stage**: contract-design
+**Validation Basis**: {"graphContract":"sha256:ad5599bf4da38de3dec2bfb4bf705de33d27113e18b6a160549a97c4b694fea3","inputs":[{"artifact":"components","contentHash":"sha256:bc06de02b395d0539abae48222b0d62c92b67b4bf0bbf868f3e0164fbad5d083","instanceCount":1,"presentCount":1,"producer":"domain-design","required":false,"structureHash":"sha256:5a284b6a16e18ea3860daf68ae4588804605b3200a40e32b5b5048d059e2a3b3"},{"artifact":"requirements","contentHash":"sha256:9bbcbf6f824a0a8cf86eae75bc37d850ff6c89991e3299d9020a781a17d890d4","instanceCount":1,"presentCount":1,"producer":"requirements-analysis","required":false,"structureHash":"sha256:c9bbcbd6856cf201d33346fa9ffd739e439b5dcaddafd3ed4b5cccf35bd88000"},{"artifact":"unit-of-work-dependency","contentHash":"sha256:d771ebc9631f8c0ccd5070d24c7f583f50d2b98d045574a93e80bdd3d33cf834","instanceCount":1,"presentCount":1,"producer":"units-generation","required":true,"structureHash":"sha256:b0828b24a558f6ccbe1c6cc0e5b4c00f978afcc99020cb7ea4dbf076113aab2e"},{"artifact":"unit-of-work","contentHash":"sha256:f302a97d4120fe5d507df436179459e96f4ea56f70d7d5f326416e6fdd0fa874","instanceCount":1,"presentCount":1,"producer":"units-generation","required":true,"structureHash":"sha256:2985250d3279d221fc4cddcf10c0ec70ded6394899fa15114247517c53c79981"}],"outputs":[{"artifact":"contract-summary","contentHash":"sha256:8f99dd155b0f4505f143ad570651accce446bc4a828e431eed7471eb7f73130c","instanceCount":1,"presentCount":1,"producer":"contract-design","required":true,"structureHash":"sha256:d7b5d237aade8a702223ac2c3260cf82540205f84b9a4116cb12ab172b0c3fb1"}],"projectType":"brownfield","schema":3}
+**Details**: Stage Contract Design approved by gate
+**Tokens In**: 90
+**Tokens Out**: 33158
+**Cache Read**: 22323558
+**Cache Write**: 1020697
+**Cost USD**: 8.55
+**By Model**: opus-5-5=4.22; sonnet-5-5=4.34
+**By Agent**: main=8.09; aidlc-architecture-reviewer-agent=0.46
+**Tokens By Model**: opus-5-5=50/17.8k/17.4M/46.6k; sonnet-5-5=40/15.4k/4.9M/974.1k
+**Tokens By Agent**: main=78/26k/21.8M/888.2k; aidlc-architecture-reviewer-agent=12/7.2k/547.2k/132.5k
+
+---
+
+## Stage Start
+**Timestamp**: 2026-12-16T06:41:52Z
+**Event**: STAGE_STARTED
+**Stage**: delivery-planning
+**Agent**: aidlc-delivery-agent
+**Answer Mode**: guide (reused from intent-capture)
+
+---
+
+## Memory Empty
+**Timestamp**: 2026-12-16T06:41:52Z
+**Event**: MEMORY_EMPTY
+**Stage**: contract-design
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T06:42:23Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/inception/delivery-planning/delivery-planning-questions.md
+**Context**: inception > delivery-planning > delivery-planning-questions.md
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-16T06:42:23Z
+**Event**: DECISION_RECORDED
+**Stage**: delivery-planning
+**Decision**: Q1-Q6 delivery planning questions
+**Options**: Bolt grouping,Ordering rule,Parallel builds,External blockers,Biggest worry,Who builds
+**Question Id**: 7f00f4c6
+**Question Type**: stage-question
+**Question Chat**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question Shows**: sha256:4c442b8e162a2530df42ec1add9e89c81beff6d6761df1ad1eaf368d7d5508d5
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-16T06:43:06Z
+**Event**: HUMAN_TURN
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Origin**: person
+**Source**: picker
+**Picked**: ["One Bolt, both Units","Foundation first","Yes, parallel worktrees","Nothing blocks B2"]
+**Message Id**: 1504466b
+**Open Questions**: 7f00f4c6
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261216-ingredient-map/inception/delivery-planning/delivery-planning-questions.md","entries":{"Q1":"493412df7a60da13","Q2":"86fff913ade659e4","Q3":"7939f9aeb4e99975","Q4":"c255bd38706762fd","Q5":"8d9bc82613218ee3","Q6":"f1204b28b94cb403","Consolidated Summary Confirmation":"27083e0822ed678b"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-16T06:43:06Z
+**Event**: QUESTION_REPLIED
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question**: [Delivery] How should the two Units be grouped into Bolts? (A Bolt is one build pass over part of the work, ending in something that runs.)
+**Reply**: One Bolt, both Units
+**Options**: ["One Bolt, both Units","Two Bolts, one per Unit","Thin slices across both"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-16T06:43:06Z
+**Event**: QUESTION_REPLIED
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question**: [Delivery] Which ordering rule should the plan record? U1 before U2 is forced by the dependency graph anyway.
+**Reply**: Foundation first
+**Options**: ["Foundation first","WSJF scoring","Risk first"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-16T06:43:06Z
+**Event**: QUESTION_REPLIED
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question**: [Delivery] Can any Bolts be built at the same time? Both Units edit lib/ingredientMap.ts and its test file.
+**Reply**: Yes, parallel worktrees
+**Options**: ["No, one after another","Yes, parallel worktrees"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-16T06:43:06Z
+**Event**: QUESTION_REPLIED
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question**: [Delivery] Is anything outside this build going to hold it up? B1's catalogue is already merged; B3 waits on B2; the lists are not yet reviewed by owners.
+**Reply**: Nothing blocks B2
+**Options**: ["Nothing blocks B2","Owner review is a gate"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-12-16T06:43:10Z
+**Event**: QUESTION_ANSWERED
+**Stage**: delivery-planning
+**Details**: Q1: One Bolt, both Units; Q2: Foundation first; Q3: Yes, parallel worktrees; Q4: Nothing blocks B2
+**Person Reply**: One Bolt, both Units\nFoundation first\nYes, parallel worktrees\nNothing blocks B2
+**Message Id**: 1504466b
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-16T06:43:45Z
+**Event**: HUMAN_TURN
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Origin**: person
+**Source**: picker
+**Picked**: ["Serial: U1 then U2","Nothing in particular"]
+**Message Id**: 9ff62d69
+**Open Questions**: 7f00f4c6
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261216-ingredient-map/inception/delivery-planning/delivery-planning-questions.md","entries":{"Q1":"493412df7a60da13","Q2":"86fff913ade659e4","Q3":"7939f9aeb4e99975","Q4":"c255bd38706762fd","Q5":"8d9bc82613218ee3","Q6":"f1204b28b94cb403","Consolidated Summary Confirmation":"27083e0822ed678b"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-16T06:43:45Z
+**Event**: QUESTION_REPLIED
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question**: [Delivery] Which should the plan record for parallel building?
+**Reply**: Serial: U1 then U2
+**Options**: ["Serial: U1 then U2","Keep parallel worktrees"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-16T06:43:45Z
+**Event**: QUESTION_REPLIED
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question**: [Developer] What worries you most about this build, so we tackle it early?
+**Reply**: Nothing in particular
+**Options**: ["Catalogue name mapping","Unreviewed lists","Open B3 behaviours","Nothing in particular"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-12-16T06:43:49Z
+**Event**: QUESTION_ANSWERED
+**Stage**: delivery-planning
+**Details**: Q3 (follow-up after conflict): Serial: U1 then U2; Q5: Nothing in particular
+**Person Reply**: Serial: U1 then U2\nNothing in particular
+**Message Id**: 9ff62d69
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T06:43:50Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/inception/delivery-planning/delivery-planning-questions.md
+**Context**: inception > delivery-planning > delivery-planning-questions.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T06:43:52Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/inception/delivery-planning/delivery-planning-questions.md
+**Context**: inception > delivery-planning > delivery-planning-questions.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T06:43:53Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/inception/delivery-planning/delivery-planning-questions.md
+**Context**: inception > delivery-planning > delivery-planning-questions.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T06:43:55Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/inception/delivery-planning/delivery-planning-questions.md
+**Context**: inception > delivery-planning > delivery-planning-questions.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T06:43:56Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/inception/delivery-planning/delivery-planning-questions.md
+**Context**: inception > delivery-planning > delivery-planning-questions.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T06:43:57Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/inception/delivery-planning/delivery-planning-questions.md
+**Context**: inception > delivery-planning > delivery-planning-questions.md
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-16T06:44:02Z
+**Event**: DECISION_RECORDED
+**Stage**: delivery-planning
+**Decision**: Does this all look correct before I generate the artifact?
+**Options**: Looks correct,Request changes
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261216-ingredient-map/inception/delivery-planning/delivery-planning-questions.md
+**Question Id**: 66c73e5c
+**Question Type**: summary-confirmation
+**Question Chat**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question Shows**: sha256:1af3253e9dbc67379599fab6c72665a7132d1311aa24606f1e7e17c6bf7cc43c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-16T06:44:12Z
+**Event**: HUMAN_TURN
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Origin**: person
+**Source**: picker
+**Picked**: ["Looks correct"]
+**Message Id**: 28f0a52c
+**Open Questions**: 7f00f4c6, 66c73e5c
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261216-ingredient-map/inception/delivery-planning/delivery-planning-questions.md","entries":{"Q1":"493412df7a60da13","Q2":"86fff913ade659e4","Q3":"7939f9aeb4e99975","Q4":"c255bd38706762fd","Q5":"8d9bc82613218ee3","Q6":"f1204b28b94cb403","Consolidated Summary Confirmation":"27083e0822ed678b"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-16T06:44:12Z
+**Event**: QUESTION_REPLIED
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question**: Does this all look correct before I generate the artifact?
+**Question Id**: 66c73e5c
+**Reply**: Looks correct
+**Options**: ["Looks correct","Request changes"]
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T06:44:15Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/inception/delivery-planning/delivery-planning-questions.md
+**Context**: inception > delivery-planning > delivery-planning-questions.md
+
+---
+
+## Summary Confirmation Recorded
+**Timestamp**: 2026-12-16T06:44:18Z
+**Event**: SUMMARY_CONFIRMATION_RECORDED
+**Stage**: delivery-planning
+**Details**: Looks correct
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261216-ingredient-map/inception/delivery-planning/delivery-planning-questions.md
+**Questions SHA-256**: 6dc673008415af47b67ba84e8841eb18bb0fe9a8b9465852e2d1f4516177bfb1
+**Hash Scope**: confirmed-content-v2
+**Message Id**: 28f0a52c
+**Person Reply**: Looks correct
+**Summary Authorization Id**: aa733f2d09359ea731f43d3cc8b9b5e996a497c5875655bc35fc8cc8175b47be
+**Git Name**: Mahanth
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T06:44:35Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/inception/delivery-planning/bolt-plan.md
+**Context**: inception > delivery-planning > bolt-plan.md
+**Summary Authorization Id**: aa733f2d09359ea731f43d3cc8b9b5e996a497c5875655bc35fc8cc8175b47be
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T06:44:38Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/inception/delivery-planning/team-allocation.md
+**Context**: inception > delivery-planning > team-allocation.md
+**Summary Authorization Id**: aa733f2d09359ea731f43d3cc8b9b5e996a497c5875655bc35fc8cc8175b47be
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T06:44:45Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/inception/delivery-planning/risk-and-sequencing-rationale.md
+**Context**: inception > delivery-planning > risk-and-sequencing-rationale.md
+**Summary Authorization Id**: aa733f2d09359ea731f43d3cc8b9b5e996a497c5875655bc35fc8cc8175b47be
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T06:44:50Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/inception/delivery-planning/external-dependency-map.md
+**Context**: inception > delivery-planning > external-dependency-map.md
+**Summary Authorization Id**: aa733f2d09359ea731f43d3cc8b9b5e996a497c5875655bc35fc8cc8175b47be
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T06:44:53Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/verification/phase-check-inception.md
+**Context**: verification > phase-check-inception.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T06:44:58Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/verification-command.txt
+**Context**: verification-command.txt
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-16T06:45:01Z
+**Event**: DECISION_RECORDED
+**Stage**: delivery-planning
+**Decision**: Use this command to verify each completed Unit?
+**Options**: Approve,Request Changes
+**Checkpoint**: Construction Verification Command
+**Command SHA-256**: 73a6257a19d87b5e8dccea75daae3ee19cf1afc03bb34c2a3d0245b1eb520ab1
+**Command Label**: npm test && npm run lint && npm run build
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question Id**: ba378f75
+**Question Type**: verification-command
+**Question Chat**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question Shows**: sha256:f7f9e3b46219ea22e39fc1ce7212b95143d20e7c7af716002281734481af1843
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-16T06:45:11Z
+**Event**: HUMAN_TURN
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Origin**: person
+**Source**: picker
+**Picked**: ["Approve"]
+**Message Id**: 9e36503d
+**Open Questions**: 7f00f4c6, ba378f75
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261216-ingredient-map/inception/delivery-planning/delivery-planning-questions.md","entries":{"Q1":"493412df7a60da13","Q2":"86fff913ade659e4","Q3":"7939f9aeb4e99975","Q4":"c255bd38706762fd","Q5":"8d9bc82613218ee3","Q6":"f1204b28b94cb403","Consolidated Summary Confirmation":"27083e0822ed678b"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-16T06:45:11Z
+**Event**: QUESTION_REPLIED
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question**: Use this command to verify each completed Unit? `npm test && npm run lint && npm run build` (runs the unit tests, the linter and the production build; all three run on this machine)
+**Reply**: Approve
+**Options**: ["Approve","Request Changes"]
+
+---
+
+## Verification Command Recorded
+**Timestamp**: 2026-12-16T06:45:14Z
+**Event**: VERIFICATION_COMMAND_RECORDED
+**Stage**: delivery-planning
+**Details**: Approve
+**Checkpoint**: Construction Verification Command
+**Command SHA-256**: 73a6257a19d87b5e8dccea75daae3ee19cf1afc03bb34c2a3d0245b1eb520ab1
+**Command Label**: npm test && npm run lint && npm run build
+**User Input**: Approve
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Person Reply**: Approve
+**Message Id**: 9e36503d
+**Git Name**: Mahanth
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T06:45:21Z
+**Event**: SENSOR_FIRED
+**Fire id**: 1b57b597
+**Sensor ID**: required-sections
+**Stage slug**: delivery-planning
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/inception/delivery-planning/bolt-plan.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T06:45:21Z
+**Event**: SENSOR_PASSED
+**Fire id**: 1b57b597
+**Sensor ID**: required-sections
+**Stage slug**: delivery-planning
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/inception/delivery-planning/bolt-plan.md
+**Duration ms**: 96
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T06:45:21Z
+**Event**: SENSOR_FIRED
+**Fire id**: af87723e
+**Sensor ID**: required-sections
+**Stage slug**: delivery-planning
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/inception/delivery-planning/team-allocation.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T06:45:21Z
+**Event**: SENSOR_PASSED
+**Fire id**: af87723e
+**Sensor ID**: required-sections
+**Stage slug**: delivery-planning
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/inception/delivery-planning/team-allocation.md
+**Duration ms**: 96
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T06:45:22Z
+**Event**: SENSOR_FIRED
+**Fire id**: 870e3517
+**Sensor ID**: required-sections
+**Stage slug**: delivery-planning
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/inception/delivery-planning/risk-and-sequencing-rationale.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T06:45:22Z
+**Event**: SENSOR_PASSED
+**Fire id**: 870e3517
+**Sensor ID**: required-sections
+**Stage slug**: delivery-planning
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/inception/delivery-planning/risk-and-sequencing-rationale.md
+**Duration ms**: 93
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T06:45:22Z
+**Event**: SENSOR_FIRED
+**Fire id**: 5a66de30
+**Sensor ID**: required-sections
+**Stage slug**: delivery-planning
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/inception/delivery-planning/external-dependency-map.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T06:45:22Z
+**Event**: SENSOR_PASSED
+**Fire id**: 5a66de30
+**Sensor ID**: required-sections
+**Stage slug**: delivery-planning
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/inception/delivery-planning/external-dependency-map.md
+**Duration ms**: 138
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T06:45:22Z
+**Event**: SENSOR_FIRED
+**Fire id**: 8a8ce5c1
+**Sensor ID**: required-sections
+**Stage slug**: delivery-planning
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/inception/delivery-planning/delivery-planning-questions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T06:45:22Z
+**Event**: SENSOR_PASSED
+**Fire id**: 8a8ce5c1
+**Sensor ID**: required-sections
+**Stage slug**: delivery-planning
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/inception/delivery-planning/delivery-planning-questions.md
+**Duration ms**: 93
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T06:45:22Z
+**Event**: SENSOR_FIRED
+**Fire id**: ceae1f61
+**Sensor ID**: upstream-coverage
+**Stage slug**: delivery-planning
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/inception/delivery-planning/bolt-plan.md
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-12-16T06:45:22Z
+**Event**: SENSOR_FAILED
+**Fire id**: ceae1f61
+**Sensor ID**: upstream-coverage
+**Stage slug**: delivery-planning
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/inception/delivery-planning/bolt-plan.md
+**Detail path**: aidlc/spaces/default/intents/261216-ingredient-map/.aidlc-engine/sensors/delivery-planning/upstream-coverage-ceae1f61.md
+**Findings count**: 2
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T06:45:30Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/inception/delivery-planning/bolt-plan.md
+**Context**: inception > delivery-planning > bolt-plan.md
+**Summary Authorization Id**: aa733f2d09359ea731f43d3cc8b9b5e996a497c5875655bc35fc8cc8175b47be
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T06:45:34Z
+**Event**: SENSOR_FIRED
+**Fire id**: 3bd09b45
+**Sensor ID**: required-sections
+**Stage slug**: delivery-planning
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/inception/delivery-planning/bolt-plan.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T06:45:34Z
+**Event**: SENSOR_PASSED
+**Fire id**: 3bd09b45
+**Sensor ID**: required-sections
+**Stage slug**: delivery-planning
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/inception/delivery-planning/bolt-plan.md
+**Duration ms**: 98
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T06:45:34Z
+**Event**: SENSOR_FIRED
+**Fire id**: 00c80081
+**Sensor ID**: required-sections
+**Stage slug**: delivery-planning
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/inception/delivery-planning/team-allocation.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T06:45:34Z
+**Event**: SENSOR_PASSED
+**Fire id**: 00c80081
+**Sensor ID**: required-sections
+**Stage slug**: delivery-planning
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/inception/delivery-planning/team-allocation.md
+**Duration ms**: 94
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T06:45:35Z
+**Event**: SENSOR_FIRED
+**Fire id**: b0f0e2f2
+**Sensor ID**: required-sections
+**Stage slug**: delivery-planning
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/inception/delivery-planning/risk-and-sequencing-rationale.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T06:45:35Z
+**Event**: SENSOR_PASSED
+**Fire id**: b0f0e2f2
+**Sensor ID**: required-sections
+**Stage slug**: delivery-planning
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/inception/delivery-planning/risk-and-sequencing-rationale.md
+**Duration ms**: 94
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T06:45:35Z
+**Event**: SENSOR_FIRED
+**Fire id**: b872612f
+**Sensor ID**: required-sections
+**Stage slug**: delivery-planning
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/inception/delivery-planning/external-dependency-map.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T06:45:35Z
+**Event**: SENSOR_PASSED
+**Fire id**: b872612f
+**Sensor ID**: required-sections
+**Stage slug**: delivery-planning
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/inception/delivery-planning/external-dependency-map.md
+**Duration ms**: 95
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T06:45:35Z
+**Event**: SENSOR_FIRED
+**Fire id**: bbce1ec2
+**Sensor ID**: required-sections
+**Stage slug**: delivery-planning
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/inception/delivery-planning/delivery-planning-questions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T06:45:35Z
+**Event**: SENSOR_PASSED
+**Fire id**: bbce1ec2
+**Sensor ID**: required-sections
+**Stage slug**: delivery-planning
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/inception/delivery-planning/delivery-planning-questions.md
+**Duration ms**: 97
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T06:45:35Z
+**Event**: SENSOR_FIRED
+**Fire id**: 34fe3054
+**Sensor ID**: upstream-coverage
+**Stage slug**: delivery-planning
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/inception/delivery-planning/bolt-plan.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T06:45:35Z
+**Event**: SENSOR_PASSED
+**Fire id**: 34fe3054
+**Sensor ID**: upstream-coverage
+**Stage slug**: delivery-planning
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/inception/delivery-planning/bolt-plan.md
+**Duration ms**: 94
+
+---
+
+## Stage Awaiting Approval
+**Timestamp**: 2026-12-16T06:45:35Z
+**Event**: STAGE_AWAITING_APPROVAL
+**Stage**: delivery-planning
+**Next Stage**: functional-design
+**Brief Digest**: none
+**Sensor State**: required-sections@aidlc/spaces/default/intents/261216-ingredient-map/inception/delivery-planning/bolt-plan.md=passed; required-sections@aidlc/spaces/default/intents/261216-ingredient-map/inception/delivery-planning/team-allocation.md=passed; required-sections@aidlc/spaces/default/intents/261216-ingredient-map/inception/delivery-planning/risk-and-sequencing-rationale.md=passed; required-sections@aidlc/spaces/default/intents/261216-ingredient-map/inception/delivery-planning/external-dependency-map.md=passed; required-sections@aidlc/spaces/default/intents/261216-ingredient-map/inception/delivery-planning/delivery-planning-questions.md=passed; upstream-coverage@aidlc/spaces/default/intents/261216-ingredient-map/inception/delivery-planning/bolt-plan.md=passed
+**Open Decisions**: 0
+**Question Id**: f4efa2ac
+**Question Type**: gate
+**Question Chat**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question Shows**: sha256:af9803930ec521fedc484a1f654e299f3012a6c59788a17325dc56d0a72ecf6b
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-16T06:45:46Z
+**Event**: HUMAN_TURN
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Origin**: person
+**Source**: picker
+**Picked**: ["Approve"]
+**Message Id**: 37146109
+**Open Questions**: 7f00f4c6, f4efa2ac
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261216-ingredient-map/inception/delivery-planning/delivery-planning-questions.md","entries":{"Q1":"493412df7a60da13","Q2":"86fff913ade659e4","Q3":"7939f9aeb4e99975","Q4":"c255bd38706762fd","Q5":"8d9bc82613218ee3","Q6":"f1204b28b94cb403","Consolidated Summary Confirmation":"27083e0822ed678b"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-16T06:45:46Z
+**Event**: QUESTION_REPLIED
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question**: Delivery Planning complete. How would you like to proceed?
+**Reply**: Approve
+**Options**: ["Approve","Request Changes"]
+
+---
+
+## Gate Approved
+**Timestamp**: 2026-12-16T06:45:49Z
+**Event**: GATE_APPROVED
+**Stage**: delivery-planning
+**User Input**: Approve
+**Person Reply**: Approve
+**Message Id**: 37146109
+**Brief Digest**: none
+**Git Name**: Mahanth
+
+---
+
+## Stage Completion
+**Timestamp**: 2026-12-16T06:45:49Z
+**Event**: STAGE_COMPLETED
+**Stage**: delivery-planning
+**Validation Basis**: {"graphContract":"sha256:a107b7327c50c8716649b92e85898e6621eb07b7364abb8cf88794d8672f5550","inputs":[{"artifact":"components","contentHash":"sha256:bc06de02b395d0539abae48222b0d62c92b67b4bf0bbf868f3e0164fbad5d083","instanceCount":1,"presentCount":1,"producer":"domain-design","required":true,"structureHash":"sha256:5a284b6a16e18ea3860daf68ae4588804605b3200a40e32b5b5048d059e2a3b3"},{"artifact":"contract-summary","contentHash":"sha256:8f99dd155b0f4505f143ad570651accce446bc4a828e431eed7471eb7f73130c","instanceCount":1,"presentCount":1,"producer":"contract-design","required":false,"structureHash":"sha256:d7b5d237aade8a702223ac2c3260cf82540205f84b9a4116cb12ab172b0c3fb1"},{"artifact":"requirements","contentHash":"sha256:9bbcbf6f824a0a8cf86eae75bc37d850ff6c89991e3299d9020a781a17d890d4","instanceCount":1,"presentCount":1,"producer":"requirements-analysis","required":true,"structureHash":"sha256:c9bbcbd6856cf201d33346fa9ffd739e439b5dcaddafd3ed4b5cccf35bd88000"},{"artifact":"team-practices","contentHash":"sha256:9ec3b4d5383c67bd4ca858374502fccdf4810e6bee0eddd8a4f2ae46c8235203","instanceCount":1,"presentCount":1,"producer":"practices-discovery","required":false,"structureHash":"sha256:21d37c2a62443266bc621502b8f0c2e05a9cbab4cd44171f3b75aba22d910374"},{"artifact":"unit-of-work-dependency","contentHash":"sha256:d771ebc9631f8c0ccd5070d24c7f583f50d2b98d045574a93e80bdd3d33cf834","instanceCount":1,"presentCount":1,"producer":"units-generation","required":true,"structureHash":"sha256:b0828b24a558f6ccbe1c6cc0e5b4c00f978afcc99020cb7ea4dbf076113aab2e"},{"artifact":"unit-of-work-story-map","contentHash":"sha256:d53fe0a0ad5e06f79934bc25461cf7fd27177131fd2dbd2ed8766d006403c305","instanceCount":1,"presentCount":1,"producer":"units-generation","required":false,"structureHash":"sha256:94153e6ce8e30fedad4ed2c62ac0ce4fabbcddfed0fc87d4b742560107b4dcd0"},{"artifact":"unit-of-work","contentHash":"sha256:f302a97d4120fe5d507df436179459e96f4ea56f70d7d5f326416e6fdd0fa874","instanceCount":1,"presentCount":1,"producer":"units-generation","required":true,"structureHash":"sha256:2985250d3279d221fc4cddcf10c0ec70ded6394899fa15114247517c53c79981"}],"outputs":[{"artifact":"bolt-plan","contentHash":"sha256:be06815a531dd0739fef4b5f4c8fab3a5b81c633d5e8651a404c1450396c9634","instanceCount":1,"presentCount":1,"producer":"delivery-planning","required":true,"structureHash":"sha256:a0f4337f921d59eeef032dbe0fe775e7aafc7672548acb4150594de4d317e2f9"},{"artifact":"delivery-planning-questions","contentHash":"sha256:0230f30fcfff5c07d72118774d507b1a59e3ef642eaa1f783ecc4be01762b740","instanceCount":1,"presentCount":1,"producer":"delivery-planning","required":true,"structureHash":"sha256:a6366efdb5198eae15c75ad68551493c0e39f740cae4f98d917081a99582774c"},{"artifact":"external-dependency-map","contentHash":"sha256:a46c5dc1b075c85dd3f7619a7c0f13a5d31e933e26b5f91bfa9bd382f77218cc","instanceCount":1,"presentCount":1,"producer":"delivery-planning","required":true,"structureHash":"sha256:971f99299584fa0ad8ef91a7658b363b4f4ea447d5b9faa496135936e4d7bbef"},{"artifact":"risk-and-sequencing-rationale","contentHash":"sha256:e6dcdbc26c34656fa9238b870f011c13de8204705e8220cac8decb805ef75c62","instanceCount":1,"presentCount":1,"producer":"delivery-planning","required":true,"structureHash":"sha256:93efdf6caae2c46480c7f9825df9978a612d90e1cbc261b56e4c93a6a0ed69f3"},{"artifact":"team-allocation","contentHash":"sha256:bf9ad67a6b79d710b732def0dc9008af938e95734be1f12d260d90e0677709e3","instanceCount":1,"presentCount":1,"producer":"delivery-planning","required":true,"structureHash":"sha256:e57337e81399674ca6cab6b467198ef125ba7298ea737e2a70f3cdd4a296c4a8"}],"projectType":"brownfield","schema":3}
+**Details**: Stage Delivery Planning approved by gate
+**Tokens In**: 52
+**Tokens Out**: 15843
+**Cache Read**: 5240851
+**Cache Write**: 82215
+**Cost USD**: 1.01
+**By Model**: sonnet-5-5=1.01
+**By Agent**: main=1.01
+**Tokens By Model**: sonnet-5-5=52/15.8k/5.2M/82.2k
+**Tokens By Agent**: main=52/15.8k/5.2M/82.2k
+
+---
+
+## Phase Completion
+**Timestamp**: 2026-12-16T06:45:49Z
+**Event**: PHASE_COMPLETED
+**From phase**: inception
+**To phase**: construction
+**Stages completed**: 12
+
+---
+
+## Phase Verification
+**Timestamp**: 2026-12-16T06:45:49Z
+**Event**: PHASE_VERIFIED
+**Phase boundary**: inception → construction
+
+---
+
+## Phase Start
+**Timestamp**: 2026-12-16T06:45:49Z
+**Event**: PHASE_STARTED
+**Phase**: construction
+**Scope**: mvp
+
+---
+
+## Stage Start
+**Timestamp**: 2026-12-16T06:45:49Z
+**Event**: STAGE_STARTED
+**Stage**: functional-design
+**Agent**: aidlc-architect-agent
+**Answer Mode**: guide (reused from intent-capture)
+
+---
+
+## Memory Empty
+**Timestamp**: 2026-12-16T06:45:50Z
+**Event**: MEMORY_EMPTY
+**Stage**: delivery-planning
+
+---
+
+## Question Asked
+**Timestamp**: 2026-12-16T06:45:54Z
+**Event**: QUESTION_ASKED
+**Question Id**: ee9629cd
+**Question Type**: construction-staffing
+**Question Chat**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question Shows**: sha256:9b52aa236a9845a882cbdf6c77f21fb5ef5e846f6c694af5e95336cd2a370bf9
+**Stage**: functional-design
+**Options**: ["Just me","Several teams or people"]
+**State Digest**: 1c85b4150944fad99b82b7f6f4f90fab28cc6b261ef351db239424cdd418e54e
+**Question Text SHA-256**: 29f119b069d617d76f15deac01de1e32ceeb70b029762e993bd18fe1fce4d98c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-16T06:46:04Z
+**Event**: HUMAN_TURN
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Origin**: person
+**Source**: picker
+**Open Question**: construction-staffing
+**Picked**: ["Just me"]
+**Message Id**: efdfe873
+**Open Questions**: ee9629cd
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261216-ingredient-map/inception/delivery-planning/delivery-planning-questions.md","entries":{"Q1":"493412df7a60da13","Q2":"86fff913ade659e4","Q3":"7939f9aeb4e99975","Q4":"c255bd38706762fd","Q5":"8d9bc82613218ee3","Q6":"f1204b28b94cb403","Consolidated Summary Confirmation":"27083e0822ed678b"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-16T06:46:04Z
+**Event**: QUESTION_REPLIED
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question**: Inception is done, and the plan has 2 Units. Who builds them?
+**Question Id**: ee9629cd
+**Reply**: Just me
+**Options**: ["Just me","Several teams or people"]
+
+---
+
+## Unit Ownership Set
+**Timestamp**: 2026-12-16T06:46:07Z
+**Event**: UNIT_OWNERSHIP_SET
+**Mode**: solo
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-16T06:46:43Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: unknown
+**Agent ID**: a33025c08e1d2cc5a
+**Message**: Carry on
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-16T06:46:54Z
+**Event**: HUMAN_TURN
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Origin**: person
+**Source**: typed
+**Message Id**: edeafd10
+
+---
+
+## Unit Started
+**Timestamp**: 2026-12-16T06:47:07Z
+**Event**: UNIT_STARTED
+**Stage**: functional-design
+**Unit**: u1-ingredient-vocabulary
+**Run floor**: WORKFLOW_STARTED:2026-12-16T04:22:56Z#1
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T06:47:30Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/functional-design/functional-design-questions.md
+**Context**: construction > u1-ingredient-vocabulary > functional-design > functional-design-questions.md
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-16T06:47:31Z
+**Event**: DECISION_RECORDED
+**Stage**: functional-design
+**Decision**: Q1-Q2 functional design questions
+**Options**: Punctuation handling,Synonym table source
+**Unit**: u1-ingredient-vocabulary
+**Question Id**: 750544e2
+**Question Type**: stage-question
+**Question Chat**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question Shows**: sha256:7e2840199092f3cd9baa525979b5de50585726924b9a1b2a747f979947d2ee31
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-16T06:48:02Z
+**Event**: HUMAN_TURN
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Origin**: person
+**Source**: picker
+**Picked**: ["Turn into a space","Build it now"]
+**Message Id**: 30195d5f
+**Open Questions**: 750544e2
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/functional-design/functional-design-questions.md","entries":{"Q1":"25e1e47dd0bd5138","Q2":"14cf0c2e1a02be71","Consolidated Summary Confirmation":"27083e0822ed678b"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-16T06:48:02Z
+**Event**: QUESTION_REPLIED
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question**: [Developer] How should the name lookup treat punctuation, so "SALICYLIC-ACID" and the catalogue's ceramide_np both match?
+**Reply**: Turn into a space
+**Options**: ["Turn into a space","Delete it"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-16T06:48:02Z
+**Event**: QUESTION_REPLIED
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question**: [Developer] Where does the synonym table come from, since ingredient_guide.json and ingredients.json are not in the repository?
+**Reply**: Build it now
+**Options**: ["Build it now","Wait for the files"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-12-16T06:48:06Z
+**Event**: QUESTION_ANSWERED
+**Stage**: functional-design
+**Details**: Q1: Turn into a space; Q2: Build it now
+**Unit**: u1-ingredient-vocabulary
+**Person Reply**: Carry on\nTurn into a space\nBuild it now
+**Message Id**: 30195d5f
+**Message Ids**: edeafd10,30195d5f
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T06:48:07Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/functional-design/functional-design-questions.md
+**Context**: construction > u1-ingredient-vocabulary > functional-design > functional-design-questions.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T06:48:08Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/functional-design/functional-design-questions.md
+**Context**: construction > u1-ingredient-vocabulary > functional-design > functional-design-questions.md
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-16T06:48:10Z
+**Event**: DECISION_RECORDED
+**Stage**: functional-design
+**Decision**: Does this all look correct before I generate the artifact?
+**Options**: Looks correct,Request changes
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/functional-design/functional-design-questions.md
+**Unit**: u1-ingredient-vocabulary
+**Question Id**: 361e0861
+**Question Type**: summary-confirmation
+**Question Chat**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question Shows**: sha256:1af3253e9dbc67379599fab6c72665a7132d1311aa24606f1e7e17c6bf7cc43c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-16T06:48:21Z
+**Event**: HUMAN_TURN
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Origin**: person
+**Source**: picker
+**Picked**: ["Looks correct"]
+**Message Id**: 0c4c30e4
+**Open Questions**: 750544e2, 361e0861
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/functional-design/functional-design-questions.md","entries":{"Q1":"25e1e47dd0bd5138","Q2":"14cf0c2e1a02be71","Consolidated Summary Confirmation":"27083e0822ed678b"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-16T06:48:21Z
+**Event**: QUESTION_REPLIED
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question**: Does this all look correct before I generate the artifact?
+**Question Id**: 361e0861
+**Reply**: Looks correct
+**Options**: ["Looks correct","Request changes"]
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T06:48:25Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/functional-design/functional-design-questions.md
+**Context**: construction > u1-ingredient-vocabulary > functional-design > functional-design-questions.md
+
+---
+
+## Summary Confirmation Recorded
+**Timestamp**: 2026-12-16T06:48:26Z
+**Event**: SUMMARY_CONFIRMATION_RECORDED
+**Stage**: functional-design
+**Details**: Looks correct
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/functional-design/functional-design-questions.md
+**Questions SHA-256**: 689bb8eb78d53dd7ff86726b28b8b58faaa1c4517d42c024447f9baba43360a3
+**Hash Scope**: confirmed-content-v2
+**Unit**: u1-ingredient-vocabulary
+**Message Id**: 0c4c30e4
+**Person Reply**: Looks correct
+**Summary Authorization Id**: b682aef0306d274c1453dd0c926903a1a0ceac43d9c134bdc1b6a825bbaee5f4
+**Git Name**: Mahanth
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T06:48:40Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/functional-design/entities.md
+**Context**: construction > u1-ingredient-vocabulary > functional-design > entities.md
+**Summary Authorization Id**: b682aef0306d274c1453dd0c926903a1a0ceac43d9c134bdc1b6a825bbaee5f4
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T06:48:53Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/functional-design/rules.md
+**Context**: construction > u1-ingredient-vocabulary > functional-design > rules.md
+**Summary Authorization Id**: b682aef0306d274c1453dd0c926903a1a0ceac43d9c134bdc1b6a825bbaee5f4
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T06:49:02Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/functional-design/functional-spec.md
+**Context**: construction > u1-ingredient-vocabulary > functional-design > functional-spec.md
+**Summary Authorization Id**: b682aef0306d274c1453dd0c926903a1a0ceac43d9c134bdc1b6a825bbaee5f4
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T06:49:12Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/functional-design/traceability.json
+**Context**: construction > u1-ingredient-vocabulary > functional-design > traceability.json
+**Summary Authorization Id**: b682aef0306d274c1453dd0c926903a1a0ceac43d9c134bdc1b6a825bbaee5f4
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T06:49:21Z
+**Event**: SENSOR_FIRED
+**Fire id**: 674cc30f
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Unit**: u1-ingredient-vocabulary
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/functional-design/entities.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T06:49:21Z
+**Event**: SENSOR_PASSED
+**Fire id**: 674cc30f
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Unit**: u1-ingredient-vocabulary
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/functional-design/entities.md
+**Duration ms**: 96
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T06:49:21Z
+**Event**: SENSOR_FIRED
+**Fire id**: ed6f321b
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Unit**: u1-ingredient-vocabulary
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/functional-design/rules.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T06:49:21Z
+**Event**: SENSOR_PASSED
+**Fire id**: ed6f321b
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Unit**: u1-ingredient-vocabulary
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/functional-design/rules.md
+**Duration ms**: 95
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T06:49:21Z
+**Event**: SENSOR_FIRED
+**Fire id**: 20effc56
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Unit**: u1-ingredient-vocabulary
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/functional-design/functional-spec.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T06:49:21Z
+**Event**: SENSOR_PASSED
+**Fire id**: 20effc56
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Unit**: u1-ingredient-vocabulary
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/functional-design/functional-spec.md
+**Duration ms**: 95
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T06:49:22Z
+**Event**: SENSOR_FIRED
+**Fire id**: 49155ee3
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Unit**: u1-ingredient-vocabulary
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/functional-design/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T06:49:22Z
+**Event**: SENSOR_PASSED
+**Fire id**: 49155ee3
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Unit**: u1-ingredient-vocabulary
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/functional-design/traceability.json
+**Duration ms**: 94
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T06:49:22Z
+**Event**: SENSOR_FIRED
+**Fire id**: 75794a1a
+**Sensor ID**: upstream-coverage
+**Stage slug**: functional-design
+**Unit**: u1-ingredient-vocabulary
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/functional-design/entities.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T06:49:22Z
+**Event**: SENSOR_PASSED
+**Fire id**: 75794a1a
+**Sensor ID**: upstream-coverage
+**Stage slug**: functional-design
+**Unit**: u1-ingredient-vocabulary
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/functional-design/entities.md
+**Duration ms**: 97
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T06:49:22Z
+**Event**: SENSOR_FIRED
+**Fire id**: 620a08bd
+**Sensor ID**: traceability
+**Stage slug**: functional-design
+**Unit**: u1-ingredient-vocabulary
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/functional-design/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T06:49:22Z
+**Event**: SENSOR_PASSED
+**Fire id**: 620a08bd
+**Sensor ID**: traceability
+**Stage slug**: functional-design
+**Unit**: u1-ingredient-vocabulary
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/functional-design/traceability.json
+**Duration ms**: 98
+
+---
+
+## Review Requested
+**Timestamp**: 2026-12-16T06:49:22Z
+**Event**: REVIEW_REQUESTED
+**Stage**: functional-design
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Unit**: u1-ingredient-vocabulary
+**Iteration**: 1
+**Artifact Fingerprint**: sha256:02b7371e023167c94f4090ff0c26d0f8a06e4bdafc4bba2c22a56812841a09e2
+**Request Id**: review:5442d1b04fe36f82432a01fc12a870d2
+**Review File**: .aidlc-engine/reviews/functional-design/units/u1-ingredient-vocabulary/6c6a6ef694bc865a/1.5442d1b04fe36f82432a01fc12a870d2.review.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T06:49:28Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/.aidlc-engine/reviewer-dispatch.json
+**Context**: .aidlc-engine > reviewer-dispatch.json
+
+---
+
+## Subagent Dispatched
+**Timestamp**: 2026-12-16T06:49:35Z
+**Event**: SUBAGENT_DISPATCHED
+**Agent Type**: aidlc-architecture-reviewer-agent
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-12-16T06:49:38Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: reviewer-scope
+**Authority**: instruction
+**Grant**: none
+**Actor**: subagent
+**Stage**: functional-design
+**Tool**: Bash
+**Details**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map (unit u1-ingredient-vocabulary)
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-12-16T06:49:41Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: reviewer-scope
+**Authority**: instruction
+**Grant**: none
+**Actor**: subagent
+**Stage**: functional-design
+**Tool**: Bash
+**Details**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map (unit u1-ingredient-vocabulary)
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-12-16T06:49:42Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: reviewer-scope
+**Authority**: instruction
+**Grant**: none
+**Actor**: subagent
+**Stage**: functional-design
+**Tool**: Bash
+**Details**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map (unit u1-ingredient-vocabulary)
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T06:50:18Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/.aidlc-engine/reviews/functional-design/units/u1-ingredient-vocabulary/6c6a6ef694bc865a/1.5442d1b04fe36f82432a01fc12a870d2.review.md
+**Context**: .aidlc-engine > reviews > functional-design > units > u1-ingredient-vocabulary > 6c6a6ef694bc865a > 1.5442d1b04fe36f82432a01fc12a870d2.review.md
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-16T06:50:24Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: aidlc-architecture-reviewer-agent
+**Agent ID**: ada00f0933a8264c2
+**Message**: **Reviewer:** aidlc-architecture-reviewer-agent\n\n**Verdict: READY.** I found four Minor findings and no Critical or Major ones. I only read files, so I did not run any tests or validation tools.\n\nThe 
+**Review File Digest**: .aidlc-engine/reviews/functional-design/units/u1-ingredient-vocabulary/6c6a6ef694bc865a/1.5442d1b04fe36f82432a01fc12a870d2.review.md=36611be4288bc9278d819e75d2db769c755a0e0c8b3065173684a153cddb104f
+
+---
+
+## Host Turn
+**Timestamp**: 2026-12-16T06:50:26Z
+**Event**: HOST_TURN
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Origin**: host
+**Reason**: claude task notification
+**Source**: template
+
+---
+
+## Review Completed
+**Timestamp**: 2026-12-16T06:50:30Z
+**Event**: REVIEW_COMPLETED
+**Stage**: functional-design
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Unit**: u1-ingredient-vocabulary
+**Iteration**: 1
+**Verdict**: READY
+**Review Verdict Dictated**: no
+**Request Fingerprint**: sha256:02b7371e023167c94f4090ff0c26d0f8a06e4bdafc4bba2c22a56812841a09e2
+**Artifact Fingerprint**: sha256:02b7371e023167c94f4090ff0c26d0f8a06e4bdafc4bba2c22a56812841a09e2
+**Request Id**: review:5442d1b04fe36f82432a01fc12a870d2
+**Review Record**: .aidlc-engine/reviews/functional-design/units/u1-ingredient-vocabulary/6c6a6ef694bc865a/1.json
+**Review Record Digest**: sha256:f494109d0e709df34052814b6e22ae16403b9508529cef3d64a66c7e9e3b8413
+
+---
+
+## Unit Completed
+**Timestamp**: 2026-12-16T06:50:34Z
+**Event**: UNIT_COMPLETED
+**Stage**: functional-design
+**Unit**: u1-ingredient-vocabulary
+**Run floor**: WORKFLOW_STARTED:2026-12-16T04:22:56Z#1
+
+---
+
+## Unit Started
+**Timestamp**: 2026-12-16T06:50:50Z
+**Event**: UNIT_STARTED
+**Stage**: nfr-requirements
+**Unit**: u1-ingredient-vocabulary
+**Run floor**: WORKFLOW_STARTED:2026-12-16T04:22:56Z#1
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T06:51:02Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-requirements/security-requirements.md
+**Context**: construction > u1-ingredient-vocabulary > nfr-requirements > security-requirements.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T06:51:06Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-requirements/tech-stack-decisions.md
+**Context**: construction > u1-ingredient-vocabulary > nfr-requirements > tech-stack-decisions.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T06:51:08Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-requirements/traceability.json
+**Context**: construction > u1-ingredient-vocabulary > nfr-requirements > traceability.json
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T06:51:12Z
+**Event**: SENSOR_FIRED
+**Fire id**: b355e7b1
+**Sensor ID**: required-sections
+**Stage slug**: nfr-requirements
+**Unit**: u1-ingredient-vocabulary
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-requirements/security-requirements.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T06:51:12Z
+**Event**: SENSOR_PASSED
+**Fire id**: b355e7b1
+**Sensor ID**: required-sections
+**Stage slug**: nfr-requirements
+**Unit**: u1-ingredient-vocabulary
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-requirements/security-requirements.md
+**Duration ms**: 98
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T06:51:12Z
+**Event**: SENSOR_FIRED
+**Fire id**: a58c1ad6
+**Sensor ID**: required-sections
+**Stage slug**: nfr-requirements
+**Unit**: u1-ingredient-vocabulary
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-requirements/tech-stack-decisions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T06:51:12Z
+**Event**: SENSOR_PASSED
+**Fire id**: a58c1ad6
+**Sensor ID**: required-sections
+**Stage slug**: nfr-requirements
+**Unit**: u1-ingredient-vocabulary
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-requirements/tech-stack-decisions.md
+**Duration ms**: 97
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T06:51:12Z
+**Event**: SENSOR_FIRED
+**Fire id**: ebdf526d
+**Sensor ID**: required-sections
+**Stage slug**: nfr-requirements
+**Unit**: u1-ingredient-vocabulary
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-requirements/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T06:51:13Z
+**Event**: SENSOR_PASSED
+**Fire id**: ebdf526d
+**Sensor ID**: required-sections
+**Stage slug**: nfr-requirements
+**Unit**: u1-ingredient-vocabulary
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-requirements/traceability.json
+**Duration ms**: 95
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T06:51:13Z
+**Event**: SENSOR_FIRED
+**Fire id**: 23e4c44f
+**Sensor ID**: upstream-coverage
+**Stage slug**: nfr-requirements
+**Unit**: u1-ingredient-vocabulary
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-requirements/security-requirements.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T06:51:13Z
+**Event**: SENSOR_PASSED
+**Fire id**: 23e4c44f
+**Sensor ID**: upstream-coverage
+**Stage slug**: nfr-requirements
+**Unit**: u1-ingredient-vocabulary
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-requirements/security-requirements.md
+**Duration ms**: 94
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T06:51:13Z
+**Event**: SENSOR_FIRED
+**Fire id**: 62a9a98a
+**Sensor ID**: traceability
+**Stage slug**: nfr-requirements
+**Unit**: u1-ingredient-vocabulary
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-requirements/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T06:51:13Z
+**Event**: SENSOR_PASSED
+**Fire id**: 62a9a98a
+**Sensor ID**: traceability
+**Stage slug**: nfr-requirements
+**Unit**: u1-ingredient-vocabulary
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-requirements/traceability.json
+**Duration ms**: 151
+
+---
+
+## Error Logged
+**Timestamp**: 2026-12-16T06:51:13Z
+**Event**: ERROR_LOGGED
+**Tool**: aidlc-log
+**Command**: aidlc-log engine log review --stage nfr-requirements --reviewer aidlc-architecture-reviewer-agent --iteration 1 --unit u1-ingredient-vocabulary
+**Error**: Cannot start review for "nfr-requirements": its question flow has no nfr-requirements-questions.md file. Create and answer the stage questions, then record the consolidated summary checkpoint before generating artifacts.\n{"kind":"ask","ask_type":"guard-recovery","response_route":"execute-remedy","question":"NFR Requirements for u1-ingredient-vocabulary can't go ahead as things stand: which way would you like to go on?","stage":"nfr-requirements","unit":"u1-ingredient-vocabulary","reason_codes":["SUMMARY_QUESTIONS_MISSING"],"remedies":[{"op":"redo-unit-step","action":"Redo \"nfr-requirements\" for unit \"u1-ingredient-vocabulary\" only: continue with /aidlc and do that step again for unit \"u1-ingredient-vocabulary\". The other units keep their finished work, reviews, Plan Approvals and checkpoint approvals.","requiresHuman":false,"executableNow":true,"interaction":"external-work"}],"agent_work":true}
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T06:51:21Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-requirements/nfr-requirements-questions.md
+**Context**: construction > u1-ingredient-vocabulary > nfr-requirements > nfr-requirements-questions.md
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-16T06:51:21Z
+**Event**: DECISION_RECORDED
+**Stage**: nfr-requirements
+**Decision**: Q1 numeric speed target for name lookup
+**Options**: No numeric target,Set a target
+**Unit**: u1-ingredient-vocabulary
+**Question Id**: b017d578
+**Question Type**: stage-question
+**Question Chat**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question Shows**: sha256:bafefe693b3758604123a3fdcb4963b83f65037cca0e8489a527e60b4a7ca386
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-16T06:53:59Z
+**Event**: HUMAN_TURN
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Origin**: person
+**Source**: picker
+**Picked**: ["As long as no AI usage is required here, go ahead with no target"]
+**Message Id**: 86fa9318
+**Open Questions**: 750544e2, b017d578
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-requirements/nfr-requirements-questions.md","entries":{"Q1":"884e59cfc05e2a52","Consolidated Summary Confirmation":"27083e0822ed678b"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-16T06:54:00Z
+**Event**: QUESTION_REPLIED
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question**: [Developer] Does the name lookup need a numeric speed target? B3 will call it about 1,000 times per recommendation, and it is a plain table read.
+**Reply**: As long as no AI usage is required here, go ahead with no target
+**Options**: ["No numeric target","Set a target"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-12-16T06:54:03Z
+**Event**: QUESTION_ANSWERED
+**Stage**: nfr-requirements
+**Details**: Q1: No numeric target (as long as no AI usage is required here, which NFR1 already forbids)
+**Unit**: u1-ingredient-vocabulary
+**Person Reply**: As long as no AI usage is required here, go ahead with no target
+**Message Id**: 86fa9318
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T06:54:05Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-requirements/nfr-requirements-questions.md
+**Context**: construction > u1-ingredient-vocabulary > nfr-requirements > nfr-requirements-questions.md
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-16T06:54:06Z
+**Event**: DECISION_RECORDED
+**Stage**: nfr-requirements
+**Decision**: Does this all look correct before I generate the artifact?
+**Options**: Looks correct,Request changes
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-requirements/nfr-requirements-questions.md
+**Unit**: u1-ingredient-vocabulary
+**Question Id**: c515dfe4
+**Question Type**: summary-confirmation
+**Question Chat**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question Shows**: sha256:1af3253e9dbc67379599fab6c72665a7132d1311aa24606f1e7e17c6bf7cc43c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-16T06:54:28Z
+**Event**: HUMAN_TURN
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Origin**: person
+**Source**: picker
+**Picked**: ["Looks correct"]
+**Message Id**: 541c6d6e
+**Open Questions**: 750544e2, b017d578, c515dfe4
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-requirements/nfr-requirements-questions.md","entries":{"Q1":"884e59cfc05e2a52","Consolidated Summary Confirmation":"27083e0822ed678b"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-16T06:54:29Z
+**Event**: QUESTION_REPLIED
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question**: Does this all look correct before I generate the artifact?
+**Question Id**: c515dfe4
+**Reply**: Looks correct
+**Options**: ["Looks correct","Request changes"]
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T06:54:33Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-requirements/nfr-requirements-questions.md
+**Context**: construction > u1-ingredient-vocabulary > nfr-requirements > nfr-requirements-questions.md
+
+---
+
+## Summary Confirmation Recorded
+**Timestamp**: 2026-12-16T06:54:33Z
+**Event**: SUMMARY_CONFIRMATION_RECORDED
+**Stage**: nfr-requirements
+**Details**: Looks correct
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-requirements/nfr-requirements-questions.md
+**Questions SHA-256**: 998b01c2f96c44b8ad7bcaa57d0846f26a6245ba7e8583b242e0c6d37c66ecc6
+**Hash Scope**: confirmed-content-v2
+**Unit**: u1-ingredient-vocabulary
+**Message Id**: 541c6d6e
+**Person Reply**: Looks correct
+**Summary Authorization Id**: e52dca66a1613f0c2aace23ff768b43dd390c81884a8028e2d8718ce44a6f52c
+**Git Name**: Mahanth
+
+---
+
+## Change Accepted
+**Timestamp**: 2026-12-16T06:54:38Z
+**Event**: CHANGE_ACCEPTED
+**Stage**: nfr-requirements
+**Unit**: u1-ingredient-vocabulary
+**Checkpoint**: summary-confirmation
+**Changed**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-requirements/security-requirements.md
+**Recorded**: e52dca66a1613f0c2aace23ff768b43dd390c81884a8028e2d8718ce44a6f52c
+**Current**: unstamped
+**Details**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-requirements/security-requirements.md was saved before you confirmed the current summary; carrying on.
+
+---
+
+## Change Accepted
+**Timestamp**: 2026-12-16T06:54:38Z
+**Event**: CHANGE_ACCEPTED
+**Stage**: nfr-requirements
+**Unit**: u1-ingredient-vocabulary
+**Checkpoint**: summary-confirmation
+**Changed**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-requirements/tech-stack-decisions.md
+**Recorded**: e52dca66a1613f0c2aace23ff768b43dd390c81884a8028e2d8718ce44a6f52c
+**Current**: unstamped
+**Details**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-requirements/tech-stack-decisions.md was saved before you confirmed the current summary; carrying on.
+
+---
+
+## Change Accepted
+**Timestamp**: 2026-12-16T06:54:38Z
+**Event**: CHANGE_ACCEPTED
+**Stage**: nfr-requirements
+**Unit**: u1-ingredient-vocabulary
+**Checkpoint**: summary-confirmation
+**Changed**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-requirements/traceability.json
+**Recorded**: e52dca66a1613f0c2aace23ff768b43dd390c81884a8028e2d8718ce44a6f52c
+**Current**: unstamped
+**Details**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-requirements/traceability.json was saved before you confirmed the current summary; carrying on.
+
+---
+
+## Review Requested
+**Timestamp**: 2026-12-16T06:54:38Z
+**Event**: REVIEW_REQUESTED
+**Stage**: nfr-requirements
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Unit**: u1-ingredient-vocabulary
+**Iteration**: 1
+**Artifact Fingerprint**: sha256:977f8396bf1fe192fcfdbc1dd0a89a90ce3a4bbbbfba1e3133fc467dd84aef88
+**Request Id**: review:027dc74ea1b23952482741d4ac4dc54b
+**Review File**: .aidlc-engine/reviews/nfr-requirements/units/u1-ingredient-vocabulary/6c6a6ef694bc865a/1.027dc74ea1b23952482741d4ac4dc54b.review.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T06:54:45Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/.aidlc-engine/reviewer-dispatch.json
+**Context**: .aidlc-engine > reviewer-dispatch.json
+
+---
+
+## Subagent Dispatched
+**Timestamp**: 2026-12-16T06:54:51Z
+**Event**: SUBAGENT_DISPATCHED
+**Agent Type**: aidlc-architecture-reviewer-agent
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-12-16T06:55:02Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: reviewer-scope
+**Authority**: instruction
+**Grant**: none
+**Actor**: subagent
+**Stage**: nfr-requirements
+**Tool**: Bash
+**Details**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map (unit u1-ingredient-vocabulary)
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T06:55:22Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/.aidlc-engine/reviews/nfr-requirements/units/u1-ingredient-vocabulary/6c6a6ef694bc865a/1.027dc74ea1b23952482741d4ac4dc54b.review.md
+**Context**: .aidlc-engine > reviews > nfr-requirements > units > u1-ingredient-vocabulary > 6c6a6ef694bc865a > 1.027dc74ea1b23952482741d4ac4dc54b.review.md
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-16T06:55:27Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: aidlc-architecture-reviewer-agent
+**Agent ID**: a38afe62981158d3f
+**Message**: **Reviewer:** aidlc-architecture-reviewer-agent\n\n**Verdict:** READY. I found one Major and three Minor findings. The Major count is within the allowed two, and I found no Critical issues.\n\n- **Major:*
+**Review File Digest**: .aidlc-engine/reviews/nfr-requirements/units/u1-ingredient-vocabulary/6c6a6ef694bc865a/1.027dc74ea1b23952482741d4ac4dc54b.review.md=87095469de0b381f70c63576ae3422fdbb59d77f5131663f2fd14797d814d503
+
+---
+
+## Host Turn
+**Timestamp**: 2026-12-16T06:55:29Z
+**Event**: HOST_TURN
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Origin**: host
+**Reason**: claude task notification
+**Source**: template
+
+---
+
+## Review Completed
+**Timestamp**: 2026-12-16T06:55:34Z
+**Event**: REVIEW_COMPLETED
+**Stage**: nfr-requirements
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Unit**: u1-ingredient-vocabulary
+**Iteration**: 1
+**Verdict**: READY
+**Review Verdict Dictated**: no
+**Request Fingerprint**: sha256:977f8396bf1fe192fcfdbc1dd0a89a90ce3a4bbbbfba1e3133fc467dd84aef88
+**Artifact Fingerprint**: sha256:977f8396bf1fe192fcfdbc1dd0a89a90ce3a4bbbbfba1e3133fc467dd84aef88
+**Request Id**: review:027dc74ea1b23952482741d4ac4dc54b
+**Review Record**: .aidlc-engine/reviews/nfr-requirements/units/u1-ingredient-vocabulary/6c6a6ef694bc865a/1.json
+**Review Record Digest**: sha256:bda7318479fdf379c3e3607dfee20892886bbdc18f29db45e9f2acd54692f2c8
+
+---
+
+## Unit Completed
+**Timestamp**: 2026-12-16T06:55:38Z
+**Event**: UNIT_COMPLETED
+**Stage**: nfr-requirements
+**Unit**: u1-ingredient-vocabulary
+**Run floor**: WORKFLOW_STARTED:2026-12-16T04:22:56Z#1
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-16T06:56:00Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: unknown
+**Agent ID**: acfae1542ec089dce
+**Message**: Carry on
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-16T06:56:06Z
+**Event**: HUMAN_TURN
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Origin**: person
+**Source**: typed
+**Message Id**: 80861595
+**Open Questions**: 750544e2, b017d578
+
+---
+
+## Unit Started
+**Timestamp**: 2026-12-16T06:56:11Z
+**Event**: UNIT_STARTED
+**Stage**: nfr-design
+**Unit**: u1-ingredient-vocabulary
+**Run floor**: WORKFLOW_STARTED:2026-12-16T04:22:56Z#1
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T06:56:17Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-design/nfr-design-questions.md
+**Context**: construction > u1-ingredient-vocabulary > nfr-design > nfr-design-questions.md
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-16T06:56:18Z
+**Event**: DECISION_RECORDED
+**Stage**: nfr-design
+**Decision**: Q1 synonym table container
+**Options**: Map,Null-prototype object
+**Unit**: u1-ingredient-vocabulary
+**Question Id**: 309a09fe
+**Question Type**: stage-question
+**Question Chat**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question Shows**: sha256:789bca8a10357219177114974215e80158d37396fcd58a23508437a438686a82
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-16T06:56:34Z
+**Event**: HUMAN_TURN
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Origin**: person
+**Source**: picker
+**Picked**: ["A Map"]
+**Message Id**: bf46fc60
+**Open Questions**: 750544e2, b017d578, 309a09fe
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-design/nfr-design-questions.md","entries":{"Q1":"06a7222cf3265855","Consolidated Summary Confirmation":"27083e0822ed678b"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-16T06:56:35Z
+**Event**: QUESTION_REPLIED
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question**: [Developer] How should the synonym table be held so names like `constructor` or `__proto__` cannot hit inherited properties?
+**Reply**: A Map
+**Options**: ["A Map","Null-prototype object"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-12-16T06:56:38Z
+**Event**: QUESTION_ANSWERED
+**Stage**: nfr-design
+**Details**: Q1: A Map
+**Unit**: u1-ingredient-vocabulary
+**Person Reply**: Keep going\nA Map
+**Message Id**: bf46fc60
+**Message Ids**: 80861595,bf46fc60
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T06:56:39Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-design/nfr-design-questions.md
+**Context**: construction > u1-ingredient-vocabulary > nfr-design > nfr-design-questions.md
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-16T06:56:41Z
+**Event**: DECISION_RECORDED
+**Stage**: nfr-design
+**Decision**: Does this all look correct before I generate the artifact?
+**Options**: Looks correct,Request changes
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-design/nfr-design-questions.md
+**Unit**: u1-ingredient-vocabulary
+**Question Id**: 50e15c27
+**Question Type**: summary-confirmation
+**Question Chat**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question Shows**: sha256:1af3253e9dbc67379599fab6c72665a7132d1311aa24606f1e7e17c6bf7cc43c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-16T06:57:27Z
+**Event**: HUMAN_TURN
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Origin**: person
+**Source**: picker
+**Picked**: ["Looks correct"]
+**Message Id**: eac12fe2
+**Open Questions**: 750544e2, b017d578, 309a09fe, 50e15c27
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-design/nfr-design-questions.md","entries":{"Q1":"06a7222cf3265855","Consolidated Summary Confirmation":"27083e0822ed678b"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-16T06:57:28Z
+**Event**: QUESTION_REPLIED
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question**: Does this all look correct before I generate the artifact?
+**Question Id**: 50e15c27
+**Reply**: Looks correct
+**Options**: ["Looks correct","Request changes"]
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T06:57:32Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-design/nfr-design-questions.md
+**Context**: construction > u1-ingredient-vocabulary > nfr-design > nfr-design-questions.md
+
+---
+
+## Summary Confirmation Recorded
+**Timestamp**: 2026-12-16T06:57:33Z
+**Event**: SUMMARY_CONFIRMATION_RECORDED
+**Stage**: nfr-design
+**Details**: Looks correct
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-design/nfr-design-questions.md
+**Questions SHA-256**: 64765c91643016c02fc4e0804da1255f461693d8473d8f8f5522a07c1613564b
+**Hash Scope**: confirmed-content-v2
+**Unit**: u1-ingredient-vocabulary
+**Message Id**: eac12fe2
+**Person Reply**: Looks correct
+**Summary Authorization Id**: 7cdae6fe0a1d7bbd644c65720a6ab08a8974d2c16e71e32a142430ba6220ea60
+**Git Name**: Mahanth
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T06:57:45Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-design/security-design.md
+**Context**: construction > u1-ingredient-vocabulary > nfr-design > security-design.md
+**Summary Authorization Id**: 7cdae6fe0a1d7bbd644c65720a6ab08a8974d2c16e71e32a142430ba6220ea60
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T06:57:49Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-design/logical-components.md
+**Context**: construction > u1-ingredient-vocabulary > nfr-design > logical-components.md
+**Summary Authorization Id**: 7cdae6fe0a1d7bbd644c65720a6ab08a8974d2c16e71e32a142430ba6220ea60
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T06:57:53Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-design/traceability.json
+**Context**: construction > u1-ingredient-vocabulary > nfr-design > traceability.json
+**Summary Authorization Id**: 7cdae6fe0a1d7bbd644c65720a6ab08a8974d2c16e71e32a142430ba6220ea60
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T06:57:53Z
+**Event**: SENSOR_FIRED
+**Fire id**: d7e43184
+**Sensor ID**: required-sections
+**Stage slug**: nfr-design
+**Unit**: u1-ingredient-vocabulary
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-design/security-design.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T06:57:53Z
+**Event**: SENSOR_PASSED
+**Fire id**: d7e43184
+**Sensor ID**: required-sections
+**Stage slug**: nfr-design
+**Unit**: u1-ingredient-vocabulary
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-design/security-design.md
+**Duration ms**: 93
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T06:57:54Z
+**Event**: SENSOR_FIRED
+**Fire id**: a65105fe
+**Sensor ID**: required-sections
+**Stage slug**: nfr-design
+**Unit**: u1-ingredient-vocabulary
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-design/logical-components.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T06:57:54Z
+**Event**: SENSOR_PASSED
+**Fire id**: a65105fe
+**Sensor ID**: required-sections
+**Stage slug**: nfr-design
+**Unit**: u1-ingredient-vocabulary
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-design/logical-components.md
+**Duration ms**: 92
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T06:57:54Z
+**Event**: SENSOR_FIRED
+**Fire id**: 454d75be
+**Sensor ID**: required-sections
+**Stage slug**: nfr-design
+**Unit**: u1-ingredient-vocabulary
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-design/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T06:57:54Z
+**Event**: SENSOR_PASSED
+**Fire id**: 454d75be
+**Sensor ID**: required-sections
+**Stage slug**: nfr-design
+**Unit**: u1-ingredient-vocabulary
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-design/traceability.json
+**Duration ms**: 93
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T06:57:54Z
+**Event**: SENSOR_FIRED
+**Fire id**: ba82e531
+**Sensor ID**: upstream-coverage
+**Stage slug**: nfr-design
+**Unit**: u1-ingredient-vocabulary
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-design/security-design.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T06:57:54Z
+**Event**: SENSOR_PASSED
+**Fire id**: ba82e531
+**Sensor ID**: upstream-coverage
+**Stage slug**: nfr-design
+**Unit**: u1-ingredient-vocabulary
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-design/security-design.md
+**Duration ms**: 97
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T06:57:54Z
+**Event**: SENSOR_FIRED
+**Fire id**: adfe2f8b
+**Sensor ID**: traceability
+**Stage slug**: nfr-design
+**Unit**: u1-ingredient-vocabulary
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-design/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T06:57:54Z
+**Event**: SENSOR_PASSED
+**Fire id**: adfe2f8b
+**Sensor ID**: traceability
+**Stage slug**: nfr-design
+**Unit**: u1-ingredient-vocabulary
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-design/traceability.json
+**Duration ms**: 166
+
+---
+
+## Review Requested
+**Timestamp**: 2026-12-16T06:57:54Z
+**Event**: REVIEW_REQUESTED
+**Stage**: nfr-design
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Unit**: u1-ingredient-vocabulary
+**Iteration**: 1
+**Artifact Fingerprint**: sha256:883caf7683fcc24cd01ec8d193c3ed4efaeabcf2c1e4bc1ccc2aa572dfae1d14
+**Request Id**: review:295e92c2803d8a2dcda8e752f50cf381
+**Review File**: .aidlc-engine/reviews/nfr-design/units/u1-ingredient-vocabulary/6c6a6ef694bc865a/1.295e92c2803d8a2dcda8e752f50cf381.review.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T06:58:01Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/.aidlc-engine/reviewer-dispatch.json
+**Context**: .aidlc-engine > reviewer-dispatch.json
+
+---
+
+## Subagent Dispatched
+**Timestamp**: 2026-12-16T06:58:06Z
+**Event**: SUBAGENT_DISPATCHED
+**Agent Type**: aidlc-architecture-reviewer-agent
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T06:58:42Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/.aidlc-engine/reviews/nfr-design/units/u1-ingredient-vocabulary/6c6a6ef694bc865a/1.295e92c2803d8a2dcda8e752f50cf381.review.md
+**Context**: .aidlc-engine > reviews > nfr-design > units > u1-ingredient-vocabulary > 6c6a6ef694bc865a > 1.295e92c2803d8a2dcda8e752f50cf381.review.md
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-16T06:58:47Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: aidlc-architecture-reviewer-agent
+**Agent ID**: aac8a4d500cd59150
+**Message**: **Reviewer:** aidlc-architecture-reviewer-agent\n\n**Verdict:** READY. I wrote one Major and two Minor findings to the review file. There are no Critical findings, and two or fewer Majors is within the 
+**Review File Digest**: .aidlc-engine/reviews/nfr-design/units/u1-ingredient-vocabulary/6c6a6ef694bc865a/1.295e92c2803d8a2dcda8e752f50cf381.review.md=260875d06373d1232ad1c62b7646eabc245ef66c952110c3974bc57585d4fec5
+
+---
+
+## Host Turn
+**Timestamp**: 2026-12-16T06:58:48Z
+**Event**: HOST_TURN
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Origin**: host
+**Reason**: claude task notification
+**Source**: template
+
+---
+
+## Review Completed
+**Timestamp**: 2026-12-16T06:58:52Z
+**Event**: REVIEW_COMPLETED
+**Stage**: nfr-design
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Unit**: u1-ingredient-vocabulary
+**Iteration**: 1
+**Verdict**: READY
+**Review Verdict Dictated**: no
+**Request Fingerprint**: sha256:883caf7683fcc24cd01ec8d193c3ed4efaeabcf2c1e4bc1ccc2aa572dfae1d14
+**Artifact Fingerprint**: sha256:883caf7683fcc24cd01ec8d193c3ed4efaeabcf2c1e4bc1ccc2aa572dfae1d14
+**Request Id**: review:295e92c2803d8a2dcda8e752f50cf381
+**Review Record**: .aidlc-engine/reviews/nfr-design/units/u1-ingredient-vocabulary/6c6a6ef694bc865a/1.json
+**Review Record Digest**: sha256:173e3b0e203ac8793daea6a31bb954d823ceb3e088fe96fa0079de0ada91e400
+
+---
+
+## Unit Completed
+**Timestamp**: 2026-12-16T06:58:55Z
+**Event**: UNIT_COMPLETED
+**Stage**: nfr-design
+**Unit**: u1-ingredient-vocabulary
+**Run floor**: WORKFLOW_STARTED:2026-12-16T04:22:56Z#1
+
+---
+
+## Unit Skipped
+**Timestamp**: 2026-12-16T06:59:04Z
+**Event**: UNIT_SKIPPED
+**Stage**: infrastructure-design
+**Unit**: u1-ingredient-vocabulary
+**Reason**: u1-ingredient-vocabulary is a pure library inside the existing Next.js app: it adds no cloud resources, deployment change or pipeline step, and the team has not yet settled CI or deployment
+**Run floor**: WORKFLOW_STARTED:2026-12-16T04:22:56Z#1
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T06:59:40Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/code-generation-plan.md
+**Context**: construction > u1-ingredient-vocabulary > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T06:59:44Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/unit-test-instructions.md
+**Context**: construction > u1-ingredient-vocabulary > code-generation > unit-test-instructions.md
+
+---
+
+## Unit Started
+**Timestamp**: 2026-12-16T06:59:47Z
+**Event**: UNIT_STARTED
+**Stage**: code-generation
+**Unit**: u1-ingredient-vocabulary
+**Run floor**: WORKFLOW_STARTED:2026-12-16T04:22:56Z#1
+
+---
+
+## Question Asked
+**Timestamp**: 2026-12-16T06:59:51Z
+**Event**: QUESTION_ASKED
+**Question Id**: 8c971739
+**Question Type**: plan-approval
+**Question Chat**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question Shows**: sha256:e15f25d0c294aa5816720719410567d22cde204abd05e070e7e7e6d0e039c9ca
+**Stage**: code-generation
+**Unit**: u1-ingredient-vocabulary
+**Ask Id**: ef4d05df3cc6f507d3267085ad9420c1
+**Options**: ["Approve Plan","Request Changes","I'll edit the files"]
+**Question Text SHA-256**: 7311a30c5478f48a8525673b7efb0600625d3448f6fa91bfc445c7d347756c47
+**Questions File**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/code-generation-questions.md
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-16T07:00:24Z
+**Event**: HUMAN_TURN
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Origin**: person
+**Source**: picker
+**Picked**: ["Approve Plan"]
+**Message Id**: ccba1fec
+**Open Questions**: 750544e2, b017d578, 309a09fe, 8c971739
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/code-generation-questions.md","entries":{"Plan Approval":"868c60c66406d711"}}
+
+---
+
+## Plan Approval Recorded
+**Timestamp**: 2026-12-16T07:00:24Z
+**Event**: PLAN_APPROVAL_RECORDED
+**Stage**: code-generation
+**Details**: Approve Plan
+**Checkpoint**: plan-approval
+**Plan Target**: unit:u1-ingredient-vocabulary
+**Intent**: 01a27d16-cf99-7256-a90e-2668a378f6e8
+**Directive Epoch**: sha256:fcf987cf92848da03e770bb7b69cb922ed850ff92b44e70818df278383e4dec7
+**Run floor**: WORKFLOW_STARTED:2026-12-16T04:22:56Z#1
+**Approval Fingerprint**: sha256:v3:73165b0eb9b154a96e641f68ed00867b3840f9bfb4c254933238f49314b8d50b
+**Questions File**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/code-generation-questions.md
+**Questions SHA-256**: d79efad75a9da95922c2d6d13a4f22681b8fe51360e75c5449c8030a9355ec77
+**Prompt SHA-256**: cfbab00bde2a2535c0e9235ed2e8931d0f7c80ddfcacb545115969168f11ba6b
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Asked By**: engine
+**Person Reply**: Approve Plan
+**Message Id**: ccba1fec
+**Unit**: u1-ingredient-vocabulary
+**Git Name**: Mahanth
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-16T07:00:24Z
+**Event**: QUESTION_REPLIED
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question**: Approve the code plan for u1-ingredient-vocabulary?
+**Reply**: Approve Plan
+**Options**: ["Approve Plan","Request Changes","I'll edit the files"]
+
+---
+
+## Subagent Dispatched
+**Timestamp**: 2026-12-16T07:00:48Z
+**Event**: SUBAGENT_DISPATCHED
+**Agent Type**: aidlc-developer-agent
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-16T07:01:10Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: unknown
+**Agent ID**: ae61e2b9d8efa4915
+**Message**: Keep going
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T07:03:05Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/code-generation-plan.md
+**Context**: construction > u1-ingredient-vocabulary > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T07:03:06Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/code-generation-plan.md
+**Context**: construction > u1-ingredient-vocabulary > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T07:03:07Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/code-generation-plan.md
+**Context**: construction > u1-ingredient-vocabulary > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T07:03:07Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/code-generation-plan.md
+**Context**: construction > u1-ingredient-vocabulary > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T07:03:08Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/code-generation-plan.md
+**Context**: construction > u1-ingredient-vocabulary > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T07:03:09Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/code-generation-plan.md
+**Context**: construction > u1-ingredient-vocabulary > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T07:03:10Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/code-generation-plan.md
+**Context**: construction > u1-ingredient-vocabulary > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T07:03:15Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/code-generation-plan.md
+**Context**: construction > u1-ingredient-vocabulary > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T07:03:16Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/code-generation-plan.md
+**Context**: construction > u1-ingredient-vocabulary > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T07:03:16Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/code-generation-plan.md
+**Context**: construction > u1-ingredient-vocabulary > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T07:03:18Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/code-generation-plan.md
+**Context**: construction > u1-ingredient-vocabulary > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T07:03:18Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/code-generation-plan.md
+**Context**: construction > u1-ingredient-vocabulary > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T07:03:19Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/code-generation-plan.md
+**Context**: construction > u1-ingredient-vocabulary > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T07:03:20Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/code-generation-plan.md
+**Context**: construction > u1-ingredient-vocabulary > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T07:03:21Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/code-generation-plan.md
+**Context**: construction > u1-ingredient-vocabulary > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T07:03:23Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/code-generation-plan.md
+**Context**: construction > u1-ingredient-vocabulary > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T07:03:23Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/code-generation-plan.md
+**Context**: construction > u1-ingredient-vocabulary > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T07:03:24Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/code-generation-plan.md
+**Context**: construction > u1-ingredient-vocabulary > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T07:03:25Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/code-generation-plan.md
+**Context**: construction > u1-ingredient-vocabulary > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T07:03:26Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/code-generation-plan.md
+**Context**: construction > u1-ingredient-vocabulary > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T07:03:27Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/code-generation-plan.md
+**Context**: construction > u1-ingredient-vocabulary > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T07:03:28Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/code-generation-plan.md
+**Context**: construction > u1-ingredient-vocabulary > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T07:03:29Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/code-generation-plan.md
+**Context**: construction > u1-ingredient-vocabulary > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T07:03:30Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/code-generation-plan.md
+**Context**: construction > u1-ingredient-vocabulary > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T07:03:31Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/code-generation-plan.md
+**Context**: construction > u1-ingredient-vocabulary > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T07:03:32Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/code-generation-plan.md
+**Context**: construction > u1-ingredient-vocabulary > code-generation > code-generation-plan.md
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-16T07:03:40Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: aidlc-developer-agent
+**Agent ID**: a0f363ca8410fbe0e
+**Message**: I built the Unit as planned. The new tests pass and `npm test` and `npm run build` pass, but `npm run lint` fails on files outside this Unit. Step 8 (`code-summary.md`, `source-manifest.json`, `tracea
+
+---
+
+## Host Turn
+**Timestamp**: 2026-12-16T07:03:40Z
+**Event**: HOST_TURN
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Origin**: host
+**Reason**: claude task notification
+**Source**: template
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T07:04:19Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/source-manifest.json
+**Context**: construction > u1-ingredient-vocabulary > code-generation > source-manifest.json
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T07:04:25Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/code-summary.md
+**Context**: construction > u1-ingredient-vocabulary > code-generation > code-summary.md
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T07:04:29Z
+**Event**: SENSOR_FIRED
+**Fire id**: 174a19ea
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Unit**: u1-ingredient-vocabulary
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/code-generation-plan.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T07:04:30Z
+**Event**: SENSOR_PASSED
+**Fire id**: 174a19ea
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Unit**: u1-ingredient-vocabulary
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/code-generation-plan.md
+**Duration ms**: 99
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T07:04:30Z
+**Event**: SENSOR_FIRED
+**Fire id**: e7b3e5a8
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Unit**: u1-ingredient-vocabulary
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/unit-test-instructions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T07:04:30Z
+**Event**: SENSOR_PASSED
+**Fire id**: e7b3e5a8
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Unit**: u1-ingredient-vocabulary
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/unit-test-instructions.md
+**Duration ms**: 125
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T07:04:30Z
+**Event**: SENSOR_FIRED
+**Fire id**: 177d0f3a
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Unit**: u1-ingredient-vocabulary
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/code-summary.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T07:04:30Z
+**Event**: SENSOR_PASSED
+**Fire id**: 177d0f3a
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Unit**: u1-ingredient-vocabulary
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/code-summary.md
+**Duration ms**: 121
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T07:04:30Z
+**Event**: SENSOR_FIRED
+**Fire id**: c7f35b49
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Unit**: u1-ingredient-vocabulary
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T07:04:30Z
+**Event**: SENSOR_PASSED
+**Fire id**: c7f35b49
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Unit**: u1-ingredient-vocabulary
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/traceability.json
+**Duration ms**: 100
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T07:04:30Z
+**Event**: SENSOR_FIRED
+**Fire id**: 7c9d46c9
+**Sensor ID**: traceability
+**Stage slug**: code-generation
+**Unit**: u1-ingredient-vocabulary
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T07:04:30Z
+**Event**: SENSOR_PASSED
+**Fire id**: 7c9d46c9
+**Sensor ID**: traceability
+**Stage slug**: code-generation
+**Unit**: u1-ingredient-vocabulary
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/traceability.json
+**Duration ms**: 99
+
+---
+
+## Review Requested
+**Timestamp**: 2026-12-16T07:04:31Z
+**Event**: REVIEW_REQUESTED
+**Stage**: code-generation
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Unit**: u1-ingredient-vocabulary
+**Iteration**: 1
+**Artifact Fingerprint**: sha256:933dd99ebf9a5b6aeb189ef3c45c197f1ca3d6b849827ebf51c0ec9182b10d8b
+**Request Id**: review:bf761cedc9501c0d57762d5d1a4afef2
+**Source Fingerprint**: 085302e5b8f3e0b69964e9a9b1f35131d7f10893398f7e153b1ff03e4ed76ccf
+**Unit Source Fingerprint**: sha256:d6b4276613ad0e2f93a93ba997103fae3f0183285fcdd29218ce25d6766a6b53
+**Review File**: .aidlc-engine/reviews/code-generation/units/u1-ingredient-vocabulary/6c6a6ef694bc865a/1.bf761cedc9501c0d57762d5d1a4afef2.review.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T07:04:37Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/.aidlc-engine/reviewer-dispatch.json
+**Context**: .aidlc-engine > reviewer-dispatch.json
+
+---
+
+## Subagent Dispatched
+**Timestamp**: 2026-12-16T07:04:47Z
+**Event**: SUBAGENT_DISPATCHED
+**Agent Type**: aidlc-architecture-reviewer-agent
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-16T07:05:53Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: aidlc-architecture-reviewer-agent
+**Agent ID**: adfe37afbaecfa069
+**Message**: **Reviewer:** aidlc-architecture-reviewer-agent\n\n## Review\n\n**Verdict:** READY\n**Reviewer:** aidlc-architecture-reviewer-agent\n**Date:** 2026-12-16T07:04:31Z\n**Iteration:** 1\n**Verdict Dictated:** no\n
+**Review File Digest**: .aidlc-engine/reviews/code-generation/units/u1-ingredient-vocabulary/6c6a6ef694bc865a/1.bf761cedc9501c0d57762d5d1a4afef2.review.md=absent
+
+---
+
+## Host Turn
+**Timestamp**: 2026-12-16T07:05:55Z
+**Event**: HOST_TURN
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Origin**: host
+**Reason**: claude task notification
+**Source**: template
+
+---
+
+## Error Logged
+**Timestamp**: 2026-12-16T07:06:02Z
+**Event**: ERROR_LOGGED
+**Tool**: aidlc-log
+**Command**: aidlc-log engine log review --stage code-generation --reviewer aidlc-architecture-reviewer-agent --unit u1-ingredient-vocabulary --iteration 1 --verdict READY --project-dir <project-dir>
+**Error**: Cannot record review for "code-generation": no review was written for iteration 1. The reviewer writes its review to aidlc/spaces/default/intents/261216-ingredient-map/.aidlc-engine/reviews/code-generation/units/u1-ingredient-vocabulary/6c6a6ef694bc865a/1.bf761cedc9501c0d57762d5d1a4afef2.review.md; a retried incomplete attempt records --verdict NOT-READY without a review.
+
+---
+
+## Review Requested
+**Timestamp**: 2026-12-16T07:06:06Z
+**Event**: REVIEW_REQUESTED
+**Stage**: code-generation
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Unit**: u1-ingredient-vocabulary
+**Iteration**: 1
+**Source Fingerprint**: 085302e5b8f3e0b69964e9a9b1f35131d7f10893398f7e153b1ff03e4ed76ccf
+**Unit Source Fingerprint**: sha256:d6b4276613ad0e2f93a93ba997103fae3f0183285fcdd29218ce25d6766a6b53
+**Retry**: pending-request
+**Artifact Fingerprint**: sha256:933dd99ebf9a5b6aeb189ef3c45c197f1ca3d6b849827ebf51c0ec9182b10d8b
+**Request Id**: review:bf761cedc9501c0d57762d5d1a4afef2
+**Review File**: .aidlc-engine/reviews/code-generation/units/u1-ingredient-vocabulary/6c6a6ef694bc865a/1.bf761cedc9501c0d57762d5d1a4afef2.review.md
+
+---
+
+## Subagent Dispatched
+**Timestamp**: 2026-12-16T07:06:17Z
+**Event**: SUBAGENT_DISPATCHED
+**Agent Type**: aidlc-architecture-reviewer-agent
+
+---
+
+## Host Turn
+**Timestamp**: 2026-12-16T07:06:23Z
+**Event**: HOST_TURN
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Origin**: host
+**Reason**: claude task notification
+**Source**: template
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T07:07:18Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/.aidlc-engine/reviews/code-generation/units/u1-ingredient-vocabulary/6c6a6ef694bc865a/1.bf761cedc9501c0d57762d5d1a4afef2.review.md
+**Context**: .aidlc-engine > reviews > code-generation > units > u1-ingredient-vocabulary > 6c6a6ef694bc865a > 1.bf761cedc9501c0d57762d5d1a4afef2.review.md
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-16T07:07:24Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: aidlc-architecture-reviewer-agent
+**Agent ID**: ad70c4e5879d91e56
+**Message**: **Reviewer:** aidlc-architecture-reviewer-agent\n\n**Verdict: READY.** I found five Minor findings and nothing Critical or Major.\n\nI wrote the review to `<project-dir>/ai
+**Review File Digest**: .aidlc-engine/reviews/code-generation/units/u1-ingredient-vocabulary/6c6a6ef694bc865a/1.bf761cedc9501c0d57762d5d1a4afef2.review.md=f76fa8051b974af8e87d1ebafa69b49d5d5b4b3e478194210a77a24166d2c1e9
+
+---
+
+## Host Turn
+**Timestamp**: 2026-12-16T07:07:26Z
+**Event**: HOST_TURN
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Origin**: host
+**Reason**: claude task notification
+**Source**: template
+
+---
+
+## Review Completed
+**Timestamp**: 2026-12-16T07:07:31Z
+**Event**: REVIEW_COMPLETED
+**Stage**: code-generation
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Unit**: u1-ingredient-vocabulary
+**Iteration**: 1
+**Verdict**: READY
+**Review Verdict Dictated**: no
+**Request Fingerprint**: sha256:933dd99ebf9a5b6aeb189ef3c45c197f1ca3d6b849827ebf51c0ec9182b10d8b
+**Artifact Fingerprint**: sha256:933dd99ebf9a5b6aeb189ef3c45c197f1ca3d6b849827ebf51c0ec9182b10d8b
+**Request Id**: review:bf761cedc9501c0d57762d5d1a4afef2
+**Request Source Fingerprint**: 085302e5b8f3e0b69964e9a9b1f35131d7f10893398f7e153b1ff03e4ed76ccf
+**Source Fingerprint**: 085302e5b8f3e0b69964e9a9b1f35131d7f10893398f7e153b1ff03e4ed76ccf
+**Source Listing**: sha256:458bde653ed49e36259b1637cad3c02869e4baa4c5c7492ca0c7eb97624ec2ee
+**Unit Source Fingerprint**: sha256:d6b4276613ad0e2f93a93ba997103fae3f0183285fcdd29218ce25d6766a6b53
+**Review Record**: .aidlc-engine/reviews/code-generation/units/u1-ingredient-vocabulary/6c6a6ef694bc865a/1.json
+**Review Record Digest**: sha256:f587b89852507b4f7f5e48459ce5650b49e219a8fab45daf84700f57957a7cdf
+**Testing Contract**: sha256:fe084b0cf5597f8b5e0cba0cc01a774d2995ed5fe57ea5be4cf733c661886905
+
+---
+
+## Unit Completed
+**Timestamp**: 2026-12-16T07:07:32Z
+**Event**: UNIT_COMPLETED
+**Stage**: code-generation
+**Unit**: u1-ingredient-vocabulary
+**Run floor**: WORKFLOW_STARTED:2026-12-16T04:22:56Z#1
+
+---
+
+## Checkpoint Verification Recorded
+**Timestamp**: 2026-12-16T07:08:05Z
+**Event**: CHECKPOINT_VERIFICATION_RECORDED
+**Unit**: u1-ingredient-vocabulary
+**Kind**: skeleton
+**Stage**: code-generation
+**Stages**: functional-design, nfr-requirements, nfr-design, infrastructure-design, code-generation
+**Verification Id**: caf67d6b-045e-435f-b9b4-fc56c113b510
+**Fingerprint**: sha256:6303ac683e403272cefba6abac31ea5f4b21cf389b29ba831f3e3071b1bc2769
+**Command SHA-256**: 73a6257a19d87b5e8dccea75daae3ee19cf1afc03bb34c2a3d0245b1eb520ab1
+**Exit Code**: 1
+**Verified**: false
+**Run floor**: WORKFLOW_STARTED:2026-12-16T04:22:56Z#1
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-16T07:08:29Z
+**Event**: HUMAN_TURN
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Origin**: person
+**Source**: picker
+**Picked**: ["Fix lint first"]
+**Message Id**: 33356b59
+**Open Questions**: 750544e2, b017d578, 309a09fe
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/code-generation-questions.md","entries":{"Plan Approval":"868c60c66406d711"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-16T07:08:29Z
+**Event**: QUESTION_REPLIED
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question**: The recorded check fails only on lint errors that were already in the repo. How do you want to handle the u1 checkpoint?
+**Reply**: Fix lint first
+**Options**: ["Approve as it is","Change the command","Fix lint first"]
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T07:09:16Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/source-manifest.json
+**Context**: construction > u1-ingredient-vocabulary > code-generation > source-manifest.json
+
+---
+
+## Change Accepted
+**Timestamp**: 2026-12-16T07:09:22Z
+**Event**: CHANGE_ACCEPTED
+**Stage**: code-generation
+**Unit**: u1-ingredient-vocabulary
+**Checkpoint**: review-receipt
+**Changed**: app/report/page.tsx, app/upload/guide/page.tsx, eslint.config.mjs
+**Recorded**: sha256:d6b4276613ad0e2f93a93ba997103fae3f0183285fcdd29218ce25d6766a6b53
+**Current**: sha256:fe2a62316fce783b3d52c902c1a4716094999ce80218629189fe38b6c2470d40
+**Details**: The ingredient vocabulary Unit's list of files changed after it was reviewed; carrying on.
+
+---
+
+## Checkpoint Verification Recorded
+**Timestamp**: 2026-12-16T07:09:30Z
+**Event**: CHECKPOINT_VERIFICATION_RECORDED
+**Unit**: u1-ingredient-vocabulary
+**Kind**: skeleton
+**Stage**: code-generation
+**Stages**: functional-design, nfr-requirements, nfr-design, infrastructure-design, code-generation
+**Verification Id**: 17c55598-13bf-4a9e-ae2a-59b45e3e4aa0
+**Fingerprint**: sha256:6303ac683e403272cefba6abac31ea5f4b21cf389b29ba831f3e3071b1bc2769
+**Command SHA-256**: 73a6257a19d87b5e8dccea75daae3ee19cf1afc03bb34c2a3d0245b1eb520ab1
+**Exit Code**: 0
+**Verified**: true
+**Run floor**: WORKFLOW_STARTED:2026-12-16T04:22:56Z#1
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-16T07:09:35Z
+**Event**: DECISION_RECORDED
+**Checkpoint**: Construction Unit Approval
+**Unit**: u1-ingredient-vocabulary
+**Kind**: skeleton
+**Stage**: code-generation
+**Fingerprint**: sha256:6303ac683e403272cefba6abac31ea5f4b21cf389b29ba831f3e3071b1bc2769
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Options**: Approve,Request Changes
+**Asked Evidence**: {"functional-design":["sha256:02b7371e023167c94f4090ff0c26d0f8a06e4bdafc4bba2c22a56812841a09e2",null],"nfr-requirements":["sha256:977f8396bf1fe192fcfdbc1dd0a89a90ce3a4bbbbfba1e3133fc467dd84aef88",null],"nfr-design":["sha256:883caf7683fcc24cd01ec8d193c3ed4efaeabcf2c1e4bc1ccc2aa572dfae1d14",null],"code-generation":["sha256:933dd99ebf9a5b6aeb189ef3c45c197f1ca3d6b849827ebf51c0ec9182b10d8b","sha256:d6b4276613ad0e2f93a93ba997103fae3f0183285fcdd29218ce25d6766a6b53"]}
+**Run floors**: {"functional-design":"WORKFLOW_STARTED:2026-12-16T04:22:56Z#1","nfr-requirements":"WORKFLOW_STARTED:2026-12-16T04:22:56Z#1","nfr-design":"WORKFLOW_STARTED:2026-12-16T04:22:56Z#1","infrastructure-design":"WORKFLOW_STARTED:2026-12-16T04:22:56Z#1","code-generation":"WORKFLOW_STARTED:2026-12-16T04:22:56Z#1"}
+**Question Id**: f7e67b22
+**Question Type**: unit-checkpoint
+**Question Chat**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question Shows**: sha256:fd9704d80178aedc4c325692b9ce45045741d6b259106952d5553069c0c84479
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-16T07:09:50Z
+**Event**: HUMAN_TURN
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Origin**: person
+**Source**: picker
+**Picked**: ["Approve"]
+**Message Id**: 6d649ac7
+**Open Questions**: 750544e2, b017d578, 309a09fe, f7e67b22
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/code-generation-questions.md","entries":{"Plan Approval":"868c60c66406d711"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-16T07:09:50Z
+**Event**: QUESTION_REPLIED
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question**: Verified with `npm test && npm run lint && npm run build` (exit 0). Approve this completed u1-ingredient-vocabulary?
+**Reply**: Approve
+**Options**: ["Approve","Request Changes"]
+
+---
+
+## Gate Approved
+**Timestamp**: 2026-12-16T07:09:54Z
+**Event**: GATE_APPROVED
+**Unit**: u1-ingredient-vocabulary
+**Stage**: code-generation
+**Stages**: functional-design, nfr-requirements, nfr-design, infrastructure-design, code-generation
+**Gate Stages**: functional-design, nfr-requirements, nfr-design, infrastructure-design, code-generation
+**Gate Scope**: unit-end
+**Checkpoint**: walking-skeleton
+**Fingerprint**: sha256:6303ac683e403272cefba6abac31ea5f4b21cf389b29ba831f3e3071b1bc2769
+**Run floor**: WORKFLOW_STARTED:2026-12-16T04:22:56Z#1
+**Run floors**: {"functional-design":"WORKFLOW_STARTED:2026-12-16T04:22:56Z#1","nfr-requirements":"WORKFLOW_STARTED:2026-12-16T04:22:56Z#1","nfr-design":"WORKFLOW_STARTED:2026-12-16T04:22:56Z#1","infrastructure-design":"WORKFLOW_STARTED:2026-12-16T04:22:56Z#1","code-generation":"WORKFLOW_STARTED:2026-12-16T04:22:56Z#1"}
+**Verification Command SHA-256**: 73a6257a19d87b5e8dccea75daae3ee19cf1afc03bb34c2a3d0245b1eb520ab1
+**Verification Id**: 17c55598-13bf-4a9e-ae2a-59b45e3e4aa0
+**Approved Evidence**: {"functional-design":["sha256:02b7371e023167c94f4090ff0c26d0f8a06e4bdafc4bba2c22a56812841a09e2",null],"nfr-requirements":["sha256:977f8396bf1fe192fcfdbc1dd0a89a90ce3a4bbbbfba1e3133fc467dd84aef88",null],"nfr-design":["sha256:883caf7683fcc24cd01ec8d193c3ed4efaeabcf2c1e4bc1ccc2aa572dfae1d14",null],"code-generation":["sha256:933dd99ebf9a5b6aeb189ef3c45c197f1ca3d6b849827ebf51c0ec9182b10d8b","sha256:d6b4276613ad0e2f93a93ba997103fae3f0183285fcdd29218ce25d6766a6b53"]}
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**User Input**: Approve
+**Person Reply**: Fix lint first\nApprove
+**Message Id**: 6d649ac7
+**Message Ids**: 33356b59,6d649ac7
+**Review Finding Dispositions**: {"version":1,"dispositions":[{"artifact":"aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/code-generation-plan.md","id":"R-01","fingerprint":"sha256:0db681f31e241c81464f8ff9472d6cc97783c87b6778a3d96a2994e97fb91cdd","status":"Changed after review","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/code-generation/units/u1-ingredient-vocabulary/6c6a6ef694bc865a/1.json","digest":"sha256:f587b89852507b4f7f5e48459ce5650b49e219a8fab45daf84700f57957a7cdf"}},{"artifact":"aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/code-generation-plan.md","id":"R-02","fingerprint":"sha256:32ac30816a05ee2026a0e75c8b01fba69d388119909aca997fd8779f1bfaa9e2","status":"Changed after review","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/code-generation/units/u1-ingredient-vocabulary/6c6a6ef694bc865a/1.json","digest":"sha256:f587b89852507b4f7f5e48459ce5650b49e219a8fab45daf84700f57957a7cdf"}},{"artifact":"aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/code-generation-plan.md","id":"R-03","fingerprint":"sha256:093106cad4044cc97705369a4a18450b2edfb0f9468c16f37e66d8a0d74f8d20","status":"Changed after review","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/code-generation/units/u1-ingredient-vocabulary/6c6a6ef694bc865a/1.json","digest":"sha256:f587b89852507b4f7f5e48459ce5650b49e219a8fab45daf84700f57957a7cdf"}},{"artifact":"aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/code-generation-plan.md","id":"R-04","fingerprint":"sha256:86b78d25a7aed900e1aee6ae0315bb15f08afe4ef9b090616fd34de32e6a7df3","status":"Changed after review","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/code-generation/units/u1-ingredient-vocabulary/6c6a6ef694bc865a/1.json","digest":"sha256:f587b89852507b4f7f5e48459ce5650b49e219a8fab45daf84700f57957a7cdf"}},{"artifact":"aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/code-generation-plan.md","id":"R-05","fingerprint":"sha256:059bf268a3b7618bf258d2c1db4b4010e4db3694676418ff3b350246af54df1c","status":"Changed after review","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/code-generation/units/u1-ingredient-vocabulary/6c6a6ef694bc865a/1.json","digest":"sha256:f587b89852507b4f7f5e48459ce5650b49e219a8fab45daf84700f57957a7cdf"}},{"artifact":"aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/functional-design/functional-spec.md","id":"R-01","fingerprint":"sha256:8a8a991f8115a7ed0ab75050ef126d6eb607a9bbbe67611f9e5fcd4f44a9f469","status":"Accepted risk","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/functional-design/units/u1-ingredient-vocabulary/6c6a6ef694bc865a/1.json","digest":"sha256:f494109d0e709df34052814b6e22ae16403b9508529cef3d64a66c7e9e3b8413"}},{"artifact":"aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/functional-design/functional-spec.md","id":"R-02","fingerprint":"sha256:70fa924618c32e92cf65355a0c75fbc7d7da96f6a0ffab7a0a06019767c07936","status":"Accepted risk","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/functional-design/units/u1-ingredient-vocabulary/6c6a6ef694bc865a/1.json","digest":"sha256:f494109d0e709df34052814b6e22ae16403b9508529cef3d64a66c7e9e3b8413"}},{"artifact":"aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/functional-design/functional-spec.md","id":"R-03","fingerprint":"sha256:bfad7038509c8633de5bbf7ce03a7dcabc91af3bf19c361a44377de1e8f91c11","status":"Accepted risk","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/functional-design/units/u1-ingredient-vocabulary/6c6a6ef694bc865a/1.json","digest":"sha256:f494109d0e709df34052814b6e22ae16403b9508529cef3d64a66c7e9e3b8413"}},{"artifact":"aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/functional-design/functional-spec.md","id":"R-04","fingerprint":"sha256:9e1f4be94cae15f0da6e733d1315a7529cc43c5c6f14a8c005f07397d7e9ee85","status":"Accepted risk","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/functional-design/units/u1-ingredient-vocabulary/6c6a6ef694bc865a/1.json","digest":"sha256:f494109d0e709df34052814b6e22ae16403b9508529cef3d64a66c7e9e3b8413"}},{"artifact":"aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-design/security-design.md","id":"R-01","fingerprint":"sha256:f81279d78048f9b10fc5098369f6ba66d749fa7654da979bf8d59ed0aed2584b","status":"Accepted risk","decided_at_severity":"Major","reviewed_record":{"path":".aidlc-engine/reviews/nfr-design/units/u1-ingredient-vocabulary/6c6a6ef694bc865a/1.json","digest":"sha256:173e3b0e203ac8793daea6a31bb954d823ceb3e088fe96fa0079de0ada91e400"}},{"artifact":"aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-design/security-design.md","id":"R-02","fingerprint":"sha256:8098241e7ff5e0eb906da0170ad84f7a37fb90fadc3292f7a7bf453bceb82c4c","status":"Accepted risk","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/nfr-design/units/u1-ingredient-vocabulary/6c6a6ef694bc865a/1.json","digest":"sha256:173e3b0e203ac8793daea6a31bb954d823ceb3e088fe96fa0079de0ada91e400"}},{"artifact":"aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-design/security-design.md","id":"R-03","fingerprint":"sha256:a2ded3f06b77e5e6d2f1bd308912fb45e9ce59ee9a0c993fedc8d3b8485ea410","status":"Accepted risk","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/nfr-design/units/u1-ingredient-vocabulary/6c6a6ef694bc865a/1.json","digest":"sha256:173e3b0e203ac8793daea6a31bb954d823ceb3e088fe96fa0079de0ada91e400"}},{"artifact":"aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-requirements/security-requirements.md","id":"R-01","fingerprint":"sha256:184d073fe62106f29aba0a84c46bece9a84d57e4f8bd0205cb505a663ecccd0b","status":"Accepted risk","decided_at_severity":"Major","reviewed_record":{"path":".aidlc-engine/reviews/nfr-requirements/units/u1-ingredient-vocabulary/6c6a6ef694bc865a/1.json","digest":"sha256:bda7318479fdf379c3e3607dfee20892886bbdc18f29db45e9f2acd54692f2c8"}},{"artifact":"aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-requirements/security-requirements.md","id":"R-02","fingerprint":"sha256:a558b08570a1588efe299b3f374b3c9a0114d41017fb5d55592c133c506290a5","status":"Accepted risk","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/nfr-requirements/units/u1-ingredient-vocabulary/6c6a6ef694bc865a/1.json","digest":"sha256:bda7318479fdf379c3e3607dfee20892886bbdc18f29db45e9f2acd54692f2c8"}},{"artifact":"aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-requirements/security-requirements.md","id":"R-03","fingerprint":"sha256:1d5d4cc164913ce02f2799973a9f2877b695cf1483dbabed85af3f8e90dcae84","status":"Accepted risk","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/nfr-requirements/units/u1-ingredient-vocabulary/6c6a6ef694bc865a/1.json","digest":"sha256:bda7318479fdf379c3e3607dfee20892886bbdc18f29db45e9f2acd54692f2c8"}},{"artifact":"aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-requirements/security-requirements.md","id":"R-04","fingerprint":"sha256:14f5abc8196baff560cfaf86fe53e9dee8fc0d4fe5696c7fd0523aa25e2abcf9","status":"Accepted risk","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/nfr-requirements/units/u1-ingredient-vocabulary/6c6a6ef694bc865a/1.json","digest":"sha256:bda7318479fdf379c3e3607dfee20892886bbdc18f29db45e9f2acd54692f2c8"}}]}
+**Git Name**: Mahanth
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-16T07:10:13Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: unknown
+**Agent ID**: a05c663a60c8d542c
+**Message**: Carry on
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-16T07:11:45Z
+**Event**: HUMAN_TURN
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Origin**: person
+**Source**: typed
+**Message Id**: 5b48e2b7
+**Open Questions**: 750544e2, b017d578, 309a09fe
+
+---

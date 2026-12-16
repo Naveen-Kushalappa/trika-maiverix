@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { APP_NAME, CONTAINER_CLASS, NAV_LINKS } from '@/lib/site';
 
@@ -8,14 +9,20 @@ export default function SiteHeader() {
   return (
     <header className="w-full border-b border-zinc-200 bg-background/80 backdrop-blur-sm dark:border-zinc-800 sticky top-0 z-10">
       <div className={`${CONTAINER_CLASS} flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2`}>
-        {/* Wrapper for the brand: a logo image can be added here later. */}
         <div className="flex items-center">
           <Link
             href="/"
             data-testid="header-brand"
-            className={`text-lg font-semibold tracking-tight text-foreground transition-colors hover:text-brand ${focus}`}
+            className={`flex items-center transition-opacity hover:opacity-80 ${focus}`}
           >
-            {APP_NAME}
+            <Image
+              src="/logo-navbar.png"
+              alt={APP_NAME}
+              width={760}
+              height={220}
+              priority
+              className="h-8 w-auto"
+            />
           </Link>
         </div>
         <nav aria-label="Main">

@@ -66,6 +66,13 @@ test('notice says analysis only, not stored, not medical advice (FR1.2)', () => 
   assert.match(text, /not medical advice/);
 });
 
+test('notice says no sharing, no AI training, and results may be inaccurate (FR1.2)', () => {
+  const text = CONSENT_NOTICE.join(' ').toLowerCase();
+  assert.match(text, /never shared publicly or with other users/);
+  assert.match(text, /never used to train ai models/);
+  assert.match(text, /may not always be 100% accurate/);
+});
+
 test('notice has no storage opt-in and no withdraw wording (FR1.5, FR1.6)', () => {
   const text = CONSENT_NOTICE.join(' ').toLowerCase();
   assert.doesNotMatch(text, /opt[- ]?in|save my photo|withdraw|revoke/);

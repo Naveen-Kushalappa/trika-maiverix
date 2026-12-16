@@ -2,7 +2,7 @@
 // so they can be tested with node:test (no browser needed).
 
 export const CONSENT_KEY = 'df_consent';
-export const NOTICE_VERSION = 'v1';
+export const NOTICE_VERSION = 'v2';
 
 export interface ConsentStorage {
   getItem(key: string): string | null;
@@ -18,7 +18,10 @@ export interface ConsentEntry {
 export const CONSENT_NOTICE: readonly string[] = [
   'We use your face photo only to analyse your skin.',
   'Your photo is not stored. It is used for this one analysis and then discarded.',
-  'The result is cosmetic guidance. It is not medical advice.',
+  'Your photo is never shared publicly or with other users.',
+  'Your photo is never used to train AI models.',
+  'The result is cosmetic guidance, not medical advice.',
+  'AI-generated results may not always be 100% accurate.',
   'You will be asked to agree again for each new photo.',
 ];
 

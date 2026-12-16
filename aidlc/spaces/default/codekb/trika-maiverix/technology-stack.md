@@ -5,7 +5,7 @@
 | Language | Version | Usage |
 |---|---|---|
 | TypeScript | ^5 | All source files; strict mode |
-| CSS | (Tailwind v4) | Utility classes; dark mode via `dark:` variants |
+| CSS | (Tailwind v4) | Utility classes; dark mode via tokens and `dark:` variants |
 
 ## Runtime
 
@@ -18,39 +18,40 @@
 
 | Name | Version | Purpose |
 |---|---|---|
-| Next.js | 16.5.1 | App Router, route handlers, `next/navigation`, `next/link`. Scripts call `node node_modules/next/dist/bin/next`; Turbopack |
+| Next.js | 16.5.1 | App Router, route handlers, `next/navigation`, `next/link`, `next/image`. Scripts call `node node_modules/next/dist/bin/next`; Turbopack |
 | React / React DOM | 19.3.1 | UI |
-| @mediapipe/tasks-vision | ^1.4.0 | `FaceDetector`, lazy-loaded in `lib/faceCheck.ts` (FaceLandmarker planned) |
+| @mediapipe/tasks-vision | ^1.4.0 | `FaceDetector`, lazy-loaded in `lib/faceCheck.ts` |
 | tailwindcss + @tailwindcss/turbopack | 4.3.3 | Styling |
 | typescript | ^5 | Type checking |
 | eslint + eslint-config-next | ^10 / 16.5.1 | Linting (core-web-vitals + typescript presets) |
 | @types/node, @types/react, @types/react-dom | ^20 / ^19 / ^19 | Types |
 
-Not present: zod, UI kit, state library, DOM/React test tooling (jsdom, Testing Library). SPEC §15 states a "zero new dependencies" posture.
+Not present: zod, UI kit, icon library, state library, DOM/React test tooling (jsdom, Testing Library), LLM SDK (open decision, SPEC §16). SPEC §15 states a "zero new dependencies" posture.
 
 ## Test Runtime and Scripts
 
-`npm test` calls `node --experimental-transform-types --test` directly; `scripts/run-tests.mjs` is a wrapper that adds that flag only when the Node version still accepts it (newer Node strips types by default) and takes file paths, but no npm script uses it. `npm run validate:catalogue` runs `scripts/validateCatalogue.ts`. package.json has no `"type": "module"`, so Node warns about reparsing `.ts` as ES modules.
+`node:test` + `node:assert/strict`. `npm test` calls `node --experimental-transform-types --test '__tests__/**/*.test.ts'` directly; `scripts/run-tests.mjs` is a wrapper that adds that flag only when the Node version still accepts it (newer Node strips types by default) and takes file paths, but no npm script uses it. `npm run validate:catalogue` runs `scripts/validateCatalogue.ts`. package.json has no `"type": "module"`, so Node warns about reparsing `.ts` as ES modules. Tests import `../lib/*.ts` directly. Pure `lib/` logic is testable; page behaviour is not without new tooling.
 
-## Styling and Assets (scan 2026-12-16)
+## Styling
 
-Tailwind v4 via `@import "tailwindcss"` and `@theme inline` tokens; dark mode by `prefers-color-scheme` on `:root` tokens plus `dark:` variants. Fonts: Geist, Geist_Mono (`next/font/google`); `body` CSS still forces Arial. Images: `public/` holds only create-next-app SVGs (file, globe, next, vercel, window), none used by the current homepage (no `next/image` import in app/page.tsx; upload preview uses plain `<img>` with an eslint disable); no step images or logo exist. `next.config.ts` has a turbopack rule applying `@tailwindcss/turbopack` to `*.css`.
+- Tailwind CSS 4.3.3 via `@import "tailwindcss"` in `app/globals.css`, with no config file; tokens in `@theme inline` (values in `component-inventory.md`, GlobalStyles). Dark mode follows `prefers-color-scheme`.
+- Default Tailwind breakpoints (sm 640, md 768, lg 1024); only `sm:` and `lg:` are used.
+- Fonts: Plus Jakarta Sans (body) and Geist Mono through `next/font/google`.
+- Rules: Tailwind classes only; no CSS modules, styled-components, other UI libraries or inline `style` (runtime-only values excepted); shared colours go in `app/globals.css`. The written rule names black as the brand colour while the code uses the official teal palette.
 
-## Brand and Rules (project.md, confirmed in `app/globals.css`)
+## Images
 
-Tailwind v4 classes only; brand is black (`bg-brand` + `text-brand-foreground`, light in dark mode, `bg-brand-soft`); no CSS modules, styled-components, other UI libraries or inline `style` (runtime-only values excepted). Shared colours go in `app/globals.css` `@theme inline`. Catalogue data is a static JSON file (`data/catalogue.json`, `resolveJsonModule` enabled in `tsconfig.json`); no database. No LLM SDK yet (open decision, SPEC §16).
-
-## Test Runtime
-
-`node:test` + `node:assert/strict`, run as `node --experimental-transform-types --test '__tests__/**/*.test.ts'`. Tests import `../lib/*.ts` directly. Pure `lib/` logic is testable; page behaviour (checkbox gating, redirects) is not without new tooling.
+- `next/image` is used for two local files: `/logo-navbar.png` (fixed size) and `/hero-face-sample.webp` (`fill` with `sizes`). The upload preview uses a plain `<img>` with an ESLint disable, because its source is an object URL.
+- `public/` also holds five unused create-next-app SVGs. There are no product images.
+- `next.config.ts` has no `images` block. Local `public/` files need none. For a remote `src`, Next.js 16 requires the protocol, host and path to match `images.remotePatterns` (`node_modules/next/dist/docs/messages/next-image-unconfigured-host.md`). `images.domains` and the `priority` prop are listed as deprecated in `node_modules/next/dist/docs/app/api-reference/components/image.md`. `onError` works only in a client component.
 
 ## External Services (runtime)
 
 | Service | URL | Purpose |
 |---|---|---|
 | MediaPipe WASM CDN | cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/wasm | FilesetResolver WASM (unpinned `@latest`) |
-| MediaPipe model | storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/... | BlazeFace TFLite model |
-| Google Fonts | fonts.gstatic.com | Geist fonts via `next/font/google` |
+| MediaPipe models | storage.googleapis.com/mediapipe-models/ | BlazeFace face detector; FaceLandmarker model also referenced |
+| Google Fonts | fonts.gstatic.com | Fonts via `next/font/google` |
 
 ## Build Configuration
 
@@ -58,14 +59,17 @@ Tailwind v4 classes only; brand is black (`bg-brand` + `text-brand-foreground`, 
 |---|---|
 | tsconfig target / moduleResolution / strict | ES2017 / bundler / true |
 | Path alias | `@/*` → `./` |
+| JSON imports | `resolveJsonModule` enabled; `lib/mockRecommend.ts` imports the catalogue with `with { type: 'json' }` |
 | Next.js `cacheComponents` | true (non-standard) |
 | Next.js `partialPrefetching` | true (non-standard) |
+| Turbopack rule | `*.css` through `@tailwindcss/turbopack` |
 
 Next 16 caveat: `README.md` and `AGENTS.md` direct readers to `node_modules/next/dist/docs/` before writing Next.js code. A new server component that reads cookies, headers or other request-derived state must follow those `cacheComponents` rules; `sessionStorage` is client-only.
+
+## Data
+
+Catalogue data is a static JSON file (`data/catalogue.json`); no database.
 
 ## Deployment (planned)
 
 SPEC §12 and PLAN task E1: Vercel or equivalent; not started. No Dockerfile or CI. AI provider keys go in `.env.local` (gitignored), server-only.
-
-## Styling Notes (responsive-spacing scan)
-Tailwind CSS 4.3.3 via `@import "tailwindcss"` in `app/globals.css` (no tailwind config file; theme tokens in `@theme inline`). Default Tailwind breakpoints apply (sm 640, md 768, lg 1024); only `sm:` and `lg:` are used. Fonts: Geist/Geist_Mono variables on `<html>`; `body` falls back to Arial.

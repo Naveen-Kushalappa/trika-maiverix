@@ -62,5 +62,13 @@
     "scope": "express",
     "status": "complete",
     "request": "b89994e2"
+  },
+  {
+    "uuid": "01a27f6f-0d82-787a-889c-d7116f025bcc",
+    "slug": "recommendations-redesign",
+    "dirName": "261216-recommendations-redesign",
+    "scope": "express",
+    "status": "complete",
+    "request": "ec569fd0"
   }
 ]

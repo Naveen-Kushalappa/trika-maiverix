@@ -20,6 +20,40 @@
 
 ## Internal Cross-Module Dependencies
 
+Recommendations area (verified this run):
+
+```
+app/recommendations/page.tsx
+  → app/_components/BudgetSelector.tsx → lib/recommendations.ts
+  → app/_components/ProductCard.tsx    → lib/recommendations.ts
+  → lib/mockRecommend.ts    → data/catalogue.json; types from lib/catalogue.ts, lib/recommendations.ts
+  → lib/recommendations.ts  → lib/catalogue.ts
+  → lib/site.ts             (CARD_MAIN_CLASS, CARD_CLASS)
+  → next/link
+  ← sessionStorage['df_analysis'] (read)
+
+lib/recommend.ts → lib/catalogue.ts, lib/ingredientMap.ts   (no caller yet except its test)
+scripts/validateCatalogue.ts → lib/catalogue.ts, node:fs, node:path; reads data/catalogue.json
+__tests__/recommendations.test.ts → lib/recommendations.ts
+__tests__/mockRecommend.test.ts → lib/mockRecommend.ts; reads data/catalogue.json
+__tests__/layout.test.ts → lib/site.ts; reads page and component source text
+```
+
+Shell and report (verified this run):
+
+```
+app/layout.tsx → SiteHeader, SiteFooter, lib/site.ts, next/font/google, app/globals.css
+SiteHeader → lib/site.ts, next/image (public/logo-navbar.png), next/link
+SiteFooter → Copyright → lib/site.ts, next/cache
+HowItWorks → StepIcon, lib/site.ts
+FaceScanIllustration → next/image (public/hero-face-sample.webp)
+ContentPage → lib/pages.ts (types), lib/site.ts
+ConsentGuard → lib/consent.ts, next/navigation
+app/report/page.tsx → lib/site.ts, next/link; reads df_analysis, df_skin_analysis
+```
+
+Rest of the app (prior scans):
+
 ```
 app/upload/page.tsx
   → lib/cameraCapture.ts    (camera path)
@@ -27,38 +61,49 @@ app/upload/page.tsx
   → lib/resizeImage.ts      (direct import)
   → lib/qualityMessages.ts  (direct import)
   → next/navigation         (useRouter)
-  ⇄ sessionStorage['df_analysis'] (write) → app/report/page.tsx (read)
+  → sessionStorage['df_analysis'], ['df_skin_analysis'] (write)
 
 lib/ingredientMap.ts → lib/catalogue.ts (CONCERN_TYPES, ConcernType only)
-lib/catalogue.ts, lib/consent.ts → none
-scripts/validateCatalogue.ts → lib/catalogue.ts, node:fs, node:path; reads data/catalogue.json
-__tests__/ingredientMap.test.ts → lib/ingredientMap.ts, node:test, node:fs; reads data/catalogue.json
-B3 (planned) → lib/ingredientMap.ts, lib/catalogue.ts; no new npm dependency
-
-app/report/page.tsx, app/upload/guide/page.tsx → next/link
-app/page.tsx → next/image, next/link, public/next.svg, public/vercel.svg
+lib/explanationGuard.ts → lib/catalogue.ts (types only)
+lib/catalogue.ts, lib/consent.ts, lib/qualityMessages.ts, lib/site.ts → none
+lib/pages.ts → lib/consent.ts, lib/site.ts
+__tests__/ingredientMap.test.ts → lib/ingredientMap.ts; reads data/catalogue.json
 app/consent/page.tsx → lib/consent, next/navigation
-app/_components/ConsentGuard.tsx → lib/consent, next/navigation
 app/upload/guide/page.tsx → ConsentGuard, next/link
-app/report/page.tsx → next/link
 app/api/analyze/route.ts → next/server (NextRequest type only)
 lib/faceCheck.ts → @mediapipe/tasks-vision, browser globals
 lib/resizeImage.ts → createImageBitmap, OffscreenCanvas
-lib/qualityMessages.ts → none
 ```
 
-Navigation links: `/` → `/consent`; consent → `/upload/guide`; guide → `/` ("Back"), `/upload`, `/consent`; report → `/consent`. No new dependency is required for a header/footer.
+No circular imports were found in the recommendations area: `lib/mockRecommend.ts` and the components import `lib/recommendations.ts`, which imports only `lib/catalogue.ts`.
+
+Navigation links: `/` → `/consent`; consent → `/upload/guide`; guide → `/` ("Back"), `/upload`, `/consent`; report → `/recommendations`, `/consent`; recommendations (no analysis) → `/consent`.
+
+## Change Impact: recommendations redesign
+
+| Change | Also affects |
+|---|---|
+| Page, `ProductCard`, `BudgetSelector` markup | Nothing else imports them; no test reads them |
+| `image_url` values in the catalogue | Reaches the card through the mock unchanged; `mockRecommend.test.ts` compares against the same file, so it stays valid; the validator accepts strings |
+| New catalogue field other than `image_url` | `CatalogueProduct`, the validator (otherwise unchecked) and SPEC §9 |
+| Remote image addresses | `next.config.ts` `images.remotePatterns`, plus a new runtime dependency on each host |
+| `CARD_CLASS` or `CARD_MAIN_CLASS` | Consent, guide, upload and report pages, and `layout.test.ts` |
+| Labels, bands or note text in `lib/recommendations.ts` | `recommendations.test.ts` asserts the exact text |
+
+No new npm package is needed for the redesign or for images.
 
 ## Runtime-Only External Resources
 
 - MediaPipe WASM: `cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/wasm`
 - BlazeFace TFLite: `storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite`
-- Google Fonts (Geist, Geist Mono) via `next/font/google` at build time
+- FaceLandmarker: `storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task`
+- Google Fonts (Plus Jakarta Sans, Geist Mono) via `next/font/google` at build time
 
 ## Planned Dependencies (not yet added)
 
 - `zod` — API contract validation (task A1)
 - Vision AI provider SDK (open decision #2, SPEC §16) and LLM SDK (tasks A4, B4)
+- Planned route `app/api/recommend/route.ts` → `lib/recommend`, `lib/catalogue`, `lib/explanationGuard`, `data/catalogue.json`, an LLM SDK (undecided)
 - None required for consent; the project avoids new dependencies (SPEC §15). DOM test tooling would be a new dependency.
 
 ## Security Notes
@@ -66,12 +111,3 @@ Navigation links: `/` → `/consent`; consent → `/upload/guide`; guide → `/`
 - No API keys in the codebase; `.env.local` is gitignored.
 - CDN resources are loaded unpinned (`@latest`) and without SRI; network loss blocks face detection.
 - `/api/analyze` is unauthenticated and consent-unaware.
-
-## Internal Dependencies: rules modules (product-recommendations scan)
-- `lib/ingredientMap.ts` -> `lib/catalogue.ts` (CONCERN_TYPES, ConcernType). `lib/explanationGuard.ts` -> `lib/catalogue.ts` (types only). `scripts/validateCatalogue.ts` -> `lib/catalogue.ts`, reads `data/catalogue.json`.
-- `app/report/page.tsx` -> `lib/site` (CARD_MAIN_CLASS, CARD_CLASS), `next/link`; no import of any rules module yet.
-- Planned: `app/api/recommend/route.ts` -> `lib/ingredientMap`, `lib/catalogue`, `lib/explanationGuard`, `data/catalogue.json`, an LLM SDK (new dependency, undecided); `app/recommendations/page.tsx` -> `lib/catalogue` (PRICE_TIERS), `@/lib/site`.
-
-## Internal Dependencies Added (responsive-spacing scan)
-- `app/layout.tsx` -> `SiteHeader`, `SiteFooter`, `lib/site.ts`; `SiteFooter` -> `Copyright` -> `lib/site.ts`.
-- `app/page.tsx` -> `StepIcon`, `lib/site.ts`. Content pages -> `ContentPage` -> `lib/pages.ts` -> `lib/consent.ts`, `lib/site.ts`.

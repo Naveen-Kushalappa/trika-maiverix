@@ -11,7 +11,7 @@ Daily Face is a hackathon prototype (Team Maverix, Trika Hackathon Dec 14–18 2
 1. A structured **skin report** — skin type, visible concerns with severity and affected face zones, and an AI-written summary.
 2. **Product recommendations** — a curated set of real Indian skincare products matched to the user's concerns, budget tier, and ingredient compatibility, each with an AI-written explanation.
 
-## Key Functionality (as of commit a195d08; rows for the matching work refreshed)
+## Key Functionality (refreshed at commit d58b719 for the recommendations area)
 
 | Feature | Status |
 |---|---|
@@ -20,36 +20,54 @@ Daily Face is a hackathon prototype (Team Maverix, Trika Hackathon Dec 14–18 2
 | Client-side face detection (MediaPipe FaceDetector) | Done |
 | Client-side image resize to 1024 px max | Done |
 | POST /api/analyze (stub — hardcoded JSON) | Stub only |
-| Skin report page (type, severity badges, zones as text, derma banner, disclaimer) | Done against stub |
-| Consent rules (US-1, PLAN task C1) | `lib/consent.ts` pure helpers exist (`giveConsent`, `hasConsent`, `clearConsent`, notice v2); the `/consent` page was not re-checked this run (outside the snapshot paths) |
-| Landing page (custom, task C2) | Not started — still create-next-app boilerplate |
+| Skin report page (type, severity badges, zones as text, derma banner, disclaimer) | Done against stub; also shows an optional browser-side "Skin analysis" block from `df_skin_analysis` |
 | Consent page (US-1, PLAN task C1) | Done (`app/consent/page.tsx`, `lib/consent.ts`, `ConsentGuard`) |
-| Landing page (custom, task C2) | In progress — intent 261216-dailyface-homepage: header, footer, logo, copyright, app name "DailyFace"; page is still boilerplate |
+| Landing page (custom, task C2) | Done: hero, sample face illustration, How it works cards, header, footer, logo |
+| Recommendations page and budget selector (C3, C4) | Done against a mock (`lib/mockRecommend.ts`); text-only product cards, no product images |
 | POST /api/recommend | Not started (PLAN B4) |
-| Product catalogue (B5) | Done: `data/catalogue.json`, 44 products (cleanser 10, treatment 19, moisturiser 8, sunscreen 7; budget 22, mid 18, premium 4), validated by `scripts/validateCatalogue.ts` |
+| Product catalogue (B5) | Done: `data/catalogue.json`, 44 products (cleanser 10, treatment 19, moisturiser 8, sunscreen 7; budget 22, mid 18, premium 4), validated by `scripts/validateCatalogue.ts`; no images or source links |
 | Ingredient map and per-concern look-for/avoid lists (B2) | Done in `lib/ingredientMap.ts`; marked UNREVIEWED by the BA/HR/PM owners |
-| Matching functions `candidates`, `score`, `pickByStep` (B3, SPEC §10 steps 3-5) | Done in `lib/recommend.ts`; no `lib/contract.ts` yet (A1 not merged) |
+| Matching functions `candidates`, `score`, `pickByStep` (B3, SPEC §10 steps 3-5) | Done in `lib/recommend.ts`, not called by any page yet; no `lib/contract.ts` yet (A1 not merged) |
 | Explanation guard | `lib/explanationGuard.ts` (B6) |
-| Face-zone overlay (FaceLandmarker) | Not started |
-| Recommendations UI and budget selector (C3, C4) | Not started; intent 261216-product-recommendations |
+| Face-zone overlay (FaceLandmarker) | Not re-checked this run; `lib/faceCheck.ts` now references the FaceLandmarker model |
 | Zod contract validation | Not started |
 
 ## Business Rules
 
 - Photos are stateless: processed in memory, never persisted to disk or a database.
 - Product selection is deterministic rule-based code; the LLM writes explanations only for products already chosen.
-- A medical disclaimer is always visible; a dermatologist referral banner appears when any concern is `severe` or `referral_flag` is true.
+- A medical disclaimer is always visible; a dermatologist referral banner appears when any concern is `severe` or `referral_flag` is true (the report page currently checks only `referral_flag`, see `code-quality-assessment.md`).
 - Analysis JSON follows a fixed schema (SPEC.md §8) frozen after Tue noon.
 - API keys live server-side only; never bundled into the frontend.
 
-## Consent Requirements (earlier intent, photo-consent-page; kept for reference)
-## Homepage Intent (261216-dailyface-homepage)
+## Recommendations Redesign Intent (261216-recommendations-redesign)
 
-Request: homepage with header and footer layout, logo and copyright added, application name DailyFace. Current state: no header, footer or logo exists; layout title is "Create Next App"; UI spells the name "Daily Face" once (report disclaimer); package name is `dailyface`. Homepage "Get started" CTA must keep leading to `/consent`.
+Request: redesign the recommendation page with a better UI, add product images if possible, and update the spec for any change made.
 
-## Footer, Menu and Steps Intent (261216-footer-menu-steps)
+- SPEC US-6 AC5 lists what a card shows (name, brand, price, key ingredients, why). An image is not in that list, so adding one is a spec change.
+- SPEC §9 already allows an optional `image_url` per product. No product has one, and the repository holds no product pictures or source addresses, so images must be supplied from outside.
+- Real e-commerce links are out of scope (SPEC §3).
+- The official brand palette is teal with an amber accent (`app/globals.css`); the recommendations page still uses the older grey and red classes.
 
-Request: footer pages FAQ, Privacy, About Us, Terms & Conditions, Disclaimer and Get Started; remove Home and How it works from the menu; add About Us to the header menu; replace the homepage How it works text with step images. Current state: header = Home, How it works, Privacy (-> /consent), Get started; footer = Home, Get started + disclaimer + copyright; no FAQ/About/Terms/Disclaimer pages; How it works is a four-item text list (see architecture.md and component-inventory.md).
+## Product Recommendations Intent (261216-product-recommendations)
+
+Delivered the page described above. Acceptance (SPEC US-6): tier choice Budget under 500, Mid 500 to 1,500, Premium above 1,500, default all tiers (AC1); 3 to 6 products grouped by step cleanser, treatment, moisturiser, sunscreen (AC2); only catalogue products, the LLM never adds any (AC3); nothing containing an avoid-list ingredient (AC4); each shows name, brand, price, key ingredients and a 1 to 2 sentence LLM "why" (AC5); sunscreen always recommended (AC6). AC4 and the LLM text depend on the missing route; the mock returns fixed picks whatever the analysis says.
+
+## Matching Rules (SPEC §10)
+
+- Look-for and avoid ingredient lists come from the concern tables in `lib/ingredientMap.ts`; `fragrance` is added to avoid when a sensitivity flag is `redness` or `irritation`.
+- Candidates: product `skin_types` includes the user's skin type, no ingredient of the product is on the avoid list, and the tier equals the budget tier when one is given.
+- Score: +3 per matching concern in `targets`, weighted by severity (mild 1, moderate 2, severe 3), plus +1 per `key_ingredient` in look-for.
+- Pick: treatment top 1 to 2; cleanser, moisturiser and sunscreen always one. The LLM only explains the products already chosen.
+- Data caveat: prices and ingredient lists are approximate (`data/CATALOGUE_NOTES.md`); the premium tier has one product per step.
+
+## Homepage Intent (261216-dailyface-homepage, historical)
+
+Request: homepage with header and footer layout, logo and copyright added, application name DailyFace. Since delivered. Homepage "Get started" CTA must keep leading to `/consent`.
+
+## Footer, Menu and Steps Intent (261216-footer-menu-steps, historical)
+
+Request: footer pages FAQ, Privacy, About Us, Terms & Conditions, Disclaimer and Get Started; remove Home and How it works from the menu; add About Us to the header menu; replace the homepage How it works text with step images. Since delivered (see `component-inventory.md`).
 
 ## Consent Requirements (prior intent, photo-consent-page; now implemented)
 
@@ -58,14 +76,6 @@ Request: footer pages FAQ, Privacy, About Us, Terms & Conditions, Disclaimer and
 - SPEC §5 flow: Landing → Consent → Photo guidance → Upload. SPEC §12: consent "in line with India's DPDP Act principles".
 - Open design choices (not specified): notice content, purpose limitation, withdrawal, and the storage opt-in (the app has no storage, so the opt-in controls nothing yet).
 
-## Matching Rules (SPEC §10, this intent: matching-functions)
-
-- Look-for and avoid ingredient lists come from the concern tables in `lib/ingredientMap.ts`; `fragrance` is added to avoid when a sensitivity flag is `redness` or `irritation`.
-- Candidates: product `skin_types` includes the user's skin type, no ingredient of the product is on the avoid list, and the tier equals the budget tier when one is given.
-- Score: +3 per matching concern in `targets`, weighted by severity (mild 1, moderate 2, severe 3), plus +1 per `key_ingredient` in look-for.
-- Pick: treatment top 1 to 2; cleanser, moisturiser and sunscreen always one. The LLM only explains the products already chosen.
-- Data caveat: prices and ingredient lists are approximate (`data/CATALOGUE_NOTES.md`); the premium tier has one product per step.
-
 ## Primary Persona
 
 Priya, 26, skincare beginner, Bengaluru — oily/breakout-prone skin, budget-conscious, mobile-first shopper who wants "what is my skin and what should I actually buy."
@@ -73,10 +83,7 @@ Priya, 26, skincare beginner, Bengaluru — oily/breakout-prone skin, budget-con
 ## Hackathon Scope Boundaries
 
 In scope: guided upload, skin analysis, report, rule-based recommendations, LLM explanations, consent, disclaimer, mobile-first.
-Out of scope: user accounts, payments, real-time video, progress tracking, shade matching, custom ML model training.
+Out of scope: user accounts, payments, real-time video, progress tracking, shade matching, custom ML model training, real e-commerce links.
 
-## Responsive Spacing Intent (261216-responsive-spacing)
-Request: make the UI responsive and fix excess whitespace and gaps. Scope is visual layout only (header, footer, homepage, content pages, consent/guide/upload/report); no behaviour or copy change. Findings are in `architecture.md` (Layout and Spacing Structure) and the intent's `developer-scan.md`.
-
-## Product Recommendations Intent (261216-product-recommendations)
-Request: build product recommendations with a budget selector (SPEC US-6). Acceptance: tier choice Budget under 500, Mid 500 to 1,500, Premium above 1,500, default all tiers (AC1); 3 to 6 products grouped by step cleanser, treatment, moisturiser, sunscreen (AC2); only catalogue products, the LLM never adds any (AC3); nothing containing an avoid-list ingredient (AC4); each shows name, brand, price, key ingredients and a 1 to 2 sentence LLM "why" (AC5); sunscreen always recommended (AC6). Current state: the pure rules building blocks and the 44-product catalogue exist; the selection functions, the endpoint and the page do not (see `api-documentation.md`, `component-inventory.md`).
+## Responsive Spacing Intent (261216-responsive-spacing, historical)
+Request: make the UI responsive and fix excess whitespace and gaps. Scope is visual layout only (header, footer, homepage, content pages, consent/guide/upload/report); no behaviour or copy change. Since delivered as the shared layout classes in `lib/site.ts` (see `architecture.md`, Layout and Spacing Structure).

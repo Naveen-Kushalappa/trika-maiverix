@@ -279,6 +279,7 @@ Record where AI drove and where Maverix decided. One line per decision.
 | Code | `sessionStorage` to pass analysis to `/report` | Approved; stateless by default per spec | No URL length limits, no server state needed |
 | Code | Dark mode: inverted primary buttons (white on dark bg), tinted severity badges | Approved | System dark theme was broken without it |
 | Tests | `node:test` + `--experimental-transform-types`; zero new dependencies | Approved; T3 (bad photos) stays manual on Thursday | Node 22 ships the test runner; no framework needed for 12 assertions |
+| Code (B2) | `lib/ingredientMap.ts`: 34 ingredient IDs, name lookup with synonym table, look-for/avoid tables for the nine concerns, `lookFor()`/`avoid()`; 22 tests written first | Approved; lists marked unreviewed until BA/HR/PM verify them; `peptide_complex` and `shea_butter` synonyms left for the owners; ESLint now ignores `.claude/` and `aidlc/` so lint passes | One shared ingredient vocabulary lets B3 match catalogue names to the rules without silent misses |
 
 ## 16. Open decisions
 

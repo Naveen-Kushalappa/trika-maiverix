@@ -55,7 +55,7 @@ Useful commands: `/aidlc --status` (progress), `/aidlc --doctor` (health check),
 - **Disclaimer always visible**, derma banner on `severe` or `referral_flag`.
 - **No extras.** Implement the story's acceptance criteria, nothing more. Stretch work (US-7) starts only after US-1–6 pass.
 - **Style with Tailwind, everyone.** Use Tailwind v4 classes in `className` for all UI. No CSS modules, styled-components, other UI/CSS libraries, or inline `style={{…}}` (except values only known at runtime, such as overlay coordinates).
-  - Config lives in [app/globals.css](app/globals.css) (`@theme inline`); v4 needs no `tailwind.config` file. Our standard colour is black: `bg-brand` with `text-brand-foreground` on it (both flip in dark mode), and `bg-brand-soft` for light grey cards. Add shared colours there and use them by name, not as hex codes in components.
+  - Config lives in [app/globals.css](app/globals.css) (`@theme inline`); v4 needs no `tailwind.config` file. Our brand colour is teal, from the official brand guide: `bg-brand` with `text-brand-foreground` on it (both change in dark mode), and `bg-brand-soft` for a light teal tint. Amber (`accent`, `accent-soft`) is the accent, for warnings only. Add shared colours there and use them by name, not as hex codes in components.
   - Write class names in full: `bg-${colour}-100` is not picked up. Add `dark:` variants, and start from the phone layout, then `sm:` / `lg:`.
   - Reuse the shared layout classes in [lib/site.ts](lib/site.ts) (`PAGE_MAIN_CLASS`, `CARD_MAIN_CLASS`, `CARD_CLASS`) for new pages.
 - **Tests:** pure logic gets a `node:test` file in `__tests__/`. Photo-quality cases (T3) stay manual; see SPEC.md §13.

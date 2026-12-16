@@ -4,13 +4,15 @@
 
 | Route | File | Notes |
 |---|---|---|
-| `/` | `app/page.tsx` | DailyFace homepage: hero + `btn-get-started` to `/consent`; `section#how-it-works` renders HOW_IT_WORKS_STEPS as a text `<ol>` |
+| `/` | `app/page.tsx` | DailyFace homepage: hero + `btn-get-started` to `/consent`; `section#how-it-works` from `HowItWorks` |
 | `/consent` | `app/consent/page.tsx` | consent notice, continues to `/upload/guide` |
 | `/upload/guide` | `app/upload/guide/page.tsx` | behind `ConsentGuard` |
 | `/upload` | `app/upload/page.tsx` | behind `ConsentGuard` |
-| `/report` | `app/report/page.tsx` | shows "No analysis found" if `df_analysis` is empty |
+| `/report` | `app/report/page.tsx` | shows "No analysis found" if `df_analysis` is empty; `recommendations-link` to `/recommendations` |
+| `/recommendations` | `app/recommendations/page.tsx` | same empty state; not behind `ConsentGuard`; no URL parameters |
+| `/faq`, `/about`, `/terms`, `/disclaimer`, `/privacy` | `app/<name>/page.tsx` | Static server pages via `ContentPage`; `metadata.title` `<Name> | DailyFace`; test ids `page-faq` etc. |
 
-Routes that do NOT exist yet (scan 2026-12-16, footer-menu-steps): `/faq`, `/privacy`, `/about`, `/terms`, `/disclaimer`. Header and footer links today (from `lib/site.ts`): NAV_LINKS = Home `/`, How it works `/#how-it-works`, Privacy `/consent`, Get started `/consent`; FOOTER_LINKS = Home `/`, Get started `/consent`. Each link has a `testId` (`nav-*`, `footer-*`).
+Header links (from `lib/site.ts`): About Us `/about`, Privacy `/privacy`, Get started `/consent` (button). Footer links: FAQ, Privacy, About Us, Terms & Conditions, Disclaimer, Get Started. Each link has a `testId` (`nav-*`, `footer-*`).
 
 ## Implemented Endpoints
 
@@ -74,13 +76,43 @@ Routes that do NOT exist yet (scan 2026-12-16, footer-menu-steps): `/faq`, `/pri
 
 ### POST /api/recommend
 
-Defined in SPEC.md §11 (tasks B3, B4). Matching logic per §10 steps 3 to 5 is B3 (this intent), the route is B4. Planned request `{ "analysis": {...}, "budget_tier": "budget | mid | premium | null" }`; planned response `{ "products": [{ "...catalogueItem", "why": "string" }] }`.
+Defined in SPEC.md §11 (task B4); the route is absent from `app/api/`. Planned request `{ "analysis": {...}, "budget_tier": "budget | mid | premium | null" }`; planned response `{ "products": [{ "...catalogueItem", "why": "string" }] }`; errors `{ "error": { "code", "message" } }`; target under 5 s (SPEC §12). Because the response carries the whole catalogue item, an `image_url` set in the catalogue is already part of this contract. Per SPEC §10 and PLAN B4 the handler validates input, runs the pure rules (steps 1 to 5), asks the LLM for `why` for the chosen products only, runs `guardExplanation` on each `why`, and falls back to a fixed `why` if the LLM fails.
+
+### Analysis contract (SPEC §8) as typed in code
+
+- SPEC §8 fields: `photo_quality{usable, reason}`, `skin_type`, `concerns[{type, severity, zones}]`, `sensitivity_flags`, `referral_flag`, `confidence`; §11 adds `summary`. The stub emits all of them.
+- No shared type or validator exists (PLAN A1 open, no zod). Three local versions: `Analysis` in `app/report/page.tsx`, `RecommendAnalysis` in `lib/mockRecommend.ts` (both loose strings), `AnalysisInput` in `lib/recommend.ts` (typed skin type, severity and flags).
+- Reusable vocabularies: `SKIN_TYPES`, `CONCERN_TYPES` (`lib/catalogue.ts`), `SensitivityFlag` (`lib/ingredientMap.ts`), `Severity` (`lib/recommend.ts`), `PhotoQualityReason` (`lib/qualityMessages.ts`). Zones and confidence are not typed anywhere shared.
 
 ---
 
-## Internal Pure Library APIs (B2 and catalogue)
+## Internal Pure Library APIs
 
-### lib/ingredientMap
+### lib/mockRecommend
+
+- `getRecommendations(analysis: RecommendAnalysis, budgetTier: BudgetChoice = 'all'): Promise<{ products: RecommendedProduct[] }>`. Each product is its catalogue entry unchanged plus `why`. The analysis is ignored. Throws if a fixed pick is missing from the catalogue.
+
+### lib/recommendations
+
+- `BudgetChoice` (`'all' | PriceTier`), `RecommendedProduct` (`CatalogueProduct & { why }`), `DEFAULT_BUDGET` (`'all'`), `MAX_PRODUCTS` (6), `EMPTY_STEP_NOTE`, `BUDGET_OPTIONS` (value, label, band), `STEP_LABELS`, `StepSection`.
+- `formatPrice(price_inr)`: `₹` plus en-IN separators.
+- `buildStepSections(products)`: always four sections in step order, six products at most, each with `empty`.
+- `outOfTierLabel(product, choice)`: the product's real price band, or null.
+- `needsDermatologistBanner({ referral_flag, concerns })`: true for the flag or any `severe` concern.
+
+### lib/recommend (B3)
+
+- `candidates(analysis, catalogue, budgetTier?)`: skin type, tier, fragrance flag and avoid-list filter, in catalogue order.
+- `score(product, analysis)`: 3 x severity weight per targeted concern, plus 1 per distinct look-for key ingredient.
+- `pickByStep(candidates, analysis, { budgetTier }?)`: one product per step, a second treatment only for another concern; ties by price, then id; falls back to other tiers with `outside_budget: true`.
+
+### lib/catalogue
+
+- `PRODUCT_STEPS`, `PRICE_TIERS`, `SKIN_TYPES`, `CONCERN_TYPES` (as const) and their union types.
+- `CatalogueProduct { id, name, brand, step, price_inr, tier, skin_types, key_ingredients, all_ingredients, targets, fragrance_free, image_url? }`, `Catalogue`.
+- `tierForPrice(price_inr)` — under 500 budget, 500 to 1500 mid, above 1500 premium.
+
+### lib/ingredientMap (B2)
 
 - `INGREDIENT_IDS` (frozen, 34 snake_case IDs), `type IngredientId`, `isIngredientId(value): value is IngredientId`.
 - `toIngredientId(name): string` — normalise, synonym lookup, retry without bracketed notes, else snake_case guess (may be non-canonical; check with `isIngredientId`); `''` for empty input; never throws.
@@ -91,12 +123,9 @@ Defined in SPEC.md §11 (tasks B3, B4). Matching logic per §10 steps 3 to 5 is 
 - `avoid(concerns, sensitivityFlags): IngredientId[]` — union of avoid rows plus `fragrance` for `redness` or `irritation`; sorted, fresh.
 - `INGREDIENT_MAP_REVIEWED = false`, `INGREDIENT_MAP_SOURCES` — lists are unreviewed.
 
-### lib/catalogue
+### lib/explanationGuard — `guardExplanation(product, explanation, catalogue): {ok, unverifiedMentions}`
 
-- `PRODUCT_STEPS`, `PRICE_TIERS`, `SKIN_TYPES`, `CONCERN_TYPES` (as const) and their union types.
-- `CatalogueProduct { id, name, brand, step, price_inr, tier, skin_types, key_ingredients, all_ingredients, targets, fragrance_free, image_url? }`, `Catalogue`.
-- `tierForPrice(price_inr)` — under 500 budget, 500 to 1500 mid, above 1500 premium.
-- No severity or analysis type, and no JSON loader, yet (`lib/contract.ts` is task A1, not merged).
+Pure post-check (B6, SPEC §13 T5): flags any catalogue-wide ingredient term in the text that is not in this product's `all_ingredients`.
 
 ### lib/consent
 
@@ -104,13 +133,17 @@ Defined in SPEC.md §11 (tasks B3, B4). Matching logic per §10 steps 3 to 5 is 
 
 ### data/catalogue.json
 
-Bare JSON array of 44 `CatalogueProduct` objects (ids c001 on, no `image_url`). `all_ingredients` entries are snake_case names, not guaranteed canonical IDs: 18 distinct entries (for example aqua, dimethicone, vitamin_e, titanium_dioxide) are not in `INGREDIENT_IDS`, and some of those resolve through synonyms. No product lists `fragrance`; 34 are `fragrance_free: true`.
+Bare JSON array of 44 `CatalogueProduct` objects: ids c001 to c010, t001 to t019, m001 to m008, s001 to s007. Every entry has all required fields; none has `image_url`, and there is no link, source or retailer field and no URL anywhere in `data/`. `all_ingredients` entries are snake_case names, not guaranteed canonical IDs: 18 distinct entries (for example aqua, dimethicone, vitamin_e, titanium_dioxide) are not in `INGREDIENT_IDS`, and some of those resolve through synonyms. No product lists `fragrance`; 34 are `fragrance_free: true`.
+
+### scripts/validateCatalogue
+
+`npm run validate:catalogue`, optional file path argument; exit code 1 and a list on any error. `image_url` may be absent; when present it must be a string, with no check for empty text, URL form or file existence. Unknown fields are ignored, not rejected.
 
 ## Internal Browser APIs and State
 
 ### lib/faceCheck — `checkFace(file: File): Promise<FaceCheckResult>`
 
-Client-side only, lazy-loaded. MediaPipe `FaceDetector` (BlazeFace Short Range) fetched at runtime from jsdelivr (WASM, `@latest`) and googleapis (model). Returns `{ ok: true }` or `{ ok: false; reason: 'no_face' | 'multiple_faces' }`.
+Client-side only, lazy-loaded. MediaPipe `FaceDetector` (BlazeFace Short Range) fetched at runtime from jsdelivr (WASM, `@latest`) and googleapis (model). Returns `{ ok: true }` or `{ ok: false; reason: 'no_face' | 'multiple_faces' }`. The file now also references the FaceLandmarker model (not read this run).
 
 ### lib/resizeImage — `resizeImage(file: File, maxPx?: number): Promise<Blob>`
 
@@ -123,16 +156,14 @@ Client-side only. `createImageBitmap` + `OffscreenCanvas`, default `maxPx = 1024
 ### lib/cameraCapture
 
 Browser-only camera-capture helper used by the upload page's camera path; covered by `__tests__/cameraCapture.test.ts`.
+
 ### sessionStorage contract
 
-- `df_analysis`: the analysis JSON. Written at `app/upload/page.tsx:134` (before the `usable` check), read at `app/report/page.tsx:27`. It is the only inter-page state: no photo state across pages and no URL params. No consent key exists yet.
+- `df_analysis`: the analysis JSON. Written at `app/upload/page.tsx:206`, read by the report and recommendations pages without validation.
+- `df_skin_analysis`: optional browser-side result (skin colour, acne, pores, dark spots, redness, swelling). Written at `app/upload/page.tsx:208`, read by the report page only.
+- `df_consent`: the consent entry (`lib/consent.ts`).
+- The chosen budget is page state only; it is not stored.
 
 ## Error Format
 
-SPEC.md §11 defines `{ "error": { "code": "...", "message": "..." } }` (not enforced by the stub). The upload page shows a generic "Something went wrong" on any non-ok response and does not parse structured error codes.
-
-## Additional Page Routes (footer-menu-steps, seen in responsive-spacing scan)
-
-| Route | File | Notes |
-|---|---|---|
-| /faq, /about, /terms, /disclaimer, /privacy | `app/<name>/page.tsx` | Static server pages via `ContentPage`; `metadata.title` `<Name> | DailyFace`; test ids `page-faq` etc. |
+SPEC.md §11 defines `{ "error": { "code": "...", "message": "..." } }` (not enforced by the stub). The upload page shows a generic "Something went wrong" on any non-ok response and does not parse structured error codes. The recommendations page shows "We could not load products. Please try again." for any rejected request.

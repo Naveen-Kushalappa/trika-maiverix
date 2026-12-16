@@ -54,6 +54,8 @@ export default function ReportPage() {
 
   useEffect(() => {
     const raw = sessionStorage.getItem('df_skin_analysis');
+    // Read after mount for the same reason as df_analysis above.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (raw) setSkinAnalysis(JSON.parse(raw));
   }, []);
 
@@ -203,6 +205,15 @@ export default function ReportPage() {
         <p className="text-xs text-muted text-center pt-2">
           Daily Face gives cosmetic guidance, not a medical diagnosis.
         </p>
+
+        {/* Recommendations */}
+        <Link
+          href="/recommendations"
+          data-testid="recommendations-link"
+          className="flex h-11 w-full items-center justify-center rounded-full bg-brand text-sm font-medium text-brand-foreground transition-opacity hover:opacity-90"
+        >
+          See product recommendations
+        </Link>
 
         {/* Retake */}
         <Link

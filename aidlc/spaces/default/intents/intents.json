@@ -54,5 +54,21 @@
     "scope": "express",
     "status": "complete",
     "request": "b0dac649"
+  },
+  {
+    "uuid": "01a27e75-b3c1-7014-9468-f8e60dacccef",
+    "slug": "product-recommendations",
+    "dirName": "261216-product-recommendations",
+    "scope": "express",
+    "status": "complete",
+    "request": "b89994e2"
+  },
+  {
+    "uuid": "01a27f6f-0d82-787a-889c-d7116f025bcc",
+    "slug": "recommendations-redesign",
+    "dirName": "261216-recommendations-redesign",
+    "scope": "express",
+    "status": "complete",
+    "request": "ec569fd0"
   }
 ]

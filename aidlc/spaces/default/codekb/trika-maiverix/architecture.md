@@ -17,18 +17,19 @@ flowchart TD
     Browser["Browser (Client)"]
     Layout["RootLayout\n(SiteHeader + SiteFooter)"]
     Landing["LandingPage /\n(hero + How it works)"]
-    SiteCfg["lib/site.ts\nNAV/FOOTER links, steps"]
+    SiteCfg["lib/site.ts\nNAV/FOOTER links, steps, layout classes"]
     Consent["ConsentPage\n/consent"]
     GuidePage["GuidePage\n/upload/guide"]
     UploadPage["UploadPage\n/upload"]
     ReportPage["ReportPage\n/report"]
+    RecPage["RecommendationsPage\n/recommendations"]
     AnalyzeAPI["API Route\nPOST /api/analyze"]
     CameraCapture["lib/cameraCapture"]
-    FaceCheck["lib/faceCheck\n(MediaPipe FaceDetector)"]
+    FaceCheck["lib/faceCheck\n(MediaPipe)"]
     ResizeImage["lib/resizeImage\n(OffscreenCanvas)"]
     QualityMessages["lib/qualityMessages\n(error strings)"]
-    SessionStorage["sessionStorage\ndf_analysis key"]
-    ExternalCDN["External CDN/GCS\nMediaPipe WASM + TFLite"]
+    SessionStorage["sessionStorage\ndf_analysis, df_skin_analysis"]
+    ExternalCDN["External CDN/GCS\nMediaPipe WASM + models"]
 
     Browser --> Landing
     Layout --> SiteCfg
@@ -46,38 +47,73 @@ flowchart TD
     UploadPage --> AnalyzeAPI
     UploadPage --> SessionStorage
     SessionStorage --> ReportPage
-    ReportPage -.-> GuidePage
+    SessionStorage --> RecPage
+    ReportPage --> RecPage
+    ReportPage -.-> Consent
+    RecPage -.-> Consent
 ```
 
-Text fallback: RootLayout wraps every page with SiteHeader and SiteFooter; header, footer and the homepage How it works steps all read their links/text from `lib/site.ts`. Landing `/` links to `/consent` ("Get started"), Consent leads to Guide, Guide to Upload (Guide and Upload sit behind `ConsentGuard`, which redirects to `/consent`). Upload page offers camera capture (`lib/cameraCapture`) or file choice, calls lib/faceCheck (lazy-loads MediaPipe from CDN) then lib/resizeImage, then POSTs to /api/analyze. The JSON response is written to sessionStorage by UploadPage. Report page reads sessionStorage to render and links back to the guide page (dotted edges: navigation links with no gate).
+Text fallback: RootLayout wraps every page with SiteHeader and SiteFooter; header, footer and the homepage How it works steps all read their links/text from `lib/site.ts`. Landing `/` links to `/consent` ("Get started"), Consent leads to Guide, Guide to Upload (Guide and Upload sit behind `ConsentGuard`, which redirects to `/consent`). Upload page offers camera capture (`lib/cameraCapture`) or file choice, calls lib/faceCheck (lazy-loads MediaPipe from CDN) then lib/resizeImage, then POSTs to /api/analyze. UploadPage writes the JSON response to sessionStorage. The report page reads it, links to the recommendations page, which reads the same key, and links back to consent (dotted edges).
 
-### Recommendation Core (lib/, pure, no I/O)
+### Recommendations Wiring (recommendations-redesign scan, 2026-12-16)
+
+SPEC §7 and §10 design: rules pick, AI explains. The page is built and runs on a mock; the rules exist but nothing calls them; the route and the LLM step are missing.
 
 ```mermaid
-flowchart LR
-    Cat["lib/catalogue.ts\nvocabularies, CatalogueProduct, tierForPrice"]
-    IM["lib/ingredientMap.ts\nIDs, toIngredientId, LOOK_FOR, AVOID, lookFor, avoid"]
+flowchart TD
+    SS["sessionStorage df_analysis"]
+    RecPage["RecommendationsPage"]
+    Budget["BudgetSelector"]
+    Card["ProductCard"]
+    View["lib/recommendations.ts\nview logic"]
+    Mock["lib/mockRecommend.ts\nfixed picks"]
     Data["data/catalogue.json\n44 products"]
-    B3["B3 (planned): candidates, score, pickByStep"]
-    Con["SPEC section 8 analysis\n(no lib/contract.ts yet)"]
-    IM --> Cat
-    B3 --> IM
-    B3 --> Cat
-    B3 -.reads.-> Data
-    B3 -.input.-> Con
+    Cat["lib/catalogue.ts\ntypes, image_url optional"]
+    Api["POST /api/recommend\n(NOT BUILT, B4)"]
+    Rules["lib/recommend.ts\ncandidates, score, pickByStep"]
+    Map["lib/ingredientMap.ts"]
+    LLM["LLM why text\n(NOT BUILT)"]
+    Guard["lib/explanationGuard.ts"]
+
+    SS --> RecPage
+    RecPage --> Budget
+    RecPage --> Card
+    RecPage --> View
+    Budget --> View
+    Card --> View
+    RecPage --> Mock
+    Mock --> Data
+    View --> Cat
+    RecPage -.-> Api
+    Api -.-> Rules
+    Api -.-> LLM
+    LLM -.-> Guard
+    Rules --> Map
+    Rules --> Cat
+    Map --> Cat
 ```
 
-Text fallback: `lib/ingredientMap.ts` imports only `lib/catalogue.ts`. The planned B3 module imports both, takes catalogue products (from `data/catalogue.json`, a bare JSON array, no loader exists) and the section 8 analysis (no shared type yet), and returns products per step. All of it is pure TypeScript with no React or Next imports; `/api/recommend` (B4) is the only planned caller.
+Text fallback: the page reads the analysis from sessionStorage, calls the mock with the analysis and the budget choice, groups the answer with `buildStepSections` and draws one `ProductCard` per product. Dotted edges are the planned path: the page posts to `/api/recommend`, which picks with `lib/recommend.ts`, asks the LLM for `why`, and checks it with the explanation guard.
+
+Facts that shape a redesign:
+- A product reaches `ProductCard` as the whole catalogue entry plus `why`. An `image_url` added to the catalogue therefore arrives at the card with no change to the mock or to the planned route.
+- The page body is inside `CARD_CLASS` (`max-w-sm`, `sm:max-w-md`), one narrow column. `CARD_CLASS` is shared by consent, guide, upload and report and pinned by `layout.test.ts`; `PAGE_MAIN_CLASS` (`max-w-5xl`) is the existing wide shell.
+- Images: `next/image` with local files in `public/` needs no configuration. Remote files need `images.remotePatterns` in `next.config.ts`, which has no `images` setting.
+- Replacing the mock means changing one function, `getRecommendations`. `pickByStep` returns `outside_budget`; the page works out the same fact with `outOfTierLabel`.
+- Catalogue ingredient strings are not all canonical IDs (`ceramide_np`, `peptide_complex`, `vitamin_e`), so rules compare through `toIngredientId`.
+- SPEC §10 step 5 gives at most 5 products, within US-6 AC2's 3 to 6.
+- There is no shared analysis type: `RecommendAnalysis` (mock), `AnalysisInput` (rules) and the report page's `Analysis` are three local versions.
 
 ### Data Flow
 
 1. User lands on /upload/guide — static instructions, including the sentence "Your photo is used only for analysis and is not stored after this session." (`app/upload/guide/page.tsx:42-44`).
 2. User picks a file or opens the camera; both paths end in `handleFile` (`app/upload/page.tsx:36`), which validates size (≤10 MB) and creates a local object URL for preview.
-3. On submit (`handleSubmit`, line 97): `checkFace` (MediaPipe, lazy import) validates face count. If ok: `resizeImage` scales to 1024 px max.
+3. On submit (`handleSubmit`): `checkFace` (MediaPipe, lazy import) validates face count. If ok: `resizeImage` scales to 1024 px max.
 4. `fetch POST /api/analyze` with `multipart/form-data` containing the resized JPEG blob.
-5. API route returns JSON matching the section 8 contract. Response stored in `sessionStorage['df_analysis']` (`app/upload/page.tsx:134`), written before the `usable` check, so unusable-photo results persist too.
+5. API route returns JSON matching the section 8 contract. Response stored in `sessionStorage['df_analysis']` (`app/upload/page.tsx:206`); a browser-side result, when there is one, goes to `df_skin_analysis` (line 208).
 6. If `photo_quality.usable` is true, router pushes to /report.
-7. /report reads `df_analysis` (`app/report/page.tsx:27`) and renders skin type, concerns, severity badges, sensitivity flags, disclaimer (lines 108-110), and optional dermatologist banner. With empty sessionStorage it shows "No analysis found" — the only guarded page.
+7. /report reads both keys and renders skin type, concerns, severity badges, sensitivity flags, disclaimer and an optional dermatologist banner. With no `df_analysis` it shows "No analysis found".
+8. "See product recommendations" leads to /recommendations, which reads `df_analysis` again and requests products for the chosen budget.
 
 ### Key Design Decisions
 
@@ -89,62 +125,114 @@ Text fallback: `lib/ingredientMap.ts` imports only `lib/catalogue.ts`. The plann
 | MediaPipe lazy-imported on submit | Avoids bundling ~8 MB WASM at build time |
 | API route stub with `?fail=quality` | Allows full flow to run before real vision AI is integrated |
 | Singleton MediaPipe detector | Acceptable for single-user browser context; ponytail comment marks it |
+| Recommendations page on a typed mock | Page ships before B4 exists; swapping one function connects the real route |
 
 ### Consent Hook Points (historical, from photo-consent-page; since implemented)
 
-Written at commit dde73a9, before `lib/consent.ts` existed (the pure helper is there now; page wiring was not re-checked this run). At that time no consent logic existed. There is no gating between any pages. Natural hook points:
-Consent now exists (`/consent`, `ConsentGuard`, `lib/consent.ts`, `sessionStorage['df_consent']`); the list below is the earlier pre-implementation analysis, retained as prior prose:
+Consent now exists (`/consent`, `ConsentGuard`, `lib/consent.ts`, `sessionStorage['df_consent']`); the list below is the earlier pre-implementation analysis, written at commit dde73a9 and retained as prior prose:
 
 - New `app/consent/page.tsx`: client component in the existing Tailwind, `max-w-sm` layout style (as `app/upload/guide/page.tsx`), `data-testid` on controls, dark-mode `dark:` pairs on buttons.
 - A consent flag in `sessionStorage`, matching the `df_analysis` pattern. `sessionStorage` is browser-only, so the check must be in a client component or effect, never a server component.
-- Guard in `app/upload/guide/page.tsx` (a server component with no client logic today) and in `app/upload/page.tsx`, the real capture and upload boundary: `handleOpenCamera` (line 55; `getUserMedia` is itself a capture of personal data), the file chooser, and `handleSubmit` (line 97).
-- Entry links to re-point at `/consent`: landing CTA (`app/page.tsx`), guide "Back" link (to `/`), and report "Start over" / "Analyse another photo" links (to `/upload/guide`), which bypass consent unless consent is remembered or gated.
+- Guard in `app/upload/guide/page.tsx` (a server component with no client logic today) and in `app/upload/page.tsx`, the real capture and upload boundary: `handleOpenCamera` (`getUserMedia` is itself a capture of personal data), the file chooser, and `handleSubmit`.
+- Entry links to re-point at `/consent`: landing CTA (`app/page.tsx`), guide "Back" link (to `/`), and report "Start over" / "Analyse another photo" links.
 - Server side: `/api/analyze` has no consent check, so consent would be client-side only; a server-side record or header would need a new contract.
 
-### Layout and Styling Conventions (homepage intent, scan 2026-12-16)
+### Layout and Styling Conventions
 
-- `app/layout.tsx` is the only shell: Geist + Geist_Mono (`next/font/google`) as CSS variables on `<html>`, `body.min-h-full.flex.flex-col`. No header/footer; each page supplies its own `<main className="flex flex-1 ...">`, so a header and footer added in the layout fit the flex-col body with `main` taking `flex-1`.
-- Styling: Tailwind v4 utilities only; `globals.css` tokens `--background/--foreground` with `prefers-color-scheme` dark mode, plus `dark:` variants on components (zinc palette). `bg-foreground`/`text-background` map to the tokens (homepage CTA).
-- Routes and links: `/` -> `/consent` -> `/upload/guide` -> `/upload` -> `/report`; internal links use `next/link` with absolute paths.
-- Metadata and brand: layout metadata is default ("Create Next App"); in-UI brand appears once as "Daily Face" (report disclaimer), package name `dailyface`. No logo in `public/` (default create-next-app SVGs only) and default `app/favicon.ico`.
-- Next 16 with `cacheComponents: true`: request-time/dynamic values (such as the current date for a copyright year) in server components need care; not verified against `node_modules/next/dist/docs/` in this scan.
-
-### Header, Footer and Homepage Wiring (footer-menu-steps scan, 2026-12-16)
-
-- Header/footer links are data in `lib/site.ts` (`NAV_LINKS`, `FOOTER_LINKS`, each `{label, href, testId}`), rendered by `SiteHeader`/`SiteFooter` with `next/link`. Homepage steps come from `HOW_IT_WORKS_STEPS` (strings) rendered as an `<ol>` in `section#how-it-works` of `app/page.tsx`; the nav "How it works" link targets `/#how-it-works`.
-- Existing routes: `/`, `/consent`, `/upload/guide`, `/upload`, `/report`, `/api/analyze`. No `/faq`, `/privacy`, `/about`, `/terms`, `/disclaimer`; header "Privacy" currently goes to `/consent`.
-- Static assets: `public/` has only create-next-app SVGs, unused by the homepage; no step images. Styling: Tailwind v4 utilities, zinc palette, `dark:` variants, `focus-visible` outline constant duplicated in header and footer.
+- `app/layout.tsx` is the only shell: Plus Jakarta Sans and Geist Mono (`next/font/google`) as CSS variables on `<html>`, `body.min-h-full.flex.flex-col`, then SiteHeader, one `flex-1` content div, SiteFooter. Each page supplies its own `<main>`.
+- Styling: Tailwind v4 utilities only. Brand tokens live in `app/globals.css` (values in `component-inventory.md`, GlobalStyles) and change by themselves in dark mode through `prefers-color-scheme`.
+- Newer components use the tokens (`text-muted`, `bg-surface`, `border-surface-border`, `bg-brand-soft`, `text-accent`). The recommendations page, parts of the report page, `ContentPage` and the privacy page still use zinc or red classes.
+- Routes and links: `/` -> `/consent` -> `/upload/guide` -> `/upload` -> `/report` -> `/recommendations`; internal links use `next/link` with absolute paths.
 - Next 16 `cacheComponents: true` (and `partialPrefetching`): `Copyright.tsx` uses `'use cache'` + `cacheLife('days')` and is wrapped in `Suspense` so the `new Date()` year read is allowed at prerender; new server pages should avoid request-time/dynamic reads outside such a pattern.
-- Tests (`__tests__/site.test.ts`, node:test) pin the exact NAV/FOOTER link pairs and grep `app/page.tsx` and `app/layout.tsx` source.
+
+### Header, Footer and Homepage Wiring
+
+- Header/footer links are data in `lib/site.ts` (`NAV_LINKS`, `FOOTER_LINKS`, each `{label, href, testId, button?}`), rendered by `SiteHeader`/`SiteFooter` with `next/link`. Homepage steps come from `HOW_IT_WORKS_STEPS` (`{title, text}`) rendered by `HowItWorks` as an `<ol>` in `section#how-it-works`.
+- Tests (`__tests__/site.test.ts`, node:test) pin the link lists and search page and layout source text.
+
+### Layout and Spacing Structure
+
+The responsive-spacing work replaced per-page padding with shared classes in `lib/site.ts`: `CONTAINER_CLASS` (header, footer), `PAGE_MAIN_CLASS` (home, content pages), `CARD_MAIN_CLASS` plus `CARD_CLASS` (consent, guide, upload, report, recommendations). All share `max-w-5xl px-4`, so edges line up. Only the layout wrapper uses `flex-1`. `layout.test.ts` pins these rules for every page except recommendations.
+
+Text fallback: header, stretching content wrapper and footer stack in a full-height column; every page's `<main>` uses one of two shared shells, and card pages place one narrow card inside it.
+
+### Content Pages (footer-menu-steps)
+
+`/faq`, `/about`, `/terms`, `/disclaimer`, `/privacy` are thin server pages rendering `ContentPage` with data from `lib/pages.ts` (`PAGES`); each exports `metadata` titled `<Name> | DailyFace`. Privacy adds one child paragraph with a `Link` to `/consent`.
 
 ### Improvement Opportunities
 
 - Replace sessionStorage hand-off with URL param or server-side session for resilience to direct navigation.
 - Add CDN fallback or local copy of MediaPipe WASM for offline/poor-network scenarios; pin the `@latest` CDN URL.
-- Add zod validation of API response in the client (task A1).
+- Add zod validation of API response in the client (task A1) and one shared analysis type.
 - Move the `df_analysis` write after the `usable` check so unusable photos do not persist analysis data.
+- Use `needsDermatologistBanner` on the report page as well, so both pages follow the same safety rule.
 
 ## Interaction Diagrams
 
-### Recommendation Selection (planned, SPEC section 10 steps 1 to 5)
+### Recommendations Page (current, on the mock)
 
 ```mermaid
 sequenceDiagram
-    participant R as /api/recommend (B4, planned)
-    participant M as B3 matching (planned)
-    participant I as lib/ingredientMap
-    participant C as catalogue products
-    R->>M: analysis + budget_tier
-    M->>I: lookFor(concerns), avoid(concerns, flags)
-    I-->>M: sorted IngredientId lists
-    M->>C: candidates by skin_type, avoid (via toIngredientId), tier
-    M->>M: score by severity weight and key_ingredients
-    M-->>R: top product per step (treatment 1 to 2)
+    participant U as User
+    participant RP as ReportPage
+    participant RC as RecommendationsPage
+    participant SS as sessionStorage
+    participant M as lib/mockRecommend
+    participant V as lib/recommendations
+
+    U->>RP: See product recommendations
+    RP->>RC: navigate to /recommendations
+    RC->>SS: getItem df_analysis
+    alt no analysis
+        RC->>U: No analysis found, link to /consent
+    else analysis found
+        RC->>V: needsDermatologistBanner(analysis)
+        RC->>M: getRecommendations(analysis, choice)
+        alt request fails
+            RC->>U: error text and Try again
+        else products returned
+            M-->>RC: products with why
+            RC->>V: buildStepSections(products)
+            RC->>U: cards grouped by step
+        end
+        U->>RC: picks another budget
+        RC->>M: getRecommendations(analysis, new choice)
+    end
 ```
 
-Text fallback: the route passes the analysis and optional budget tier to the matching functions. They ask `lookFor` and `avoid` for ingredient IDs, filter catalogue products by skin type, avoid list (ingredient names normalised with `toIngredientId`) and tier, score the rest, and return the best product per step. Only those products go on to the LLM for explanations. Steps 1 to 2 exist today; B3 and B4 do not.
+Text fallback: the report page links to the recommendations page, which reads the analysis from sessionStorage. Without one it offers a link to start over. With one it shows the banner if needed, asks the mock for products, and shows cards by step, or an error with a retry button. Picking another budget repeats the request; a late answer to an older choice is ignored.
 
-### Photo Upload and Analysis Flow (current, no consent)
+### Recommendation Flow (target, SPEC §10; route and LLM not yet implemented)
+
+```mermaid
+sequenceDiagram
+    participant RC as RecommendationsPage
+    participant API as /api/recommend (B4, planned)
+    participant R as lib/recommend
+    participant I as lib/ingredientMap
+    participant L as LLM
+    participant G as guardExplanation
+
+    RC->>API: POST analysis and optional budget_tier
+    API->>R: candidates(analysis, catalogue)
+    R->>I: avoid(concerns, flags), toIngredientId
+    I-->>R: avoided ingredient IDs
+    API->>R: pickByStep(candidates, analysis, budgetTier)
+    R->>I: lookFor(concerns)
+    R-->>API: one pick per step, treatment 1 to 2
+    API->>L: chosen products and analysis, why text only
+    L-->>API: why per product
+    API->>G: check why against own ingredients
+    G-->>API: ok or fallback text
+    API-->>RC: products with why
+```
+
+Text fallback: the page posts the analysis and tier; the server filters by skin type and avoid list, then picks the best product per step, preferring the chosen tier and flagging others `outside_budget`; the LLM writes `why` for those products only; the guard checks it; the page shows cards grouped by step.
+
+### Photo Upload and Analysis Flow
+
+Prior prose; consent is now enforced by `ConsentGuard` before this flow starts.
 
 ```mermaid
 sequenceDiagram
@@ -181,20 +269,4 @@ sequenceDiagram
     end
 ```
 
-Text fallback: User selects a file or opens the camera → UploadPage validates size → calls checkFace (lazy-loading MediaPipe from CDN on first call) → if face ok, resizes image → POSTs to /api/analyze → stores result in sessionStorage → navigates to /report which reads sessionStorage and renders the report. Any failure at face-check or quality-check shows an inline error with retry. No step checks consent.
-
-### Layout and Spacing Structure (responsive-spacing scan, 2026-12-16)
-
-Full class-level table: `inception/reverse-engineering/developer-scan.md` of intent 261216-responsive-spacing. Summary:
-
-- Chain on every page: `html.h-full` > `body.min-h-full.flex.flex-col` > `SiteHeader` + `div.flex.flex-1.flex-col` (`app/layout.tsx:29-31`) + `SiteFooter`. The layout div adds no padding and is not a `<main>`; every page supplies one `<main>`. No nested `<main>`.
-- `flex-1` appears at three levels (layout div, page outer div, `main`) on home and ContentPage pages, so short pages stretch to full viewport height.
-- Two page families: (a) home and `ContentPage` use outer `div.bg-zinc-50` + inner `main.bg-white` (double background; zinc-50 visible only as side gutters beside `max-w-3xl` on ContentPage, fully hidden on home because home main has no `max-w-`); (b) consent, guide, upload, report use `main.flex-1.items-center.justify-center.px-6.py-16` (report loaded: `py-12`, no centering) with an inner `max-w-sm space-y-6|8` column and no own background.
-- Header and footer use `px-4` (`py-3` / `py-6`) with `mx-auto` but no `max-w-`; pages use `px-6 sm:px-16`, so horizontal edges do not align.
-- Breakpoints in use: `sm:px-16` (home, ContentPage), `sm:grid-cols-2`, `lg:grid-cols-4` (home steps). No `md:`.
-- `globals.css`: `:root` tokens + dark `prefers-color-scheme`; `body` sets background, colour and `font-family: Arial`; no height/margin rules.
-- Text fallback: header, a flex-1 stretching content wrapper, and footer stack in a min-height-full column; pages differ in whether they centre a narrow card (`justify-center`) or fill a padded white main, which is where blank space arises.
-
-### Content Pages (footer-menu-steps)
-
-`/faq`, `/about`, `/terms`, `/disclaimer`, `/privacy` are thin server pages rendering `ContentPage` with data from `lib/pages.ts` (`PAGES`); each exports `metadata` titled `<Name> | DailyFace`. Privacy adds one child paragraph with a `Link` to `/consent`.
+Text fallback: User selects a file or opens the camera → UploadPage validates size → calls checkFace (lazy-loading MediaPipe from CDN on first call) → if face ok, resizes image → POSTs to /api/analyze → stores result in sessionStorage → navigates to /report which reads sessionStorage and renders the report. Any failure at face-check or quality-check shows an inline error with retry.

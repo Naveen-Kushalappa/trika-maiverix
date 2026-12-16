@@ -1,0 +1,26 @@
+{
+  "stage": "code-generation",
+  "upstream_ids": ["FR1.1","FR1.2","FR1.3","FR2.1","FR2.2","FR3.1","FR4.1","FR4.2","FR4.3","FR5.1","FR5.2","FR5.3","FR5.4","FR6.1","NFR1","NFR2","NFR3","NFR4","NFR5","NFR6"],
+  "coverage": [
+    { "id": "FR1.1", "status": "OK", "target": "lib/recommendations.ts" },
+    { "id": "FR1.2", "status": "OK", "target": "lib/recommendations.ts" },
+    { "id": "FR1.3", "status": "OK", "target": "app/recommendations/page.tsx" },
+    { "id": "FR2.1", "status": "OK", "target": "lib/recommendations.ts" },
+    { "id": "FR2.2", "status": "OK", "target": "lib/mockRecommend.ts" },
+    { "id": "FR3.1", "status": "OK", "target": "app/_components/ProductCard.tsx" },
+    { "id": "FR4.1", "status": "OK", "target": "app/recommendations/page.tsx" },
+    { "id": "FR4.2", "status": "OK", "target": "lib/mockRecommend.ts" },
+    { "id": "FR4.3", "status": "OK", "target": "lib/recommendations.ts" },
+    { "id": "FR5.1", "status": "OK", "target": "app/recommendations/page.tsx" },
+    { "id": "FR5.2", "status": "OK", "target": "app/report/page.tsx" },
+    { "id": "FR5.3", "status": "OK", "target": "lib/mockRecommend.ts" },
+    { "id": "FR5.4", "status": "OK", "target": "app/recommendations/page.tsx" },
+    { "id": "FR6.1", "status": "OK", "target": "lib/recommendations.ts" },
+    { "id": "NFR1", "status": "OK", "target": "app/recommendations/page.tsx" },
+    { "id": "NFR2", "status": "OK", "target": "app/_components/BudgetSelector.tsx" },
+    { "id": "NFR3", "status": "OK", "target": "app/_components/BudgetSelector.tsx" },
+    { "id": "NFR4", "status": "OK", "target": "app/recommendations/page.tsx" },
+    { "id": "NFR5", "status": "OK", "target": "__tests__/recommendations.test.ts" },
+    { "id": "NFR6", "status": "OK", "target": "lib/mockRecommend.ts" }
+  ]
+}

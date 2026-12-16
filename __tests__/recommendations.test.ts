@@ -9,6 +9,7 @@ import {
   formatPrice,
   needsDermatologistBanner,
   outOfTierLabel,
+  productImageSrc,
 } from '../lib/recommendations.ts';
 import type { RecommendedProduct } from '../lib/recommendations.ts';
 import type { PriceTier, ProductStep } from '../lib/catalogue.ts';
@@ -103,6 +104,45 @@ test('outOfTierLabel names the real band of a product from another tier (FR4.3)'
 test('formatPrice shows rupees with a thousands separator (FR3.1)', () => {
   assert.equal(formatPrice(349), '₹349');
   assert.equal(formatPrice(1500), '₹1,500');
+});
+
+test('buildStepSections numbers the steps 1 to 4, also when a step is empty (redesign FR2.2)', () => {
+  const numbers = (products: RecommendedProduct[]) =>
+    buildStepSections(products).map((s) => [s.step, s.number]);
+  const expected = [
+    ['cleanser', 1],
+    ['treatment', 2],
+    ['moisturiser', 3],
+    ['sunscreen', 4],
+  ];
+  assert.deepEqual(numbers([product('c', 'cleanser'), product('t', 'treatment')]), expected);
+  assert.deepEqual(numbers([product('s', 'sunscreen')]), expected);
+  assert.deepEqual(numbers([]), expected);
+});
+
+test('productImageSrc returns a path inside the app unchanged (redesign FR1.2)', () => {
+  for (const image_url of ['/products/c003.webp', '/c003.png']) {
+    assert.equal(productImageSrc({ image_url }), image_url);
+  }
+});
+
+test('productImageSrc returns null for anything but a plain path inside the app (redesign FR1.3, NFR2)', () => {
+  assert.equal(productImageSrc({}), null);
+  const rejected = [
+    '',
+    'https://host/x.png',
+    'http://host/x.png',
+    '//host/x.png',
+    '/\\host/x.png',
+    'data:image/png;base64,AAAA',
+    'products/x.png',
+    // next/image throws on these two, which would take the page down.
+    '/products/x.png?v=2',
+    '/products/x.png ',
+  ];
+  for (const image_url of rejected) {
+    assert.equal(productImageSrc({ image_url }), null, image_url);
+  }
 });
 
 test('needsDermatologistBanner is true for referral_flag or a severe concern (FR6.1)', () => {

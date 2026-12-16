@@ -89,7 +89,7 @@ As a user, I want products that fit my skin, at a price I can afford.
 - AC2: Shows 3–6 products, grouped by step (cleanser, treatment/serum, moisturiser, sunscreen).
 - AC3: Every recommended product exists in the curated catalogue. The LLM never adds products.
 - AC4: No product containing an ingredient on the user's "avoid" list is shown.
-- AC5: Each product shows: name, brand, price, key ingredients, and a 1–2 sentence "why this suits you" written by the LLM.
+- AC5: Each product shows: a picture (a photo, or a drawing of the product type when there is no photo; section 9), name, brand, price, key ingredients, and a 1–2 sentence "why this suits you" written by the LLM.
 - AC6: Sunscreen is always recommended.
 
 ### US-7 (Stretch) AM/PM routine
@@ -180,6 +180,8 @@ Prompting rules for the analysis call:
 ```
 
 `step` values: `cleanser`, `treatment`, `moisturiser`, `sunscreen`.
+
+`image_url` is optional. It holds the path of a photo inside the app, with no spaces or `?`, for example `/products/c003.webp` for the file `public/products/c003.webp`. When it is missing, is an address on another website, or the photo fails to load, the page shows a drawing for the product's `step` instead.
 
 ### Concern → ingredient map
 
@@ -282,6 +284,7 @@ Record where AI drove and where Maverix decided. One line per decision.
 | Code (B2) | `lib/ingredientMap.ts`: 34 ingredient IDs, name lookup with synonym table, look-for/avoid tables for the nine concerns, `lookFor()`/`avoid()`; 22 tests written first | Approved; lists marked unreviewed until BA/HR/PM verify them; `peptide_complex` and `shea_butter` synonyms left for the owners; ESLint now ignores `.claude/` and `aidlc/` so lint passes | One shared ingredient vocabulary lets B3 match catalogue names to the rules without silent misses |
 | Code (B3) | `lib/recommend.ts`: `candidates`, `score`, `pickByStep` per §10 steps 3 to 5; 15 tests written first, including T4 on the real catalogue | Approved; ties go to the cheaper product, then the smaller id; a second treatment only for a different concern; an empty budget tier falls back to other tiers with `outside_budget: true`; products with `fragrance_free: false` are dropped when fragrance is avoided; built with the lighter `express` AI-DLC scope instead of `mvp` (a pure module, no reviewer passes) | Deterministic, unit-tested selection keeps unsafe products out; the express scope was enough for one pure function module |
 | Code (C3, C4) | `/recommendations` page with a budget selector (All, Budget, Mid, Premium), cards grouped by step, running on a mock `getRecommendations` built from real catalogue products; 14 tests written after the code | Page only, against a mock (picking rules B3 and route B4 stay with their owners); a step with no product in the tier shows "No product in this budget", and sunscreen falls back to the nearest tier with its real price band | The page can ship and be demoed before B3 and B4 exist, and swapping the mock for the real route changes one function |
+| Code (US-6 redesign) | `/recommendations` redesigned as four numbered steps with wide product rows, a drawing per product type, and the teal and amber brand colours; 5 tests written after the code | Drawings now, and a real photo replaces one when `image_url` holds a path inside the app; pictures from other websites are never loaded; README and project rules corrected from black to teal | The photos belong to the brands, so none were copied, and loading pictures only from the app keeps visits private |
 
 ## 16. Open decisions
 

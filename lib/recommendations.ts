@@ -44,6 +44,8 @@ const TIER_LABELS: Record<PriceTier, string> = {
 
 export interface StepSection {
   step: ProductStep;
+  /** Place in the routine, 1 to 4. The same whether or not the step is empty. */
+  number: number;
   label: string;
   products: RecommendedProduct[];
   /** True when no product is shown for this step. */
@@ -63,10 +65,30 @@ export function formatPrice(price_inr: number): string {
 export function buildStepSections(products: readonly RecommendedProduct[]): StepSection[] {
   const ordered = PRODUCT_STEPS.flatMap((step) => products.filter((p) => p.step === step));
   const kept = ordered.slice(0, MAX_PRODUCTS);
-  return PRODUCT_STEPS.map((step) => {
+  return PRODUCT_STEPS.map((step, index) => {
     const inStep = kept.filter((p) => p.step === step);
-    return { step, label: STEP_LABELS[step], products: inStep, empty: inStep.length === 0 };
+    return {
+      step,
+      number: index + 1,
+      label: STEP_LABELS[step],
+      products: inStep,
+      empty: inStep.length === 0,
+    };
   });
+}
+
+// One leading slash, then no whitespace and no query string. `//host` and
+// `/\host` are addresses on another website, and next/image throws on a query
+// string or a trailing space, which would take the whole page down.
+const IN_APP_PATH = /^\/(?![/\\])[^\s?]*$/;
+
+/**
+ * The product's photo when `image_url` is a path inside the app, for example
+ * /products/c003.webp (SPEC.md §9). Null means the page shows a drawing.
+ */
+export function productImageSrc(product: Pick<CatalogueProduct, 'image_url'>): string | null {
+  const url = product.image_url;
+  return url && IN_APP_PATH.test(url) ? url : null;
 }
 
 /**

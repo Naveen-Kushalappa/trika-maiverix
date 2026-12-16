@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import BudgetSelector from '@/app/_components/BudgetSelector';
 import ProductCard from '@/app/_components/ProductCard';
-import { CARD_CLASS, CARD_MAIN_CLASS } from '@/lib/site';
+import { CARD_MAIN_CLASS } from '@/lib/site';
 import { getRecommendations } from '@/lib/mockRecommend';
 import type { RecommendAnalysis } from '@/lib/mockRecommend';
 import {
@@ -54,9 +54,9 @@ export default function RecommendationsPage() {
   if (!analysis) {
     return (
       <main className={CARD_MAIN_CLASS}>
-        <p className="text-zinc-500 dark:text-zinc-400 text-sm" data-testid="no-analysis">
+        <p className="text-sm text-muted" data-testid="no-analysis">
           No analysis found.{' '}
-          <Link href="/consent" className="underline" data-testid="start-over-link">
+          <Link href="/consent" className="text-brand underline" data-testid="start-over-link">
             Start over
           </Link>
         </p>
@@ -66,57 +66,113 @@ export default function RecommendationsPage() {
 
   return (
     <main className={CARD_MAIN_CLASS}>
-      <div className={CARD_CLASS}>
-        <h1 className="text-2xl font-semibold tracking-tight">Products for you</h1>
+      <div className="flex flex-col gap-5 sm:gap-7">
+        <div>
+          <Link
+            href="/report"
+            data-testid="back-to-report-link"
+            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-brand hover:underline"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+              fill="none"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="h-4 w-4 stroke-brand"
+            >
+              <path d="M20 12H4M11 5l-7 7 7 7" />
+            </svg>
+            Back to your report
+          </Link>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">Products for you</h1>
+          <p className="mt-2 text-sm leading-6 text-muted sm:text-base">
+            A simple routine in four steps, with the price and key ingredients of each product.
+          </p>
+        </div>
 
         {needsDermatologistBanner(analysis) && (
           <div
             data-testid="dermatologist-banner"
-            className="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700 dark:bg-red-950 dark:border-red-800 dark:text-red-400"
+            className="flex items-start gap-3 rounded-2xl border border-accent/40 bg-accent-soft px-4 py-3 text-sm leading-6 text-foreground"
           >
-            Some signs may need a professional opinion. Please consider seeing a dermatologist.
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+              fill="none"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="mt-0.5 h-5 w-5 shrink-0 stroke-accent"
+            >
+              <path d="M12 4l9 16H3l9-16zM12 10v4M12 17v.01" />
+            </svg>
+            <p>Some signs may need a professional opinion. Please consider seeing a dermatologist.</p>
           </div>
         )}
 
         <BudgetSelector value={choice} onChange={setChoice} />
 
         {status === 'loading' && (
-          <p className="text-sm text-zinc-500 dark:text-zinc-400" role="status" data-testid="recommendations-loading">
+          <p className="text-sm text-muted" role="status" data-testid="recommendations-loading">
             Finding products for you…
           </p>
         )}
 
         {status === 'error' && (
-          <div className="space-y-3" data-testid="recommendations-error">
-            <p className="text-sm text-red-700 dark:text-red-400" role="alert">
+          <div
+            className="space-y-3 rounded-2xl border border-accent/40 bg-accent-soft p-4"
+            data-testid="recommendations-error"
+          >
+            <p className="text-sm text-foreground" role="alert">
               We could not load products. Please try again.
             </p>
             <button
               type="button"
               data-testid="retry-button"
               onClick={() => setAttempt((n) => n + 1)}
-              className="flex h-11 w-full items-center justify-center rounded-full bg-brand text-sm font-medium text-brand-foreground transition-opacity hover:opacity-90"
+              className="flex h-11 w-full items-center justify-center rounded-full bg-brand px-6 text-sm font-medium text-brand-foreground transition-opacity hover:opacity-90 sm:w-auto"
             >
               Try again
             </button>
           </div>
         )}
 
-        {status === 'ready' &&
-          buildStepSections(products).map((section) => (
-            <section key={section.step} className="space-y-3" data-testid={`step-${section.step}`}>
-              <h2 className="text-xs font-medium text-zinc-400 dark:text-zinc-500 uppercase tracking-wide">
-                {section.label}
-              </h2>
-              {section.empty ? (
-                <p className="text-sm text-zinc-500 dark:text-zinc-400">{EMPTY_STEP_NOTE}</p>
-              ) : (
-                section.products.map((product) => (
-                  <ProductCard key={product.id} product={product} choice={choice} />
-                ))
-              )}
-            </section>
-          ))}
+        {status === 'ready' && (
+          <ol className="flex flex-col gap-7 sm:gap-10">
+            {buildStepSections(products).map((section) => (
+              // From `sm:` the badge sits in a left gutter, joined to the next step by a thin line.
+              <li
+                key={section.step}
+                data-testid={`step-${section.step}`}
+                className="group relative flex flex-col gap-3 sm:pl-14"
+              >
+                <span
+                  aria-hidden="true"
+                  className="absolute top-12 -bottom-8 left-5 hidden w-px bg-sage/50 sm:block sm:group-last:hidden"
+                />
+                <div className="flex items-center gap-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand text-sm font-semibold text-brand-foreground sm:absolute sm:top-0 sm:left-0 sm:h-10 sm:w-10 sm:text-base">
+                    {section.number}
+                  </span>
+                  <h2 className="text-lg font-semibold tracking-tight sm:text-xl sm:leading-10">{section.label}</h2>
+                </div>
+                {section.empty ? (
+                  <p className="rounded-2xl border border-dashed border-sage/70 px-4 py-5 text-sm text-muted">
+                    {EMPTY_STEP_NOTE}
+                  </p>
+                ) : (
+                  section.products.map((product) => (
+                    <ProductCard key={product.id} product={product} choice={choice} />
+                  ))
+                )}
+              </li>
+            ))}
+          </ol>
+        )}
       </div>
     </main>
   );

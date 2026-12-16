@@ -10,7 +10,7 @@ export default function HowItWorks() {
       id="how-it-works"
       className="flex scroll-mt-4 flex-col gap-10 py-4 sm:gap-12"
     >
-      <h2 className="text-center text-2xl font-semibold tracking-tight text-black dark:text-zinc-50 sm:text-3xl">
+      <h2 className="text-center text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
         How it works
       </h2>
       <ol className="grid w-full grid-cols-1 gap-y-18 lg:grid-cols-4 lg:gap-x-10">
@@ -18,7 +18,7 @@ export default function HowItWorks() {
           <li
             key={step.title}
             data-testid={`how-step-${index + 1}`}
-            className="relative flex flex-col items-center gap-2 rounded-3xl bg-brand-soft px-4 pt-10 pb-6 text-center sm:pt-12"
+            className="relative flex flex-col items-center gap-2 rounded-3xl bg-brand-soft px-4 pt-10 pb-6 text-center transition-all duration-200 hover:-translate-y-1 hover:shadow-lg sm:pt-12"
           >
             <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2">
               <StepIcon number={index + 1} />

@@ -36,7 +36,7 @@ export default function ConsentPage() {
             <li key={line} className="flex items-start gap-3">
               <span
                 aria-hidden
-                className="mt-0.5 h-5 w-5 shrink-0 rounded-full bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 text-[10px] font-bold flex items-center justify-center"
+                className="mt-0.5 h-5 w-5 shrink-0 rounded-full bg-brand text-brand-foreground text-[10px] font-bold flex items-center justify-center"
               >
                 ✓
               </span>
@@ -67,7 +67,7 @@ export default function ConsentPage() {
           onClick={handleContinue}
           disabled={!agreed}
           data-testid="consent-continue"
-          className="flex h-12 w-full items-center justify-center rounded-full bg-zinc-900 text-white hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200 text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          className="flex h-12 w-full items-center justify-center rounded-full bg-brand text-brand-foreground text-sm font-medium shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-dark hover:shadow-md disabled:translate-y-0 disabled:opacity-40 disabled:shadow-none disabled:cursor-not-allowed"
         >
           Continue
         </button>

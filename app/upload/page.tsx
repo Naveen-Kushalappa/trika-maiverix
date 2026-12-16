@@ -8,6 +8,7 @@ import { isCameraSupported, openCamera, captureFrame, stopStream } from '@/lib/c
 import type { PhotoQualityReason } from '@/lib/qualityMessages';
 import { clearConsent, hasConsent } from '@/lib/consent';
 import ConsentGuard from '@/app/_components/ConsentGuard';
+import Loader from '@/app/_components/Loader';
 import { CARD_CLASS, CARD_MAIN_CLASS } from '@/lib/site';
 
 const MAX_BYTES = 10 * 1024 * 1024;
@@ -205,7 +206,7 @@ function UploadContent() {
                 type="button"
                 onClick={handleCapturePhoto}
                 data-testid="btn-capture"
-                className="flex-1 h-12 rounded-full bg-zinc-900 text-white hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200 text-sm font-medium transition-colors"
+                className="flex-1 h-12 rounded-full bg-brand text-brand-foreground text-sm font-medium shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-dark hover:shadow-md"
               >
                 Take Photo
               </button>
@@ -227,7 +228,7 @@ function UploadContent() {
               onClick={openFileChooser}
               disabled={isSubmitting}
               data-testid="btn-choose-photo"
-              className="relative w-full aspect-square rounded-2xl border-2 border-dashed border-zinc-200 bg-zinc-50 hover:border-zinc-400 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:border-zinc-500 flex flex-col items-center justify-center gap-2 transition-colors disabled:opacity-50 overflow-hidden"
+              className="relative w-full aspect-square rounded-2xl border-2 border-dashed border-zinc-200 bg-zinc-50 hover:border-brand hover:bg-brand-soft dark:border-zinc-700 dark:bg-zinc-900 flex flex-col items-center justify-center gap-2 transition-colors disabled:opacity-50 overflow-hidden"
             >
               {previewUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -301,9 +302,16 @@ function UploadContent() {
           onClick={handleSubmit}
           disabled={!file || isSubmitting}
           data-testid="btn-submit"
-          className="flex h-12 w-full items-center justify-center rounded-full bg-zinc-900 text-white hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200 text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand text-brand-foreground text-sm font-medium shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-dark hover:shadow-md disabled:translate-y-0 disabled:opacity-40 disabled:shadow-none disabled:cursor-not-allowed"
         >
-          {isSubmitting ? 'Analysing…' : 'Analyse my skin'}
+          {isSubmitting ? (
+            <>
+              <Loader size={18} />
+              <span>Analysing…</span>
+            </>
+          ) : (
+            'Analyse my skin'
+          )}
         </button>
 
         <p className="text-xs text-zinc-400 dark:text-zinc-500 text-center">

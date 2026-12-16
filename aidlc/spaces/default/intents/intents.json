@@ -4,8 +4,16 @@
     "slug": "camera-capture-option",
     "dirName": "261215-camera-capture-option",
     "scope": "express",
-    "status": "in-flight",
+    "status": "complete",
     "request": "bf853502"
+  },
+  {
+    "uuid": "01a27a9c-2972-73a2-b3b0-f327f9b2ea56",
+    "slug": "photo-consent-page",
+    "dirName": "261215-photo-consent-page",
+    "scope": "express",
+    "status": "complete",
+    "request": "c9944a18"
   },
   {
     "uuid": "01a27d16-cf99-7256-a90e-2668a378f6e8",

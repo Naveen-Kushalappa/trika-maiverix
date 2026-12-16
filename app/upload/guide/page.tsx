@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import ConsentGuard from '@/app/_components/ConsentGuard';
 
 const TIPS = [
   'Face a window or bright light — no overhead lighting',
@@ -10,6 +11,7 @@ const TIPS = [
 
 export default function GuidePage() {
   return (
+    <ConsentGuard>
     <main className="flex flex-1 flex-col items-center justify-center px-6 py-16">
       <div className="w-full max-w-sm space-y-8">
         <Link href="/" className="text-sm text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200">
@@ -40,9 +42,14 @@ export default function GuidePage() {
         </Link>
 
         <p className="text-xs text-zinc-400 dark:text-zinc-500 text-center">
-          Your photo is used only for analysis and is not stored after this session.
+          How your photo is used is explained on the{' '}
+          <Link href="/consent" className="underline hover:text-zinc-600 dark:hover:text-zinc-300">
+            consent page
+          </Link>
+          .
         </p>
       </div>
     </main>
+    </ConsentGuard>
   );
 }

@@ -41,3 +41,7 @@ git push origin main
 ## Next Step
 
 Monitor the Vercel dashboard for build completion, then run the smoke test checklist in `smoke-test-results.md`.
+
+## Process Correction (post-deploy)
+
+The person flagged that changes should reach `main` via pull request, not direct push. This deployment's commits (`857f49b`, `dde73a9`) were already pushed directly and are live on `main` before this correction was raised; per the person's decision, they are left as-is rather than reverted. **Going forward, every change reaches `main` by pull request** — no more direct pushes.

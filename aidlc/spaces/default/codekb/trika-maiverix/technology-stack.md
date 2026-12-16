@@ -1,85 +1,56 @@
 # Technology Stack — trika-maiverix (Daily Face)
 
-`package.json` and `tsconfig.json` were re-verified at dde73a9; versions below are unchanged since 33773e8.
-
 ## Languages
 
 | Language | Version | Usage |
 |---|---|---|
-| TypeScript | ^5 | All source files; strict mode enabled |
-| CSS | (Tailwind v4) | Styling via utility classes |
+| TypeScript | ^5 | All source files; strict mode |
+| CSS | (Tailwind v4) | Utility classes; dark mode via `dark:` variants |
 
 ## Runtime
 
 | Runtime | Version | Usage |
 |---|---|---|
-| Node.js | (not pinned; ≥22 required for `--experimental-transform-types` in test) | Build, dev server, API route execution |
-| Browser | Modern Chrome/Safari/Firefox (ES2017+ target) | Client components, camera capture, face detection, image resize |
+| Node.js | not pinned; ≥22 needed for `--experimental-transform-types` in tests | Build, dev server, API route execution |
+| Browser | Modern Chrome/Safari/Firefox (ES2017+ target) | Client components, camera, face detection, resize, `sessionStorage` |
 
-No `engines` field in `package.json` and no `.nvmrc` at the root, so the Node requirement is implicit in the `test` script.
+## Frameworks and Libraries
 
-## Frameworks
-
-| Framework | Version | Purpose |
+| Name | Version | Purpose |
 |---|---|---|
-| Next.js | 16.5.1 | App Router, server/client components, API routes, Image optimization |
-| React | 19.3.1 | UI rendering |
-| React DOM | 19.3.1 | DOM rendering |
-
-## Libraries (production)
-
-| Library | Version | Purpose |
-|---|---|---|
-| @mediapipe/tasks-vision | ^1.4.0 | Client-side face detection (FaceDetector); FaceLandmarker planned for zone overlay |
-
-## Libraries (development / build)
-
-| Library | Version | Purpose |
-|---|---|---|
-| tailwindcss | 4.3.3 | Utility-first CSS |
-| @tailwindcss/turbopack | 4.3.3 | Tailwind integration with Next.js Turbopack dev bundler |
+| Next.js | 16.5.1 | App Router, route handlers, `next/navigation`, `next/link`. Scripts call `node node_modules/next/dist/bin/next`; Turbopack |
+| React / React DOM | 19.3.1 | UI |
+| @mediapipe/tasks-vision | ^1.4.0 | `FaceDetector`, lazy-loaded in `lib/faceCheck.ts` (FaceLandmarker planned) |
+| tailwindcss + @tailwindcss/turbopack | 4.3.3 | Styling |
 | typescript | ^5 | Type checking |
-| eslint | ^10 | Linting |
-| eslint-config-next | 16.5.1 | Next.js-specific ESLint rules (core-web-vitals + typescript presets) |
-| @types/node | ^20 | Node.js type definitions |
-| @types/react | ^19 | React type definitions |
-| @types/react-dom | ^19 | React DOM type definitions |
+| eslint + eslint-config-next | ^10 / 16.5.1 | Linting (core-web-vitals + typescript presets) |
+| @types/node, @types/react, @types/react-dom | ^20 / ^19 / ^19 | Types |
+
+Not present: zod, UI kit, state library, DOM/React test tooling (jsdom, Testing Library). SPEC §15 states a "zero new dependencies" posture.
 
 ## Test Runtime
 
-| Tool | Version | Purpose |
-|---|---|---|
-| node:test | built-in (Node ≥22) | Test runner; zero additional dependencies |
-| node:assert/strict | built-in | Assertions |
-
-Test command: `node --experimental-transform-types --test '__tests__/**/*.test.ts'`. The quoted glob is expanded by Node's test runner, not the shell. Any new `__tests__/<name>.test.ts` file is picked up with no configuration change. Node strips TypeScript types at load time, so test files import lib modules with an explicit `.ts` extension.
+`node:test` + `node:assert/strict`, run as `node --experimental-transform-types --test '__tests__/**/*.test.ts'`. Tests import `../lib/*.ts` directly. Pure `lib/` logic is testable; page behaviour (checkbox gating, redirects) is not without new tooling.
 
 ## External Services (runtime)
 
 | Service | URL | Purpose |
 |---|---|---|
-| MediaPipe WASM CDN | cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/wasm | FilesetResolver WASM binary |
-| MediaPipe model | storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/... | BlazeFace Short Range TFLite model |
-| Google Fonts | fonts.gstatic.com | Geist and Geist Mono fonts via next/font/google |
+| MediaPipe WASM CDN | cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/wasm | FilesetResolver WASM (unpinned `@latest`) |
+| MediaPipe model | storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/... | BlazeFace TFLite model |
+| Google Fonts | fonts.gstatic.com | Geist fonts via `next/font/google` |
 
 ## Build Configuration
 
 | Setting | Value |
 |---|---|
-| tsconfig target | ES2017 |
-| tsconfig lib | dom, dom.iterable, esnext |
-| tsconfig module / moduleResolution | esnext / bundler |
-| tsconfig strict | true |
-| tsconfig noEmit | true |
-| tsconfig allowImportingTsExtensions | true |
-| tsconfig isolatedModules | true |
-| tsconfig resolveJsonModule | true (a JSON catalogue could be imported directly) |
-| tsconfig include | `**/*.ts`, `**/*.tsx`, `**/*.mts`, next types — `__tests__/` and `lib/` are type-checked |
-| Path alias | `@/*` → `./` (workspace root) |
-| Next.js cacheComponents | true |
-| Next.js partialPrefetching | true |
-| Turbopack CSS loader | @tailwindcss/turbopack |
+| tsconfig target / moduleResolution / strict | ES2017 / bundler / true |
+| Path alias | `@/*` → `./` |
+| Next.js `cacheComponents` | true (non-standard) |
+| Next.js `partialPrefetching` | true (non-standard) |
+
+Next 16 caveat: `README.md` and `AGENTS.md` direct readers to `node_modules/next/dist/docs/` before writing Next.js code. A new server component that reads cookies, headers or other request-derived state must follow those `cacheComponents` rules; `sessionStorage` is client-only.
 
 ## Deployment (planned)
 
-SPEC.md §12 and PLAN.md task E1 reference Vercel or equivalent public URL. No Dockerfile or CI/CD pipeline exists yet. Environment variables (AI provider keys) go in `.env.local` (gitignored), server-only.
+SPEC §12 and PLAN task E1: Vercel or equivalent; not started. No Dockerfile or CI. AI provider keys go in `.env.local` (gitignored), server-only.

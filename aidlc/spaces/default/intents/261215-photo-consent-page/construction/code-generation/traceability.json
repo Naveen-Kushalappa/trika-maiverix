@@ -1,0 +1,30 @@
+{
+  "stage": "code-generation",
+  "upstream_ids": [
+    "FR1.1", "FR1.2", "FR1.3", "FR1.4", "FR1.5", "FR1.6",
+    "FR2.1", "FR2.2", "FR2.3",
+    "FR3.1", "FR3.2", "FR3.3", "FR3.4",
+    "FR4.1",
+    "NFR1", "NFR2", "NFR3", "NFR4"
+  ],
+  "coverage": [
+    { "id": "FR1.1", "status": "OK", "target": "app/consent/page.tsx" },
+    { "id": "FR1.2", "status": "OK", "target": "__tests__/consent.test.ts" },
+    { "id": "FR1.3", "status": "OK", "target": "lib/consent.ts" },
+    { "id": "FR1.4", "status": "OK", "target": "app/consent/page.tsx" },
+    { "id": "FR1.5", "status": "OK", "target": "__tests__/consent.test.ts" },
+    { "id": "FR1.6", "status": "OK", "target": "__tests__/consent.test.ts" },
+    { "id": "FR2.1", "status": "OK", "target": "__tests__/consent.test.ts" },
+    { "id": "FR2.2", "status": "OK", "target": "app/upload/page.tsx" },
+    { "id": "FR2.3", "status": "OK", "target": "lib/consent.ts" },
+    { "id": "FR3.1", "status": "OK", "target": "app/_components/ConsentGuard.tsx" },
+    { "id": "FR3.2", "status": "OK", "target": "app/upload/page.tsx" },
+    { "id": "FR3.3", "status": "OK", "target": "app/report/page.tsx" },
+    { "id": "FR3.4", "status": "OK", "target": "app/consent/page.tsx" },
+    { "id": "FR4.1", "status": "OK", "target": "app/upload/guide/page.tsx" },
+    { "id": "NFR1", "status": "OK", "target": "__tests__/consent.test.ts" },
+    { "id": "NFR2", "status": "OK", "target": "app/consent/page.tsx" },
+    { "id": "NFR3", "status": "OK", "target": "app/consent/page.tsx" },
+    { "id": "NFR4", "status": "OK", "target": "lib/consent.ts" }
+  ]
+}

@@ -1,10 +1,25 @@
-// Hero illustration: a dark scan-card with a glowing face-landmark mesh, echoing
-// the real MediaPipe face-detection step the app runs on upload. Always-dark by
-// design (same choice as the camera viewfinder on /upload), independent of the
-// site's light/dark theme. Hover plays a scan-line sweep top-to-bottom.
+import Image from 'next/image';
+
+// Hero illustration: a sample portrait under a glowing face-landmark mesh,
+// echoing the real MediaPipe face-detection step the app runs on upload.
+// Always-dark by design (same choice as the camera viewfinder on /upload),
+// independent of the site's light/dark theme. Hover plays a scan-line sweep
+// top-to-bottom. Portrait is an AI-generated sample face, not a real person.
 export default function FaceScanIllustration() {
   return (
-    <div className="group relative aspect-square w-full overflow-hidden rounded-3xl bg-[#0a0f1a] shadow-lg">
+    <div className="group relative aspect-square w-full overflow-hidden rounded-3xl bg-[image:linear-gradient(160deg,#0a0f1a,#0d1b2a)] shadow-lg">
+      <Image
+        src="/hero-face-sample.webp"
+        alt=""
+        fill
+        sizes="(min-width: 1024px) 320px, 256px"
+        priority
+        className="object-cover opacity-90"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-[image:linear-gradient(180deg,rgba(10,15,26,0.15),rgba(10,15,26,0.55)_70%,rgba(10,15,26,0.85))]"
+      />
       <div
         aria-hidden="true"
         className="absolute left-1/2 top-1/2 h-48 w-48 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#2dd4bf] opacity-20 blur-3xl"
@@ -18,7 +33,7 @@ export default function FaceScanIllustration() {
         <span className="text-[10px] font-medium tracking-wide text-white/80">AI analysis</span>
       </div>
 
-      <svg viewBox="0 0 400 400" className="h-full w-full" role="img" aria-hidden="true" focusable="false">
+      <svg viewBox="0 0 400 400" className="absolute inset-0 h-full w-full" role="img" aria-hidden="true" focusable="false">
         <defs>
           <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
             <feGaussianBlur stdDeviation="2.2" result="blur" />
@@ -29,14 +44,6 @@ export default function FaceScanIllustration() {
           </filter>
         </defs>
 
-        <path
-          d="M140 320c0-70 22-96 60-96s60 26 60 96"
-          fill="none"
-          stroke="#2dd4bf"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          opacity="0.35"
-        />
         <path
           d="M130 190c0-56 30-96 70-96s70 40 70 96c0 64-32 112-70 112s-70-48-70-112z"
           fill="none"
@@ -90,7 +97,7 @@ export default function FaceScanIllustration() {
 
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 h-0.5 bg-[#5eead4] opacity-0 shadow-[0_0_16px_3px_#2dd4bf] transition-opacity duration-300 group-hover:[animation:scan-line_1.8s_ease-in-out_infinite]"
+        className="pointer-events-none absolute inset-x-0 h-0.5 bg-[image:linear-gradient(90deg,transparent,#5eead4,transparent)] opacity-0 shadow-[0_0_16px_3px_#2dd4bf] transition-opacity duration-300 group-hover:[animation:scan-line_1.8s_ease-in-out_infinite]"
         style={{ top: '4%' }}
       />
     </div>

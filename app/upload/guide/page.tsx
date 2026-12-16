@@ -27,7 +27,7 @@ export default function GuidePage() {
         <ul className="space-y-4">
           {TIPS.map((tip) => (
             <li key={tip} className="flex items-start gap-3">
-              <span className="mt-0.5 h-5 w-5 shrink-0 rounded-full bg-brand text-brand-foreground text-[10px] font-bold flex items-center justify-center">
+              <span className="mt-0.5 h-5 w-5 shrink-0 rounded-full bg-[image:var(--brand-gradient)] text-brand-foreground text-[10px] font-bold flex items-center justify-center">
                 ✓
               </span>
               <span className="text-sm text-zinc-700 dark:text-zinc-300">{tip}</span>
@@ -37,7 +37,7 @@ export default function GuidePage() {
 
         <Link
           href="/upload"
-          className="flex h-12 w-full items-center justify-center rounded-full bg-brand text-brand-foreground text-sm font-medium shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-dark hover:shadow-md"
+          className="flex h-12 w-full items-center justify-center rounded-full bg-[image:var(--brand-gradient)] text-brand-foreground text-sm font-medium shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:brightness-110 hover:shadow-md"
         >
           I&apos;m ready
         </Link>

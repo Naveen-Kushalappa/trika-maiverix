@@ -206,7 +206,7 @@ function UploadContent() {
                 type="button"
                 onClick={handleCapturePhoto}
                 data-testid="btn-capture"
-                className="flex-1 h-12 rounded-full bg-brand text-brand-foreground text-sm font-medium shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-dark hover:shadow-md"
+                className="flex-1 h-12 rounded-full bg-[image:var(--brand-gradient)] text-brand-foreground text-sm font-medium shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:brightness-110 hover:shadow-md"
               >
                 Take Photo
               </button>
@@ -302,7 +302,7 @@ function UploadContent() {
           onClick={handleSubmit}
           disabled={!file || isSubmitting}
           data-testid="btn-submit"
-          className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand text-brand-foreground text-sm font-medium shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-dark hover:shadow-md disabled:translate-y-0 disabled:opacity-40 disabled:shadow-none disabled:cursor-not-allowed"
+          className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[image:var(--brand-gradient)] text-brand-foreground text-sm font-medium shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:brightness-110 hover:shadow-md disabled:translate-y-0 disabled:opacity-40 disabled:shadow-none disabled:cursor-not-allowed"
         >
           {isSubmitting ? (
             <>

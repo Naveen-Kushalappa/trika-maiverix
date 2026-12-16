@@ -22,7 +22,7 @@ export default function Home() {
           <Link
             href="/consent"
             data-testid="btn-get-started"
-            className="flex h-12 items-center justify-center rounded-full bg-brand px-8 text-base font-medium text-brand-foreground shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-dark hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            className="flex h-12 items-center justify-center rounded-full bg-[image:var(--brand-gradient)] px-8 text-base font-medium text-brand-foreground shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:brightness-110 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           >
             Get started
           </Link>
@@ -44,7 +44,7 @@ export default function Home() {
         <div className="relative w-56 shrink-0 sm:w-64 lg:w-80">
           <div
             aria-hidden
-            className="absolute inset-0 -z-10 scale-110 rounded-[40%_60%_55%_45%/50%_45%_55%_50%] bg-brand-soft"
+            className="absolute inset-0 -z-10 scale-110 rounded-[40%_60%_55%_45%/50%_45%_55%_50%] bg-[image:radial-gradient(circle,var(--brand-soft),transparent_70%)]"
           />
           <div data-testid="hero-face">
             <FaceScanIllustration />

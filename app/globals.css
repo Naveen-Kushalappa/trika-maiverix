@@ -15,6 +15,7 @@
   --brand-foreground: #ffffff;
   --brand-soft: #e6f4f1;
   --muted: #728a84;
+  --brand-gradient: linear-gradient(135deg, var(--brand), var(--brand-dark));
 }
 
 @theme inline {

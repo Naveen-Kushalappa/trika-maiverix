@@ -10,7 +10,13 @@ export default function StepIcon({ number }: { number: number }) {
       focusable="false"
       className="h-12 w-12 sm:h-16 sm:w-16"
     >
-      <circle cx="32" cy="32" r="32" className="fill-brand" />
+      <defs>
+        <linearGradient id={`step-grad-${number}`} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="var(--brand)" />
+          <stop offset="100%" stopColor="var(--brand-dark)" />
+        </linearGradient>
+      </defs>
+      <circle cx="32" cy="32" r="32" fill={`url(#step-grad-${number})`} />
       <text
         x="32"
         y="33"

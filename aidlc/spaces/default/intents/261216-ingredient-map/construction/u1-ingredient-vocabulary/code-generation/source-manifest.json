@@ -1,0 +1,12 @@
+{
+  "stage": "code-generation",
+  "unit": "u1-ingredient-vocabulary",
+  "version": 1,
+  "writes": [
+    { "path": "lib/ingredientMap.ts" },
+    { "path": "__tests__/ingredientMap.test.ts" },
+    { "path": "eslint.config.mjs" },
+    { "path": "app/upload/guide/page.tsx" },
+    { "path": "app/report/page.tsx" }
+  ]
+}

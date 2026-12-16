@@ -39,7 +39,7 @@ export default function GuidePage() {
           href="/upload"
           className="flex h-12 w-full items-center justify-center rounded-full bg-zinc-900 text-white hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200 text-sm font-medium transition-colors"
         >
-          I'm ready
+          I&apos;m ready
         </Link>
 
         <p className="text-xs text-zinc-400 dark:text-zinc-500 text-center">

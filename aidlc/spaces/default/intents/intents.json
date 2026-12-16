@@ -38,5 +38,11 @@
     "scope": "express",
     "status": "complete",
     "request": "39956ba1"
+    "uuid": "01a27d16-cf99-7256-a90e-2668a378f6e8",
+    "slug": "ingredient-map",
+    "dirName": "261216-ingredient-map",
+    "scope": "mvp",
+    "status": "complete",
+    "request": "e6326331"
   }
 ]

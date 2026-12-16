@@ -1,0 +1,9 @@
+{
+  "stage": "code-generation",
+  "unit": "u2-concern-map",
+  "version": 1,
+  "writes": [
+    { "path": "lib/ingredientMap.ts" },
+    { "path": "__tests__/ingredientMap.test.ts" }
+  ]
+}

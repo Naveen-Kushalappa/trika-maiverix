@@ -1,0 +1,188 @@
+{
+  "stage": "code-generation",
+  "unit": "u1-ingredient-vocabulary",
+  "upstream_ids": [
+    "FR1.1",
+    "FR1.2",
+    "FR1.3",
+    "FR7.1",
+    "FR7.2",
+    "FR7.3",
+    "FR7.4",
+    "FR7.5",
+    "FR8.1",
+    "NFR1.1",
+    "NFR1.2",
+    "NFR1.3",
+    "NFR1.4",
+    "NFR2.1",
+    "NFR2.2",
+    "NFR3.1",
+    "NFR3.2",
+    "NFR4.1",
+    "NFR5.1",
+    "BR1.1",
+    "BR1.2",
+    "BR1.3",
+    "BR2.1",
+    "BR2.2",
+    "BR2.4",
+    "BR2.3",
+    "BR2.5",
+    "BR2.6",
+    "BR3.1",
+    "BR4.1"
+  ],
+  "coverage": [
+    {
+      "id": "FR1.1",
+      "status": "OK",
+      "target": "lib/ingredientMap.ts"
+    },
+    {
+      "id": "FR1.2",
+      "status": "OK",
+      "target": "lib/ingredientMap.ts"
+    },
+    {
+      "id": "FR1.3",
+      "status": "OK",
+      "target": "lib/ingredientMap.ts"
+    },
+    {
+      "id": "FR7.1",
+      "status": "OK",
+      "target": "lib/ingredientMap.ts"
+    },
+    {
+      "id": "FR7.2",
+      "status": "OK",
+      "target": "lib/ingredientMap.ts"
+    },
+    {
+      "id": "FR7.3",
+      "status": "OK",
+      "target": "lib/ingredientMap.ts"
+    },
+    {
+      "id": "FR7.4",
+      "status": "OK",
+      "target": "lib/ingredientMap.ts"
+    },
+    {
+      "id": "FR7.5",
+      "status": "OK",
+      "target": "lib/ingredientMap.ts"
+    },
+    {
+      "id": "FR8.1",
+      "status": "OK",
+      "target": "lib/ingredientMap.ts"
+    },
+    {
+      "id": "NFR1.1",
+      "status": "OK",
+      "target": "lib/ingredientMap.ts"
+    },
+    {
+      "id": "NFR1.2",
+      "status": "OK",
+      "target": "lib/ingredientMap.ts"
+    },
+    {
+      "id": "NFR1.3",
+      "status": "OK",
+      "target": "lib/ingredientMap.ts"
+    },
+    {
+      "id": "NFR1.4",
+      "status": "OK",
+      "target": "lib/ingredientMap.ts"
+    },
+    {
+      "id": "NFR2.1",
+      "status": "OK",
+      "target": "lib/ingredientMap.ts"
+    },
+    {
+      "id": "NFR2.2",
+      "status": "OK",
+      "target": "lib/ingredientMap.ts"
+    },
+    {
+      "id": "NFR3.1",
+      "status": "OK",
+      "target": "__tests__/ingredientMap.test.ts"
+    },
+    {
+      "id": "NFR3.2",
+      "status": "OK",
+      "target": "__tests__/ingredientMap.test.ts"
+    },
+    {
+      "id": "NFR4.1",
+      "status": "OK",
+      "target": "__tests__/ingredientMap.test.ts"
+    },
+    {
+      "id": "NFR5.1",
+      "status": "OK",
+      "target": "lib/ingredientMap.ts"
+    },
+    {
+      "id": "BR1.1",
+      "status": "OK",
+      "target": "lib/ingredientMap.ts"
+    },
+    {
+      "id": "BR1.2",
+      "status": "OK",
+      "target": "lib/ingredientMap.ts"
+    },
+    {
+      "id": "BR1.3",
+      "status": "OK",
+      "target": "lib/ingredientMap.ts"
+    },
+    {
+      "id": "BR2.1",
+      "status": "OK",
+      "target": "lib/ingredientMap.ts"
+    },
+    {
+      "id": "BR2.2",
+      "status": "OK",
+      "target": "lib/ingredientMap.ts"
+    },
+    {
+      "id": "BR2.4",
+      "status": "OK",
+      "target": "lib/ingredientMap.ts"
+    },
+    {
+      "id": "BR2.3",
+      "status": "OK",
+      "target": "lib/ingredientMap.ts"
+    },
+    {
+      "id": "BR2.5",
+      "status": "OK",
+      "target": "lib/ingredientMap.ts"
+    },
+    {
+      "id": "BR2.6",
+      "status": "OK",
+      "target": "lib/ingredientMap.ts"
+    },
+    {
+      "id": "BR3.1",
+      "status": "OK",
+      "target": "lib/ingredientMap.ts"
+    },
+    {
+      "id": "BR4.1",
+      "status": "OK",
+      "target": "lib/ingredientMap.ts"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "stage": "nfr-design",
+  "unit": "u2-concern-map",
+  "upstream_ids": ["NFR1.1", "NFR1.2", "NFR1.3", "NFR1.4", "NFR2.1", "NFR2.2", "NFR2.3", "NFR3.1", "NFR3.2", "NFR4.1", "NFR5.1"],
+  "coverage": [
+    { "id": "NFR1.1", "status": "OK", "target": "Only import is ./catalogue.ts (security-design.md)" },
+    { "id": "NFR1.2", "status": "OK", "target": "No new dependency (security-design.md)" },
+    { "id": "NFR1.3", "status": "OK", "target": "Argument-cleaning helper (security-design.md, logical-components.md)" },
+    { "id": "NFR1.4", "status": "OK", "target": "Known-concern and known-flag Sets checked before any lookup (security-design.md)" },
+    { "id": "NFR2.1", "status": "OK", "target": "No clock, random value or mutable state (security-design.md)" },
+    { "id": "NFR2.2", "status": "OK", "target": "Set, fresh array, named code-unit comparator (security-design.md)" },
+    { "id": "NFR2.3", "status": "OK", "target": "Frozen tables and rows (security-design.md, logical-components.md)" },
+    { "id": "NFR3.1", "status": "OK", "target": "Tests first (security-design.md)" },
+    { "id": "NFR3.2", "status": "OK", "target": "node:test in npm test (security-design.md)" },
+    { "id": "NFR4.1", "status": "OK", "target": "Recorded verification command (security-design.md)" },
+    { "id": "NFR5.1", "status": "OK", "target": "Record<ConcernType, readonly IngredientId[]> (security-design.md)" }
+  ]
+}

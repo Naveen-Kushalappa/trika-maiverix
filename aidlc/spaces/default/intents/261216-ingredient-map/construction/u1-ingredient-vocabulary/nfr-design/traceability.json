@@ -1,0 +1,17 @@
+{
+  "stage": "nfr-design",
+  "unit": "u1-ingredient-vocabulary",
+  "upstream_ids": ["NFR1.1", "NFR1.2", "NFR1.3", "NFR1.4", "NFR2.1", "NFR2.2", "NFR3.1", "NFR3.2", "NFR4.1", "NFR5.1"],
+  "coverage": [
+    { "id": "NFR1.1", "status": "OK", "target": "No imports, constants only (security-design.md)" },
+    { "id": "NFR1.2", "status": "OK", "target": "No new dependency (security-design.md)" },
+    { "id": "NFR1.3", "status": "OK", "target": "Names only, no secrets (security-design.md)" },
+    { "id": "NFR1.4", "status": "OK", "target": "Map lookup, a-z0-9_ best guess, single-pass bracket removal (security-design.md)" },
+    { "id": "NFR2.1", "status": "OK", "target": "Map built once, no clock or random value (security-design.md)" },
+    { "id": "NFR2.2", "status": "OK", "target": "Frozen readonly ID list, Map not exported (security-design.md, logical-components.md)" },
+    { "id": "NFR3.1", "status": "OK", "target": "Tests first (security-design.md)" },
+    { "id": "NFR3.2", "status": "OK", "target": "node:test in npm test (security-design.md)" },
+    { "id": "NFR4.1", "status": "OK", "target": "Recorded verification command (security-design.md)" },
+    { "id": "NFR5.1", "status": "OK", "target": "Union type from the ID list (security-design.md)" }
+  ]
+}

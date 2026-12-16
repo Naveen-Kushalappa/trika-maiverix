@@ -1,0 +1,19 @@
+{
+  "stage": "functional-design",
+  "unit": "u1-ingredient-vocabulary",
+  "upstream_ids": ["FR1.1", "FR1.2", "FR1.3", "FR7.1", "FR7.2", "FR7.3", "FR7.4", "FR7.5", "FR8.1"],
+  "coverage": [
+    { "id": "FR1.1", "status": "OK", "target": "BR1.1" },
+    { "id": "FR1.2", "status": "OK", "target": "BR1.2" },
+    { "id": "FR1.3", "status": "OK", "target": "BR1.3" },
+    { "id": "FR7.1", "status": "OK", "target": "BR2.2" },
+    { "id": "FR7.2", "status": "OK", "target": "BR2.1, BR2.2, BR2.3" },
+    { "id": "FR7.3", "status": "OK", "target": "BR2.5, BR2.6" },
+    { "id": "FR7.4", "status": "OK", "target": "BR2.5" },
+    { "id": "FR7.5", "status": "OK", "target": "BR2.4" },
+    { "id": "FR8.1", "status": "OK", "target": "BR3.1" }
+  ],
+  "reverse": [
+    { "id": "BR4.1", "status": "N/A", "target": "purity and determinism, from NFR1 and NFR2" }
+  ]
+}

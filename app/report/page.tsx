@@ -25,6 +25,8 @@ export default function ReportPage() {
 
   useEffect(() => {
     const raw = sessionStorage.getItem('df_analysis');
+    // sessionStorage exists only in the browser, so it is read after mount, not during render.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (raw) setAnalysis(JSON.parse(raw));
   }, []);
 

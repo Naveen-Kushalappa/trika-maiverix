@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // AI-DLC workflow tooling and records, not app code.
+    ".claude/**",
+    "aidlc/**",
   ]),
 ]);
 

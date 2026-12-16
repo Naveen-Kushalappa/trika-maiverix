@@ -54,6 +54,8 @@ export default function ReportPage() {
 
   useEffect(() => {
     const raw = sessionStorage.getItem('df_skin_analysis');
+    // Read after mount for the same reason as df_analysis above.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (raw) setSkinAnalysis(JSON.parse(raw));
   }, []);
 

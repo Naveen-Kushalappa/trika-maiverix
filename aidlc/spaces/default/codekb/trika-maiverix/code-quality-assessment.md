@@ -5,10 +5,10 @@
 | Metric | Value |
 |---|---|
 | Test framework | Node.js built-in `node:test` + `node:assert/strict` |
-| Test files | 3 (`cameraCapture`, `qualityMessages`, `resizeImage`), flat in `__tests__/` |
+| Test files | 5 (`cameraCapture` 6 tests, `consent` 10, `ingredientMap` 22, `qualityMessages`, `resizeImage` 5), flat in `__tests__/` |
 | Coverage tooling | None configured; coverage % unknown |
 
-**Tested**: pure `lib/` logic — quality/face-check message maps, `calcScale` boundaries, camera-capture helper.
+**Tested**: pure `lib/` logic — ingredient map and look-for/avoid tables (requirement-cited tests, incl. a check that catalogue names resolve), consent rules, quality/face-check message maps, `calcScale` boundaries, camera-capture helper.
 
 **Not tested**:
 - `lib/faceCheck.ts` (needs browser globals)
@@ -17,7 +17,7 @@
 
 ## Linting and Types
 
-- ESLint 10 flat config (`eslint.config.mjs`, Next core-web-vitals + typescript); `npm run lint`; no CI enforcement.
+- ESLint 10 flat config (`eslint.config.mjs`, Next core-web-vitals + typescript, ignores `.next/`, `out/`, `build/`, `.claude/**`, `aidlc/**`); `npm run lint`; no CI enforcement. No Prettier yet (team plans it).
 - Inline disables: `react-hooks/set-state-in-effect`, `@next/next/no-img-element` (preview `<img>` with object URL).
 - TypeScript strict, `noEmit`, `isolatedModules`, `allowImportingTsExtensions`, `@/*` alias.
 
@@ -31,11 +31,18 @@
 
 None (no `.github/`, no pipeline files, no Dockerfile). Manual check per README: `npm test && npm run lint && npm run build`. Deployment (E1) not started.
 
+## Catalogue and Matching Data Quality
+
+- `scripts/validateCatalogue.ts` checks fields, vocabularies, tier-vs-price, duplicate ids and step presence; it does not check tiers are all present (despite its message) and does not check ingredient names against `INGREDIENT_IDS`.
+- Ingredient lists are illustrative and snake_case; 18 distinct names are not canonical IDs, so matching must go through `toIngredientId`.
+- No product lists `fragrance` in `all_ingredients`; the fragrance avoid rule cannot fire from names (only `fragrance_free` carries the signal).
+- Premium tier has one product per step. The concern and avoid tables are unreviewed (`INGREDIENT_MAP_REVIEWED = false`).
+
 ## Technical Debt
 
 | Debt Item | Severity | Location | Planned fix |
 |---|---|---|---|
-| No consent gate or consent code (US-1) | High | (absent); `app/upload/guide/page.tsx`, `app/upload/page.tsx` | Task C1 (this intent) |
+| No consent gate in the pages (US-1); `lib/consent.ts` helpers exist | High | (absent); `app/upload/guide/page.tsx`, `app/upload/page.tsx` | Task C1 (this intent) |
 | Camera `getUserMedia` and file capture precede any consent | High | `app/upload/page.tsx:55,97` | Task C1 |
 | Report "Start over"/"Analyse another photo" links bypass consent | Medium | `app/report/page.tsx` | Task C1 |
 | Pages directly reachable by URL, no gating | Medium | `/upload`, `/upload/guide` | Task C1 |
@@ -49,3 +56,6 @@ None (no `.github/`, no pipeline files, no Dockerfile). Manual check per README:
 | No coverage instrumentation; no CI | Low | `package.json` | E1 (deploy only) |
 | Singleton MediaPipe detector in module scope | Low | `lib/faceCheck.ts` | Accepted (ponytail) |
 | README structure table stale | Low | `README.md` | None |
+| Ingredient map and concern tables unreviewed by BA/HR/PM | Medium | `lib/ingredientMap.ts` | Owner review before shipping |
+| `scripts/run-tests.mjs` unused; `npm test` relies on an old Node flag | Low | `package.json` | None |
+| No loader or shared types for catalogue data, severity or analysis | Medium | `lib/` (no `contract.ts`) | A1, B3 |

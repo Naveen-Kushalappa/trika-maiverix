@@ -28,7 +28,10 @@
 
 Not present: zod, UI kit, state library, DOM/React test tooling (jsdom, Testing Library). SPEC §15 states a "zero new dependencies" posture.
 
-## Test Runtime
+## Test Runtime and Scripts
+
+`npm test` calls `node --experimental-transform-types --test` directly; `scripts/run-tests.mjs` is a wrapper that adds that flag only when the Node version still accepts it (newer Node strips types by default) and takes file paths, but no npm script uses it. `npm run validate:catalogue` runs `scripts/validateCatalogue.ts`. package.json has no `"type": "module"`, so Node warns about reparsing `.ts` as ES modules.
+
 
 `node:test` + `node:assert/strict`, run as `node --experimental-transform-types --test '__tests__/**/*.test.ts'`. Tests import `../lib/*.ts` directly. Pure `lib/` logic is testable; page behaviour (checkbox gating, redirects) is not without new tooling.
 

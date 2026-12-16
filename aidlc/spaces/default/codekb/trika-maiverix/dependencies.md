@@ -29,6 +29,12 @@ app/upload/page.tsx
   → next/navigation         (useRouter)
   ⇄ sessionStorage['df_analysis'] (write) → app/report/page.tsx (read)
 
+lib/ingredientMap.ts → lib/catalogue.ts (CONCERN_TYPES, ConcernType only)
+lib/catalogue.ts, lib/consent.ts → none
+scripts/validateCatalogue.ts → lib/catalogue.ts, node:fs, node:path; reads data/catalogue.json
+__tests__/ingredientMap.test.ts → lib/ingredientMap.ts, node:test, node:fs; reads data/catalogue.json
+B3 (planned) → lib/ingredientMap.ts, lib/catalogue.ts; no new npm dependency
+
 app/report/page.tsx, app/upload/guide/page.tsx → next/link
 app/api/analyze/route.ts → next/server (NextRequest type only)
 lib/faceCheck.ts → @mediapipe/tasks-vision, browser globals

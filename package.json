@@ -7,7 +7,8 @@
     "build": "node node_modules/next/dist/bin/next build",
     "start": "node node_modules/next/dist/bin/next start",
     "lint": "eslint",
-    "test": "node scripts/run-tests.mjs"
+    "test": "node --experimental-transform-types --test '__tests__/**/*.test.ts'",
+    "validate:catalogue": "node --experimental-transform-types scripts/validateCatalogue.ts"
   },
   "dependencies": {
     "@mediapipe/tasks-vision": "^1.4.0",

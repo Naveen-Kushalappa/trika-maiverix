@@ -125,9 +125,29 @@ test('requirement examples and catalogue names resolve (FR7.3, BR2.5)', () => {
   for (const name of ['aqua', 'dimethicone', 'titanium_dioxide', 'zinc_oxide']) {
     assert.equal(isIngredientId(toIngredientId(name)), false, name);
   }
+  // Catalogue names that have no canonical concept and so match nothing. Any name that is
+  // neither canonical nor on this list fails the test, so a new catalogue name is noticed
+  // (contract review finding R-02) and the owners decide: add a synonym, or add it here.
+  const noConcept = new Set([
+    'aqua',
+    'dimethicone',
+    'titanium_dioxide',
+    'zinc_oxide',
+    'avobenzone',
+    'octocrylene',
+    'mexoryl_400',
+    'vitamin_e',
+    'ferulic_acid',
+    'chamomile_extract',
+    'green_tea_extract',
+    'watermelon_extract',
+    // Owner decision pending: peptide_complex may belong to peptides, shea_butter to heavy_occlusives.
+    'peptide_complex',
+    'shea_butter',
+  ]);
   for (const name of names) {
-    if (['aqua', 'dimethicone', 'titanium_dioxide', 'zinc_oxide'].includes(name)) continue;
-    assert.equal(isIngredientId(toIngredientId(name)), true, name);
+    const resolved = isIngredientId(toIngredientId(name));
+    assert.equal(resolved, !noConcept.has(name), name);
   }
 });
 

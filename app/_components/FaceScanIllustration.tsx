@@ -46,9 +46,9 @@ export default function FaceScanIllustration() {
 
         <ellipse
           cx="203"
-          cy="152"
+          cy="147"
           rx="80"
-          ry="96"
+          ry="101"
           fill="none"
           stroke="#2dd4bf"
           strokeWidth="1.5"

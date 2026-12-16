@@ -44,8 +44,11 @@ export default function FaceScanIllustration() {
           </filter>
         </defs>
 
-        <path
-          d="M130 190c0-56 30-96 70-96s70 40 70 96c0 64-32 112-70 112s-70-48-70-112z"
+        <ellipse
+          cx="203"
+          cy="190"
+          rx="78"
+          ry="100"
           fill="none"
           stroke="#2dd4bf"
           strokeWidth="1.5"
@@ -57,6 +60,7 @@ export default function FaceScanIllustration() {
           className="transition-opacity duration-300 group-hover:[animation:scan-mesh_2s_ease-in-out_infinite]"
           opacity="0.75"
           filter="url(#glow)"
+          transform="translate(5, 12)"
         >
           <g stroke="#5eead4" strokeWidth="1">
             <path d="M160 170 172 184 184 172" fill="none" />

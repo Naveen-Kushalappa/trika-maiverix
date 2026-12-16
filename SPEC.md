@@ -280,6 +280,7 @@ Record where AI drove and where Maverix decided. One line per decision.
 | Code | Dark mode: inverted primary buttons (white on dark bg), tinted severity badges | Approved | System dark theme was broken without it |
 | Tests | `node:test` + `--experimental-transform-types`; zero new dependencies | Approved; T3 (bad photos) stays manual on Thursday | Node 22 ships the test runner; no framework needed for 12 assertions |
 | Code (B2) | `lib/ingredientMap.ts`: 34 ingredient IDs, name lookup with synonym table, look-for/avoid tables for the nine concerns, `lookFor()`/`avoid()`; 22 tests written first | Approved; lists marked unreviewed until BA/HR/PM verify them; `peptide_complex` and `shea_butter` synonyms left for the owners; ESLint now ignores `.claude/` and `aidlc/` so lint passes | One shared ingredient vocabulary lets B3 match catalogue names to the rules without silent misses |
+| Code (C3, C4) | `/recommendations` page with a budget selector (All, Budget, Mid, Premium), cards grouped by step, running on a mock `getRecommendations` built from real catalogue products; 14 tests written after the code | Page only, against a mock (picking rules B3 and route B4 stay with their owners); a step with no product in the tier shows "No product in this budget", and sunscreen falls back to the nearest tier with its real price band | The page can ship and be demoed before B3 and B4 exist, and swapping the mock for the real route changes one function |
 
 ## 16. Open decisions
 

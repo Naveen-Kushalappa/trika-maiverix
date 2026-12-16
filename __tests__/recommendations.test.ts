@@ -1,0 +1,113 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  BUDGET_OPTIONS,
+  DEFAULT_BUDGET,
+  EMPTY_STEP_NOTE,
+  MAX_PRODUCTS,
+  buildStepSections,
+  formatPrice,
+  needsDermatologistBanner,
+  outOfTierLabel,
+} from '../lib/recommendations.ts';
+import type { RecommendedProduct } from '../lib/recommendations.ts';
+import type { PriceTier, ProductStep } from '../lib/catalogue.ts';
+
+function product(id: string, step: ProductStep, tier: PriceTier = 'budget'): RecommendedProduct {
+  return {
+    id,
+    name: `Product ${id}`,
+    brand: 'Brand',
+    step,
+    price_inr: 400,
+    tier,
+    skin_types: ['normal'],
+    key_ingredients: ['glycerin'],
+    all_ingredients: ['aqua', 'glycerin'],
+    targets: ['dryness'],
+    fragrance_free: true,
+    why: 'Glycerin keeps skin moist.',
+  };
+}
+
+test('BUDGET_OPTIONS lists all, budget, mid, premium with the price bands (FR1.1)', () => {
+  assert.deepEqual(
+    BUDGET_OPTIONS.map((o) => o.value),
+    ['all', 'budget', 'mid', 'premium'],
+  );
+  assert.deepEqual(
+    BUDGET_OPTIONS.map((o) => o.label),
+    ['All', 'Budget', 'Mid', 'Premium'],
+  );
+  assert.deepEqual(
+    BUDGET_OPTIONS.slice(1).map((o) => o.band),
+    ['under ₹500', '₹500–1,500', 'above ₹1,500'],
+  );
+});
+
+test('DEFAULT_BUDGET is all (FR1.2)', () => {
+  assert.equal(DEFAULT_BUDGET, 'all');
+});
+
+test('buildStepSections groups by step in order with the right labels (FR2.1)', () => {
+  const sections = buildStepSections([
+    product('s', 'sunscreen'),
+    product('m', 'moisturiser'),
+    product('t', 'treatment'),
+    product('c', 'cleanser'),
+  ]);
+  assert.deepEqual(
+    sections.map((s) => s.step),
+    ['cleanser', 'treatment', 'moisturiser', 'sunscreen'],
+  );
+  assert.deepEqual(
+    sections.map((s) => s.label),
+    ['Cleanser', 'Treatment', 'Moisturiser', 'Sunscreen'],
+  );
+  assert.deepEqual(
+    sections.map((s) => s.products.map((p) => p.id)),
+    [['c'], ['t'], ['m'], ['s']],
+  );
+});
+
+test('buildStepSections keeps at most 6 products in total (FR2.2)', () => {
+  assert.equal(MAX_PRODUCTS, 6);
+  const many = [
+    product('c1', 'cleanser'),
+    product('c2', 'cleanser'),
+    product('t1', 'treatment'),
+    product('t2', 'treatment'),
+    product('m1', 'moisturiser'),
+    product('m2', 'moisturiser'),
+    product('s1', 'sunscreen'),
+    product('s2', 'sunscreen'),
+  ];
+  const shown = buildStepSections(many).flatMap((s) => s.products);
+  assert.equal(shown.length, 6);
+});
+
+test('a step with no product is marked empty, with the note text (FR4.1)', () => {
+  const sections = buildStepSections([product('c', 'cleanser'), product('s', 'sunscreen')]);
+  const byStep = Object.fromEntries(sections.map((s) => [s.step, s.empty]));
+  assert.deepEqual(byStep, { cleanser: false, treatment: true, moisturiser: true, sunscreen: false });
+  assert.equal(EMPTY_STEP_NOTE, 'No product in this budget');
+});
+
+test('outOfTierLabel names the real band of a product from another tier (FR4.3)', () => {
+  assert.equal(outOfTierLabel(product('s', 'sunscreen', 'mid'), 'premium'), 'Mid range (₹500–1,500)');
+  assert.equal(outOfTierLabel(product('s', 'sunscreen', 'budget'), 'mid'), 'Budget (under ₹500)');
+  assert.equal(outOfTierLabel(product('s', 'sunscreen', 'mid'), 'mid'), null);
+  assert.equal(outOfTierLabel(product('s', 'sunscreen', 'premium'), 'all'), null);
+});
+
+test('formatPrice shows rupees with a thousands separator (FR3.1)', () => {
+  assert.equal(formatPrice(349), '₹349');
+  assert.equal(formatPrice(1500), '₹1,500');
+});
+
+test('needsDermatologistBanner is true for referral_flag or a severe concern (FR6.1)', () => {
+  const mild = [{ severity: 'mild' }, { severity: 'moderate' }];
+  assert.equal(needsDermatologistBanner({ referral_flag: true, concerns: [] }), true);
+  assert.equal(needsDermatologistBanner({ referral_flag: false, concerns: [...mild, { severity: 'severe' }] }), true);
+  assert.equal(needsDermatologistBanner({ referral_flag: false, concerns: mild }), false);
+});

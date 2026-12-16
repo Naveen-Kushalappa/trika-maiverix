@@ -112,6 +112,15 @@ export default function ReportPage() {
           Daily Face gives cosmetic guidance, not a medical diagnosis.
         </p>
 
+        {/* Recommendations */}
+        <Link
+          href="/recommendations"
+          data-testid="recommendations-link"
+          className="flex h-11 w-full items-center justify-center rounded-full bg-brand text-sm font-medium text-brand-foreground transition-opacity hover:opacity-90"
+        >
+          See product recommendations
+        </Link>
+
         {/* Retake */}
         <Link
           href="/consent"

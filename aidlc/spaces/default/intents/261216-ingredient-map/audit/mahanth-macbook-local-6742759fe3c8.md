@@ -8342,3 +8342,2790 @@
 **Open Questions**: 750544e2, b017d578, 309a09fe
 
 ---
+
+## Subagent Completed
+**Timestamp**: 2026-12-16T07:12:06Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: unknown
+**Agent ID**: ae5fd73389c9adc6c
+**Message**: Carry on with u2
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-16T07:13:54Z
+**Event**: HUMAN_TURN
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Origin**: person
+**Source**: typed
+**Message Id**: f6ac31db
+**Open Questions**: 750544e2, b017d578, 309a09fe
+
+---
+
+## Unit Started
+**Timestamp**: 2026-12-16T07:14:00Z
+**Event**: UNIT_STARTED
+**Stage**: functional-design
+**Unit**: u2-concern-map
+**Run floor**: WORKFLOW_STARTED:2026-12-16T04:22:56Z#1
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T07:14:16Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/functional-design/functional-design-questions.md
+**Context**: construction > u2-concern-map > functional-design > functional-design-questions.md
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-16T07:14:17Z
+**Event**: DECISION_RECORDED
+**Stage**: functional-design
+**Decision**: Q1 how u2 imports the concern values
+**Options**: Value import,Type-only import
+**Unit**: u2-concern-map
+**Question Id**: 18cf9880
+**Question Type**: stage-question
+**Question Chat**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question Shows**: sha256:437960b3f3fcb980c8c09ba6168dfa1b272ad2d0f06579cefb0f21ae63317cc8
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-16T07:14:32Z
+**Event**: HUMAN_TURN
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Origin**: person
+**Source**: picker
+**Picked**: ["Value import"]
+**Message Id**: 3f75d983
+**Open Questions**: 750544e2, b017d578, 309a09fe, 18cf9880
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/functional-design/functional-design-questions.md","entries":{"Q1":"1d4dfec8b3200478","Consolidated Summary Confirmation":"27083e0822ed678b"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-16T07:14:32Z
+**Event**: QUESTION_REPLIED
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question**: [Developer] How should u2 import the nine concern values from lib/catalogue.ts?
+**Reply**: Value import
+**Options**: ["Value import","Type-only import"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-12-16T07:14:36Z
+**Event**: QUESTION_ANSWERED
+**Stage**: functional-design
+**Details**: Q1: Value import
+**Unit**: u2-concern-map
+**Person Reply**: Commit u1 first\nCarry on with u2\nValue import
+**Message Id**: 3f75d983
+**Message Ids**: 5b48e2b7,f6ac31db,3f75d983
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T07:14:37Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/functional-design/functional-design-questions.md
+**Context**: construction > u2-concern-map > functional-design > functional-design-questions.md
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-16T07:14:38Z
+**Event**: DECISION_RECORDED
+**Stage**: functional-design
+**Decision**: Does this all look correct before I generate the artifact?
+**Options**: Looks correct,Request changes
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/functional-design/functional-design-questions.md
+**Unit**: u2-concern-map
+**Question Id**: 1e53b089
+**Question Type**: summary-confirmation
+**Question Chat**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question Shows**: sha256:1af3253e9dbc67379599fab6c72665a7132d1311aa24606f1e7e17c6bf7cc43c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-16T07:14:58Z
+**Event**: HUMAN_TURN
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Origin**: person
+**Source**: picker
+**Picked**: ["Looks correct"]
+**Message Id**: 823f1740
+**Open Questions**: 750544e2, b017d578, 309a09fe, 18cf9880, 1e53b089
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/functional-design/functional-design-questions.md","entries":{"Q1":"1d4dfec8b3200478","Consolidated Summary Confirmation":"27083e0822ed678b"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-16T07:14:58Z
+**Event**: QUESTION_REPLIED
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question**: Does this all look correct before I generate the artifact?
+**Question Id**: 1e53b089
+**Reply**: Looks correct
+**Options**: ["Looks correct","Request changes"]
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T07:15:02Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/functional-design/functional-design-questions.md
+**Context**: construction > u2-concern-map > functional-design > functional-design-questions.md
+
+---
+
+## Summary Confirmation Recorded
+**Timestamp**: 2026-12-16T07:15:04Z
+**Event**: SUMMARY_CONFIRMATION_RECORDED
+**Stage**: functional-design
+**Details**: Looks correct
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/functional-design/functional-design-questions.md
+**Questions SHA-256**: 9015b5a0115a8971fd5c1ff01594a799f9cef6ae166a4049aa76041fb3131f09
+**Hash Scope**: confirmed-content-v2
+**Unit**: u2-concern-map
+**Message Id**: 823f1740
+**Person Reply**: Looks correct
+**Summary Authorization Id**: 47b044410e23ae2c08453c3c99bd8b111abac31fced83584702b7a65dbe049ed
+**Git Name**: Mahanth
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T07:15:17Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/functional-design/entities.md
+**Context**: construction > u2-concern-map > functional-design > entities.md
+**Summary Authorization Id**: 47b044410e23ae2c08453c3c99bd8b111abac31fced83584702b7a65dbe049ed
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T07:15:32Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/functional-design/rules.md
+**Context**: construction > u2-concern-map > functional-design > rules.md
+**Summary Authorization Id**: 47b044410e23ae2c08453c3c99bd8b111abac31fced83584702b7a65dbe049ed
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T07:15:41Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/functional-design/functional-spec.md
+**Context**: construction > u2-concern-map > functional-design > functional-spec.md
+**Summary Authorization Id**: 47b044410e23ae2c08453c3c99bd8b111abac31fced83584702b7a65dbe049ed
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T07:15:49Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/functional-design/traceability.json
+**Context**: construction > u2-concern-map > functional-design > traceability.json
+**Summary Authorization Id**: 47b044410e23ae2c08453c3c99bd8b111abac31fced83584702b7a65dbe049ed
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T07:15:50Z
+**Event**: SENSOR_FIRED
+**Fire id**: 92df25f5
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Unit**: u2-concern-map
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/functional-design/entities.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T07:15:50Z
+**Event**: SENSOR_PASSED
+**Fire id**: 92df25f5
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Unit**: u2-concern-map
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/functional-design/entities.md
+**Duration ms**: 93
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T07:15:50Z
+**Event**: SENSOR_FIRED
+**Fire id**: f09eb393
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Unit**: u2-concern-map
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/functional-design/rules.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T07:15:50Z
+**Event**: SENSOR_PASSED
+**Fire id**: f09eb393
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Unit**: u2-concern-map
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/functional-design/rules.md
+**Duration ms**: 93
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T07:15:50Z
+**Event**: SENSOR_FIRED
+**Fire id**: 8ac8044a
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Unit**: u2-concern-map
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/functional-design/functional-spec.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T07:15:50Z
+**Event**: SENSOR_PASSED
+**Fire id**: 8ac8044a
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Unit**: u2-concern-map
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/functional-design/functional-spec.md
+**Duration ms**: 92
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T07:15:50Z
+**Event**: SENSOR_FIRED
+**Fire id**: de58844d
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Unit**: u2-concern-map
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/functional-design/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T07:15:50Z
+**Event**: SENSOR_PASSED
+**Fire id**: de58844d
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Unit**: u2-concern-map
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/functional-design/traceability.json
+**Duration ms**: 94
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T07:15:51Z
+**Event**: SENSOR_FIRED
+**Fire id**: bde5a45d
+**Sensor ID**: upstream-coverage
+**Stage slug**: functional-design
+**Unit**: u2-concern-map
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/functional-design/entities.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T07:15:51Z
+**Event**: SENSOR_PASSED
+**Fire id**: bde5a45d
+**Sensor ID**: upstream-coverage
+**Stage slug**: functional-design
+**Unit**: u2-concern-map
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/functional-design/entities.md
+**Duration ms**: 92
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T07:15:51Z
+**Event**: SENSOR_FIRED
+**Fire id**: 63e2c0ec
+**Sensor ID**: traceability
+**Stage slug**: functional-design
+**Unit**: u2-concern-map
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/functional-design/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T07:15:51Z
+**Event**: SENSOR_PASSED
+**Fire id**: 63e2c0ec
+**Sensor ID**: traceability
+**Stage slug**: functional-design
+**Unit**: u2-concern-map
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/functional-design/traceability.json
+**Duration ms**: 99
+
+---
+
+## Review Requested
+**Timestamp**: 2026-12-16T07:15:51Z
+**Event**: REVIEW_REQUESTED
+**Stage**: functional-design
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Unit**: u2-concern-map
+**Iteration**: 1
+**Artifact Fingerprint**: sha256:6e7a842636f7cf65bf795955351efc7ac114ade5f26126fed91ad9c9e2ced94c
+**Request Id**: review:348464af095c8bb99bc1045599c843fb
+**Review File**: .aidlc-engine/reviews/functional-design/units/u2-concern-map/6c6a6ef694bc865a/1.348464af095c8bb99bc1045599c843fb.review.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T07:15:56Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/.aidlc-engine/reviewer-dispatch.json
+**Context**: .aidlc-engine > reviewer-dispatch.json
+
+---
+
+## Subagent Dispatched
+**Timestamp**: 2026-12-16T07:16:02Z
+**Event**: SUBAGENT_DISPATCHED
+**Agent Type**: aidlc-architecture-reviewer-agent
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-12-16T07:16:05Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: reviewer-scope
+**Authority**: instruction
+**Grant**: none
+**Actor**: subagent
+**Stage**: functional-design
+**Tool**: Bash
+**Details**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map (unit u2-concern-map)
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T07:16:37Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/.aidlc-engine/reviews/functional-design/units/u2-concern-map/6c6a6ef694bc865a/1.348464af095c8bb99bc1045599c843fb.review.md
+**Context**: .aidlc-engine > reviews > functional-design > units > u2-concern-map > 6c6a6ef694bc865a > 1.348464af095c8bb99bc1045599c843fb.review.md
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-16T07:16:44Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: aidlc-architecture-reviewer-agent
+**Agent ID**: a2d113555ee339f3d
+**Message**: **Reviewer:** aidlc-architecture-reviewer-agent\n\n**Verdict: READY.** I wrote the review to `<project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/.aidlc-engi
+**Review File Digest**: .aidlc-engine/reviews/functional-design/units/u2-concern-map/6c6a6ef694bc865a/1.348464af095c8bb99bc1045599c843fb.review.md=983fb45e98ad7ac7ba21bbbde18737b81945ec2dfd8e7ae5959a97f16be04b83
+
+---
+
+## Host Turn
+**Timestamp**: 2026-12-16T07:16:46Z
+**Event**: HOST_TURN
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Origin**: host
+**Reason**: claude task notification
+**Source**: template
+
+---
+
+## Review Completed
+**Timestamp**: 2026-12-16T07:16:51Z
+**Event**: REVIEW_COMPLETED
+**Stage**: functional-design
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Unit**: u2-concern-map
+**Iteration**: 1
+**Verdict**: READY
+**Review Verdict Dictated**: no
+**Request Fingerprint**: sha256:6e7a842636f7cf65bf795955351efc7ac114ade5f26126fed91ad9c9e2ced94c
+**Artifact Fingerprint**: sha256:6e7a842636f7cf65bf795955351efc7ac114ade5f26126fed91ad9c9e2ced94c
+**Request Id**: review:348464af095c8bb99bc1045599c843fb
+**Review Record**: .aidlc-engine/reviews/functional-design/units/u2-concern-map/6c6a6ef694bc865a/1.json
+**Review Record Digest**: sha256:1b839a6b2a2740cb2ac0b7d811aa0af37d7802745038cb7b087d6517dfe58be2
+
+---
+
+## Unit Completed
+**Timestamp**: 2026-12-16T07:16:51Z
+**Event**: UNIT_COMPLETED
+**Stage**: functional-design
+**Unit**: u2-concern-map
+**Run floor**: WORKFLOW_STARTED:2026-12-16T04:22:56Z#1
+
+---
+
+## Unit Started
+**Timestamp**: 2026-12-16T07:16:58Z
+**Event**: UNIT_STARTED
+**Stage**: nfr-requirements
+**Unit**: u2-concern-map
+**Run floor**: WORKFLOW_STARTED:2026-12-16T04:22:56Z#1
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T07:17:00Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-requirements/nfr-requirements-questions.md
+**Context**: construction > u2-concern-map > nfr-requirements > nfr-requirements-questions.md
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-16T07:17:00Z
+**Event**: DECISION_RECORDED
+**Stage**: nfr-requirements
+**Decision**: Q1 non-array input to lookFor and avoid
+**Options**: Treat as empty,TypeScript only
+**Unit**: u2-concern-map
+**Question Id**: b319c550
+**Question Type**: stage-question
+**Question Chat**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question Shows**: sha256:90f7dfb39c1d8e40e1a08c88f3bb0eb73448c53c8a6a1eb16955545ab36cbf55
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-16T07:17:22Z
+**Event**: HUMAN_TURN
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Origin**: person
+**Source**: picker
+**Picked**: ["Treat as empty"]
+**Message Id**: 77382c18
+**Open Questions**: 750544e2, b017d578, 309a09fe, 18cf9880, b319c550
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-requirements/nfr-requirements-questions.md","entries":{"Q1":"c8e3280931dfff58","Consolidated Summary Confirmation":"27083e0822ed678b"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-16T07:17:23Z
+**Event**: QUESTION_REPLIED
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question**: [Developer] What should lookFor and avoid do with a non-array argument at run time (for example undefined from parsed model output)?
+**Reply**: Treat as empty
+**Options**: ["Treat as empty","TypeScript only"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-12-16T07:17:27Z
+**Event**: QUESTION_ANSWERED
+**Stage**: nfr-requirements
+**Details**: Q1: Treat as empty
+**Unit**: u2-concern-map
+**Person Reply**: Treat as empty
+**Message Id**: 77382c18
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T07:17:28Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-requirements/nfr-requirements-questions.md
+**Context**: construction > u2-concern-map > nfr-requirements > nfr-requirements-questions.md
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-16T07:17:29Z
+**Event**: DECISION_RECORDED
+**Stage**: nfr-requirements
+**Decision**: Does this all look correct before I generate the artifact?
+**Options**: Looks correct,Request changes
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-requirements/nfr-requirements-questions.md
+**Unit**: u2-concern-map
+**Question Id**: 7ca2aafc
+**Question Type**: summary-confirmation
+**Question Chat**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question Shows**: sha256:1af3253e9dbc67379599fab6c72665a7132d1311aa24606f1e7e17c6bf7cc43c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-16T07:17:58Z
+**Event**: HUMAN_TURN
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Origin**: person
+**Source**: picker
+**Picked**: ["Looks correct"]
+**Message Id**: 2765de0a
+**Open Questions**: 750544e2, b017d578, 309a09fe, 18cf9880, b319c550, 7ca2aafc
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-requirements/nfr-requirements-questions.md","entries":{"Q1":"c8e3280931dfff58","Consolidated Summary Confirmation":"27083e0822ed678b"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-16T07:17:59Z
+**Event**: QUESTION_REPLIED
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question**: Does this all look correct before I generate the artifact?
+**Question Id**: 7ca2aafc
+**Reply**: Looks correct
+**Options**: ["Looks correct","Request changes"]
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T07:18:04Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-requirements/nfr-requirements-questions.md
+**Context**: construction > u2-concern-map > nfr-requirements > nfr-requirements-questions.md
+
+---
+
+## Summary Confirmation Recorded
+**Timestamp**: 2026-12-16T07:18:05Z
+**Event**: SUMMARY_CONFIRMATION_RECORDED
+**Stage**: nfr-requirements
+**Details**: Looks correct
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-requirements/nfr-requirements-questions.md
+**Questions SHA-256**: 97aa3888e2a704933532b6691d252252cdb8fa64d7739a64640b6b2f1410e727
+**Hash Scope**: confirmed-content-v2
+**Unit**: u2-concern-map
+**Message Id**: 2765de0a
+**Person Reply**: Looks correct
+**Summary Authorization Id**: 869f005214af4dfb28c2b68ded70575c7277687c7665121fdb0de19e8843fe3a
+**Git Name**: Mahanth
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T07:18:12Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-requirements/security-requirements.md
+**Context**: construction > u2-concern-map > nfr-requirements > security-requirements.md
+**Summary Authorization Id**: 869f005214af4dfb28c2b68ded70575c7277687c7665121fdb0de19e8843fe3a
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T07:18:17Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-requirements/tech-stack-decisions.md
+**Context**: construction > u2-concern-map > nfr-requirements > tech-stack-decisions.md
+**Summary Authorization Id**: 869f005214af4dfb28c2b68ded70575c7277687c7665121fdb0de19e8843fe3a
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T07:18:19Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-requirements/traceability.json
+**Context**: construction > u2-concern-map > nfr-requirements > traceability.json
+**Summary Authorization Id**: 869f005214af4dfb28c2b68ded70575c7277687c7665121fdb0de19e8843fe3a
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T07:18:20Z
+**Event**: SENSOR_FIRED
+**Fire id**: eddfe695
+**Sensor ID**: required-sections
+**Stage slug**: nfr-requirements
+**Unit**: u2-concern-map
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-requirements/security-requirements.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T07:18:20Z
+**Event**: SENSOR_PASSED
+**Fire id**: eddfe695
+**Sensor ID**: required-sections
+**Stage slug**: nfr-requirements
+**Unit**: u2-concern-map
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-requirements/security-requirements.md
+**Duration ms**: 99
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T07:18:20Z
+**Event**: SENSOR_FIRED
+**Fire id**: 508d0d65
+**Sensor ID**: required-sections
+**Stage slug**: nfr-requirements
+**Unit**: u2-concern-map
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-requirements/tech-stack-decisions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T07:18:20Z
+**Event**: SENSOR_PASSED
+**Fire id**: 508d0d65
+**Sensor ID**: required-sections
+**Stage slug**: nfr-requirements
+**Unit**: u2-concern-map
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-requirements/tech-stack-decisions.md
+**Duration ms**: 93
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T07:18:20Z
+**Event**: SENSOR_FIRED
+**Fire id**: 8b89ffc3
+**Sensor ID**: required-sections
+**Stage slug**: nfr-requirements
+**Unit**: u2-concern-map
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-requirements/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T07:18:21Z
+**Event**: SENSOR_PASSED
+**Fire id**: 8b89ffc3
+**Sensor ID**: required-sections
+**Stage slug**: nfr-requirements
+**Unit**: u2-concern-map
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-requirements/traceability.json
+**Duration ms**: 95
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T07:18:21Z
+**Event**: SENSOR_FIRED
+**Fire id**: 0c2a950b
+**Sensor ID**: upstream-coverage
+**Stage slug**: nfr-requirements
+**Unit**: u2-concern-map
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-requirements/security-requirements.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T07:18:21Z
+**Event**: SENSOR_PASSED
+**Fire id**: 0c2a950b
+**Sensor ID**: upstream-coverage
+**Stage slug**: nfr-requirements
+**Unit**: u2-concern-map
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-requirements/security-requirements.md
+**Duration ms**: 94
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T07:18:21Z
+**Event**: SENSOR_FIRED
+**Fire id**: ad3d5ddd
+**Sensor ID**: traceability
+**Stage slug**: nfr-requirements
+**Unit**: u2-concern-map
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-requirements/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T07:18:21Z
+**Event**: SENSOR_PASSED
+**Fire id**: ad3d5ddd
+**Sensor ID**: traceability
+**Stage slug**: nfr-requirements
+**Unit**: u2-concern-map
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-requirements/traceability.json
+**Duration ms**: 96
+
+---
+
+## Review Requested
+**Timestamp**: 2026-12-16T07:18:21Z
+**Event**: REVIEW_REQUESTED
+**Stage**: nfr-requirements
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Unit**: u2-concern-map
+**Iteration**: 1
+**Artifact Fingerprint**: sha256:883b71eed102814410df23f44d8d8cd1bbfad7c7020c33bee4a146fa51c92f13
+**Request Id**: review:659dd1b5ec1abe4074753df69e269934
+**Review File**: .aidlc-engine/reviews/nfr-requirements/units/u2-concern-map/6c6a6ef694bc865a/1.659dd1b5ec1abe4074753df69e269934.review.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T07:18:26Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/.aidlc-engine/reviewer-dispatch.json
+**Context**: .aidlc-engine > reviewer-dispatch.json
+
+---
+
+## Subagent Dispatched
+**Timestamp**: 2026-12-16T07:18:31Z
+**Event**: SUBAGENT_DISPATCHED
+**Agent Type**: aidlc-architecture-reviewer-agent
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-12-16T07:18:45Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: reviewer-scope
+**Authority**: instruction
+**Grant**: none
+**Actor**: subagent
+**Stage**: nfr-requirements
+**Tool**: Bash
+**Details**: <project-dir> (unit u2-concern-map)
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T07:18:58Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/.aidlc-engine/reviews/nfr-requirements/units/u2-concern-map/6c6a6ef694bc865a/1.659dd1b5ec1abe4074753df69e269934.review.md
+**Context**: .aidlc-engine > reviews > nfr-requirements > units > u2-concern-map > 6c6a6ef694bc865a > 1.659dd1b5ec1abe4074753df69e269934.review.md
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-16T07:19:03Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: aidlc-architecture-reviewer-agent
+**Agent ID**: a03a96037109adfc3
+**Message**: **Reviewer:** aidlc-architecture-reviewer-agent\n\n**Verdict:** READY, with three Minor findings and no Critical or Major ones. The review file is written at `/Users/mahanthtrika/code/trika/trika-maiver
+**Review File Digest**: .aidlc-engine/reviews/nfr-requirements/units/u2-concern-map/6c6a6ef694bc865a/1.659dd1b5ec1abe4074753df69e269934.review.md=9d0b3c7ebd6f9802fab56df68ffe7097b7b7489f3c59e1b05b1f41a8e57a31c1
+
+---
+
+## Host Turn
+**Timestamp**: 2026-12-16T07:19:04Z
+**Event**: HOST_TURN
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Origin**: host
+**Reason**: claude task notification
+**Source**: template
+
+---
+
+## Review Completed
+**Timestamp**: 2026-12-16T07:19:10Z
+**Event**: REVIEW_COMPLETED
+**Stage**: nfr-requirements
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Unit**: u2-concern-map
+**Iteration**: 1
+**Verdict**: READY
+**Review Verdict Dictated**: no
+**Request Fingerprint**: sha256:883b71eed102814410df23f44d8d8cd1bbfad7c7020c33bee4a146fa51c92f13
+**Artifact Fingerprint**: sha256:883b71eed102814410df23f44d8d8cd1bbfad7c7020c33bee4a146fa51c92f13
+**Request Id**: review:659dd1b5ec1abe4074753df69e269934
+**Review Record**: .aidlc-engine/reviews/nfr-requirements/units/u2-concern-map/6c6a6ef694bc865a/1.json
+**Review Record Digest**: sha256:9101e0198b6b2375d9c93d4f5abd7e5de17fbadf2c4b23b3493456a38aaab42f
+
+---
+
+## Unit Completed
+**Timestamp**: 2026-12-16T07:19:10Z
+**Event**: UNIT_COMPLETED
+**Stage**: nfr-requirements
+**Unit**: u2-concern-map
+**Run floor**: WORKFLOW_STARTED:2026-12-16T04:22:56Z#1
+
+---
+
+## Unit Started
+**Timestamp**: 2026-12-16T07:19:12Z
+**Event**: UNIT_STARTED
+**Stage**: nfr-design
+**Unit**: u2-concern-map
+**Run floor**: WORKFLOW_STARTED:2026-12-16T04:22:56Z#1
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T07:19:21Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-design/nfr-design-questions.md
+**Context**: construction > u2-concern-map > nfr-design > nfr-design-questions.md
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-16T07:19:22Z
+**Event**: DECISION_RECORDED
+**Stage**: nfr-design
+**Decision**: Q1 sort order of returned IDs
+**Options**: Code-unit order,Locale-aware order
+**Unit**: u2-concern-map
+**Question Id**: 2ebfb0b3
+**Question Type**: stage-question
+**Question Chat**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question Shows**: sha256:39049bfde52afd4863a015103f93a0b6961191c2f1a81cdd3899a07948317b61
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-16T07:19:44Z
+**Event**: HUMAN_TURN
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Origin**: person
+**Source**: picker
+**Picked**: ["Code-unit order"]
+**Message Id**: 6ba946da
+**Open Questions**: 750544e2, b017d578, 309a09fe, 18cf9880, b319c550, 2ebfb0b3
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-design/nfr-design-questions.md","entries":{"Q1":"bf91397dab75a258","Consolidated Summary Confirmation":"27083e0822ed678b"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-16T07:19:45Z
+**Event**: QUESTION_REPLIED
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question**: [Developer] How should the returned ingredient IDs be sorted?
+**Reply**: Code-unit order
+**Options**: ["Code-unit order","Locale-aware order"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-12-16T07:19:50Z
+**Event**: QUESTION_ANSWERED
+**Stage**: nfr-design
+**Details**: Q1: Code-unit order
+**Unit**: u2-concern-map
+**Person Reply**: Code-unit order
+**Message Id**: 6ba946da
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T07:19:50Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-design/nfr-design-questions.md
+**Context**: construction > u2-concern-map > nfr-design > nfr-design-questions.md
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-16T07:19:52Z
+**Event**: DECISION_RECORDED
+**Stage**: nfr-design
+**Decision**: Does this all look correct before I generate the artifact?
+**Options**: Looks correct,Request changes
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-design/nfr-design-questions.md
+**Unit**: u2-concern-map
+**Question Id**: f90dd26f
+**Question Type**: summary-confirmation
+**Question Chat**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question Shows**: sha256:1af3253e9dbc67379599fab6c72665a7132d1311aa24606f1e7e17c6bf7cc43c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-16T07:20:18Z
+**Event**: HUMAN_TURN
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Origin**: person
+**Source**: picker
+**Picked**: ["Looks correct"]
+**Message Id**: 87b84bb7
+**Open Questions**: 750544e2, b017d578, 309a09fe, 18cf9880, b319c550, 2ebfb0b3, f90dd26f
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-design/nfr-design-questions.md","entries":{"Q1":"bf91397dab75a258","Consolidated Summary Confirmation":"27083e0822ed678b"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-16T07:20:18Z
+**Event**: QUESTION_REPLIED
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question**: Does this all look correct before I generate the artifact?
+**Question Id**: f90dd26f
+**Reply**: Looks correct
+**Options**: ["Looks correct","Request changes"]
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T07:20:23Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-design/nfr-design-questions.md
+**Context**: construction > u2-concern-map > nfr-design > nfr-design-questions.md
+
+---
+
+## Summary Confirmation Recorded
+**Timestamp**: 2026-12-16T07:20:24Z
+**Event**: SUMMARY_CONFIRMATION_RECORDED
+**Stage**: nfr-design
+**Details**: Looks correct
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-design/nfr-design-questions.md
+**Questions SHA-256**: bc64a03ff286b865e2e1b5ca7d6cc48a2c55fba6aa98abf4d24a9a1d092a1263
+**Hash Scope**: confirmed-content-v2
+**Unit**: u2-concern-map
+**Message Id**: 87b84bb7
+**Person Reply**: Looks correct
+**Summary Authorization Id**: 3f2dff92562200c395c127bcf9527098686b006d7c13406e9a46da95bfba7066
+**Git Name**: Mahanth
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T07:20:32Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-design/security-design.md
+**Context**: construction > u2-concern-map > nfr-design > security-design.md
+**Summary Authorization Id**: 3f2dff92562200c395c127bcf9527098686b006d7c13406e9a46da95bfba7066
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T07:20:36Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-design/logical-components.md
+**Context**: construction > u2-concern-map > nfr-design > logical-components.md
+**Summary Authorization Id**: 3f2dff92562200c395c127bcf9527098686b006d7c13406e9a46da95bfba7066
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T07:20:40Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-design/traceability.json
+**Context**: construction > u2-concern-map > nfr-design > traceability.json
+**Summary Authorization Id**: 3f2dff92562200c395c127bcf9527098686b006d7c13406e9a46da95bfba7066
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T07:20:41Z
+**Event**: SENSOR_FIRED
+**Fire id**: c2bf106f
+**Sensor ID**: required-sections
+**Stage slug**: nfr-design
+**Unit**: u2-concern-map
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-design/security-design.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T07:20:41Z
+**Event**: SENSOR_PASSED
+**Fire id**: c2bf106f
+**Sensor ID**: required-sections
+**Stage slug**: nfr-design
+**Unit**: u2-concern-map
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-design/security-design.md
+**Duration ms**: 99
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T07:20:41Z
+**Event**: SENSOR_FIRED
+**Fire id**: 4c0274eb
+**Sensor ID**: required-sections
+**Stage slug**: nfr-design
+**Unit**: u2-concern-map
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-design/logical-components.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T07:20:41Z
+**Event**: SENSOR_PASSED
+**Fire id**: 4c0274eb
+**Sensor ID**: required-sections
+**Stage slug**: nfr-design
+**Unit**: u2-concern-map
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-design/logical-components.md
+**Duration ms**: 97
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T07:20:41Z
+**Event**: SENSOR_FIRED
+**Fire id**: fd52fb44
+**Sensor ID**: required-sections
+**Stage slug**: nfr-design
+**Unit**: u2-concern-map
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-design/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T07:20:42Z
+**Event**: SENSOR_PASSED
+**Fire id**: fd52fb44
+**Sensor ID**: required-sections
+**Stage slug**: nfr-design
+**Unit**: u2-concern-map
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-design/traceability.json
+**Duration ms**: 109
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T07:20:42Z
+**Event**: SENSOR_FIRED
+**Fire id**: fb6f28bf
+**Sensor ID**: upstream-coverage
+**Stage slug**: nfr-design
+**Unit**: u2-concern-map
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-design/security-design.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T07:20:42Z
+**Event**: SENSOR_PASSED
+**Fire id**: fb6f28bf
+**Sensor ID**: upstream-coverage
+**Stage slug**: nfr-design
+**Unit**: u2-concern-map
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-design/security-design.md
+**Duration ms**: 97
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T07:20:42Z
+**Event**: SENSOR_FIRED
+**Fire id**: e6d8b877
+**Sensor ID**: traceability
+**Stage slug**: nfr-design
+**Unit**: u2-concern-map
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-design/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T07:20:42Z
+**Event**: SENSOR_PASSED
+**Fire id**: e6d8b877
+**Sensor ID**: traceability
+**Stage slug**: nfr-design
+**Unit**: u2-concern-map
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-design/traceability.json
+**Duration ms**: 103
+
+---
+
+## Review Requested
+**Timestamp**: 2026-12-16T07:20:42Z
+**Event**: REVIEW_REQUESTED
+**Stage**: nfr-design
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Unit**: u2-concern-map
+**Iteration**: 1
+**Artifact Fingerprint**: sha256:faa7d83cd92d436ae901b3e056b44d33c66d9e5def0464f46718d7192a87ab58
+**Request Id**: review:0d8253f018fb2057d3a557b99d982121
+**Review File**: .aidlc-engine/reviews/nfr-design/units/u2-concern-map/6c6a6ef694bc865a/1.0d8253f018fb2057d3a557b99d982121.review.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T07:20:47Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/.aidlc-engine/reviewer-dispatch.json
+**Context**: .aidlc-engine > reviewer-dispatch.json
+
+---
+
+## Subagent Dispatched
+**Timestamp**: 2026-12-16T07:20:52Z
+**Event**: SUBAGENT_DISPATCHED
+**Agent Type**: aidlc-architecture-reviewer-agent
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T07:21:19Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/.aidlc-engine/reviews/nfr-design/units/u2-concern-map/6c6a6ef694bc865a/1.0d8253f018fb2057d3a557b99d982121.review.md
+**Context**: .aidlc-engine > reviews > nfr-design > units > u2-concern-map > 6c6a6ef694bc865a > 1.0d8253f018fb2057d3a557b99d982121.review.md
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-16T07:21:23Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: aidlc-architecture-reviewer-agent
+**Agent ID**: a4d912f4f1cf5b70e
+**Message**: **Reviewer:** aidlc-architecture-reviewer-agent\n\n**Verdict:** READY. I wrote the review to `<project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/.aidlc-engi
+**Review File Digest**: .aidlc-engine/reviews/nfr-design/units/u2-concern-map/6c6a6ef694bc865a/1.0d8253f018fb2057d3a557b99d982121.review.md=cdfb09c3fc7f8a92a286bb70e3703bdcb5b26fd2c60301eb493b5862d78f7051
+
+---
+
+## Host Turn
+**Timestamp**: 2026-12-16T07:21:25Z
+**Event**: HOST_TURN
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Origin**: host
+**Reason**: claude task notification
+**Source**: template
+
+---
+
+## Review Completed
+**Timestamp**: 2026-12-16T07:21:30Z
+**Event**: REVIEW_COMPLETED
+**Stage**: nfr-design
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Unit**: u2-concern-map
+**Iteration**: 1
+**Verdict**: READY
+**Review Verdict Dictated**: no
+**Request Fingerprint**: sha256:faa7d83cd92d436ae901b3e056b44d33c66d9e5def0464f46718d7192a87ab58
+**Artifact Fingerprint**: sha256:faa7d83cd92d436ae901b3e056b44d33c66d9e5def0464f46718d7192a87ab58
+**Request Id**: review:0d8253f018fb2057d3a557b99d982121
+**Review Record**: .aidlc-engine/reviews/nfr-design/units/u2-concern-map/6c6a6ef694bc865a/1.json
+**Review Record Digest**: sha256:0a54f0f44a50ddd1be77dfbfa70b102fc6621b4d24a7c8433ba96257938ad824
+
+---
+
+## Unit Completed
+**Timestamp**: 2026-12-16T07:21:30Z
+**Event**: UNIT_COMPLETED
+**Stage**: nfr-design
+**Unit**: u2-concern-map
+**Run floor**: WORKFLOW_STARTED:2026-12-16T04:22:56Z#1
+
+---
+
+## Unit Skipped
+**Timestamp**: 2026-12-16T07:21:31Z
+**Event**: UNIT_SKIPPED
+**Stage**: infrastructure-design
+**Unit**: u2-concern-map
+**Reason**: u2-concern-map is a pure library inside the existing Next.js app: it adds no cloud resources, deployment change or pipeline step, and the team has not yet settled CI or deployment
+**Run floor**: WORKFLOW_STARTED:2026-12-16T04:22:56Z#1
+
+---
+
+## Stage Skip
+**Timestamp**: 2026-12-16T07:21:31Z
+**Event**: STAGE_SKIPPED
+**Stage**: infrastructure-design
+**Reason**: No unit needs this stage; the last, "u2-concern-map", was skipped: u2-concern-map is a pure library inside the existing Next.js app: it adds no cloud resources, deployment change or pipeline step, and the team has not yet settled CI or deployment
+**Skip Kind**: conditional-runtime
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T07:21:51Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/code-generation/code-generation-plan.md
+**Context**: construction > u2-concern-map > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T07:21:53Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/code-generation/unit-test-instructions.md
+**Context**: construction > u2-concern-map > code-generation > unit-test-instructions.md
+
+---
+
+## Unit Started
+**Timestamp**: 2026-12-16T07:21:55Z
+**Event**: UNIT_STARTED
+**Stage**: code-generation
+**Unit**: u2-concern-map
+**Run floor**: WORKFLOW_STARTED:2026-12-16T04:22:56Z#1
+
+---
+
+## Question Asked
+**Timestamp**: 2026-12-16T07:21:58Z
+**Event**: QUESTION_ASKED
+**Question Id**: 5e2629dd
+**Question Type**: plan-approval
+**Question Chat**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question Shows**: sha256:a8fb3877c39b4f268a1289a5832590f1a45e7959c4f6f08686f7b9fb1b7868e8
+**Stage**: code-generation
+**Unit**: u2-concern-map
+**Ask Id**: 45965d05939b54024de4088dfe74f86f
+**Options**: ["Approve Plan","Request Changes","I'll edit the files"]
+**Question Text SHA-256**: 413b09186fd8eb0d2d01c872e51ea8f8ab2b070e972d4cd4ce747384e3d0eb8c
+**Questions File**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/code-generation/code-generation-questions.md
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-16T07:22:20Z
+**Event**: HUMAN_TURN
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Origin**: person
+**Source**: picker
+**Picked**: ["Approve Plan"]
+**Message Id**: 8cec1199
+**Open Questions**: 750544e2, b017d578, 309a09fe, 18cf9880, b319c550, 2ebfb0b3, 5e2629dd
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/code-generation/code-generation-questions.md","entries":{"Plan Approval":"4dd993379580dfdb"}}
+
+---
+
+## Plan Approval Recorded
+**Timestamp**: 2026-12-16T07:22:21Z
+**Event**: PLAN_APPROVAL_RECORDED
+**Stage**: code-generation
+**Details**: Approve Plan
+**Checkpoint**: plan-approval
+**Plan Target**: unit:u2-concern-map
+**Intent**: 01a27d16-cf99-7256-a90e-2668a378f6e8
+**Directive Epoch**: sha256:5c33beccbf12ee60a469a8fd5fe37fc57417b30b75df12f627cef000b4523544
+**Run floor**: WORKFLOW_STARTED:2026-12-16T04:22:56Z#1
+**Approval Fingerprint**: sha256:v3:e319f79fa2459f9d3dbee7aa566eac2acf84389e14799541abff36b9dcc77b88
+**Questions File**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/code-generation/code-generation-questions.md
+**Questions SHA-256**: 3cd3226ccc8766c3c1817a96a14608afe938e116a051e16459c701f234dffa69
+**Prompt SHA-256**: 429ccdec4b1902ce89712a96180e1f2325fdb219753d3722d14e7f0f4ce2c0c0
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Asked By**: engine
+**Person Reply**: Approve Plan
+**Message Id**: 8cec1199
+**Unit**: u2-concern-map
+**Git Name**: Mahanth
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-16T07:22:21Z
+**Event**: QUESTION_REPLIED
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question**: Approve the code plan for u2-concern-map?
+**Reply**: Approve Plan
+**Options**: ["Approve Plan","Request Changes","I'll edit the files"]
+
+---
+
+## Subagent Dispatched
+**Timestamp**: 2026-12-16T07:22:42Z
+**Event**: SUBAGENT_DISPATCHED
+**Agent Type**: aidlc-developer-agent
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-16T07:22:56Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: unknown
+**Agent ID**: a5fc990286494dc5b
+**Message**: Carry on
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-16T07:24:12Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: aidlc-developer-agent
+**Agent ID**: aedcd0d03956d5873
+**Message**: u2 is built to the approved plan, and `npm test`, `npm run lint` and `npm run build` all pass.\n\n**Files changed**\n- `<project-dir>/__tests__/ingredientMap.test.ts`: 10 
+
+---
+
+## Host Turn
+**Timestamp**: 2026-12-16T07:24:12Z
+**Event**: HOST_TURN
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Origin**: host
+**Reason**: claude task notification
+**Source**: template
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T07:24:27Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/code-generation/source-manifest.json
+**Context**: construction > u2-concern-map > code-generation > source-manifest.json
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T07:24:31Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/code-generation/code-summary.md
+**Context**: construction > u2-concern-map > code-generation > code-summary.md
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T07:24:32Z
+**Event**: SENSOR_FIRED
+**Fire id**: e2138070
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Unit**: u2-concern-map
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/code-generation/code-generation-plan.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T07:24:32Z
+**Event**: SENSOR_PASSED
+**Fire id**: e2138070
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Unit**: u2-concern-map
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/code-generation/code-generation-plan.md
+**Duration ms**: 98
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T07:24:32Z
+**Event**: SENSOR_FIRED
+**Fire id**: 304e3e23
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Unit**: u2-concern-map
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/code-generation/unit-test-instructions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T07:24:33Z
+**Event**: SENSOR_PASSED
+**Fire id**: 304e3e23
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Unit**: u2-concern-map
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/code-generation/unit-test-instructions.md
+**Duration ms**: 100
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T07:24:33Z
+**Event**: SENSOR_FIRED
+**Fire id**: 7a6cc1fa
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Unit**: u2-concern-map
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/code-generation/code-summary.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T07:24:33Z
+**Event**: SENSOR_PASSED
+**Fire id**: 7a6cc1fa
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Unit**: u2-concern-map
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/code-generation/code-summary.md
+**Duration ms**: 122
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T07:24:33Z
+**Event**: SENSOR_FIRED
+**Fire id**: 02bc4400
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Unit**: u2-concern-map
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/code-generation/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T07:24:33Z
+**Event**: SENSOR_PASSED
+**Fire id**: 02bc4400
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Unit**: u2-concern-map
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/code-generation/traceability.json
+**Duration ms**: 99
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T07:24:33Z
+**Event**: SENSOR_FIRED
+**Fire id**: 3bd88347
+**Sensor ID**: traceability
+**Stage slug**: code-generation
+**Unit**: u2-concern-map
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/code-generation/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T07:24:33Z
+**Event**: SENSOR_PASSED
+**Fire id**: 3bd88347
+**Sensor ID**: traceability
+**Stage slug**: code-generation
+**Unit**: u2-concern-map
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/code-generation/traceability.json
+**Duration ms**: 102
+
+---
+
+## Change Accepted
+**Timestamp**: 2026-12-16T07:24:33Z
+**Event**: CHANGE_ACCEPTED
+**Stage**: code-generation
+**Unit**: u1-ingredient-vocabulary
+**Checkpoint**: review-receipt
+**Changed**: __tests__/ingredientMap.test.ts, app/report/page.tsx, app/upload/guide/page.tsx, eslint.config.mjs, lib/ingredientMap.ts
+**Recorded**: sha256:d6b4276613ad0e2f93a93ba997103fae3f0183285fcdd29218ce25d6766a6b53
+**Current**: sha256:fcd014e097b2fbe1517826e03c4891b285cb45a2b0dd000c74d3ac27619b524c
+**Details**: The ingredient vocabulary Unit's list of files changed after it was reviewed; carrying on.
+
+---
+
+## Review Requested
+**Timestamp**: 2026-12-16T07:24:33Z
+**Event**: REVIEW_REQUESTED
+**Stage**: code-generation
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Unit**: u2-concern-map
+**Iteration**: 1
+**Artifact Fingerprint**: sha256:5afc7c58c57598cdb90d5209948277e73c1fb471d0c7d73dd7ba01bd5ae074ce
+**Request Id**: review:30cc0f5967f594ab491c75d6f0019988
+**Source Fingerprint**: 92ca70a6d5a9838e082d131a9f0e2555e8c9049f75cf6bd3c4426944995d5d79
+**Unit Source Fingerprint**: sha256:8730fd108a81ba8ec5ee39fad801c807f8ede66ba3b926f860ea16e8eb631ba3
+**Review File**: .aidlc-engine/reviews/code-generation/units/u2-concern-map/6c6a6ef694bc865a/1.30cc0f5967f594ab491c75d6f0019988.review.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T07:24:40Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/.aidlc-engine/reviewer-dispatch.json
+**Context**: .aidlc-engine > reviewer-dispatch.json
+
+---
+
+## Subagent Dispatched
+**Timestamp**: 2026-12-16T07:24:48Z
+**Event**: SUBAGENT_DISPATCHED
+**Agent Type**: aidlc-architecture-reviewer-agent
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T07:25:46Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/.aidlc-engine/reviews/code-generation/units/u2-concern-map/6c6a6ef694bc865a/1.30cc0f5967f594ab491c75d6f0019988.review.md
+**Context**: .aidlc-engine > reviews > code-generation > units > u2-concern-map > 6c6a6ef694bc865a > 1.30cc0f5967f594ab491c75d6f0019988.review.md
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-16T07:25:53Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: aidlc-architecture-reviewer-agent
+**Agent ID**: ae9267c6b806cf984
+**Message**: **Reviewer:** aidlc-architecture-reviewer-agent\n\n**Verdict: READY.** The review file is written and confirmed to exist at `<project-dir>/aidlc/spaces/default/intents/26
+**Review File Digest**: .aidlc-engine/reviews/code-generation/units/u2-concern-map/6c6a6ef694bc865a/1.30cc0f5967f594ab491c75d6f0019988.review.md=77387bb442941fc85fd9e2fabbfa008387884be97612c925c142822589afa600
+
+---
+
+## Host Turn
+**Timestamp**: 2026-12-16T07:25:54Z
+**Event**: HOST_TURN
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Origin**: host
+**Reason**: claude task notification
+**Source**: template
+
+---
+
+## Review Completed
+**Timestamp**: 2026-12-16T07:26:01Z
+**Event**: REVIEW_COMPLETED
+**Stage**: code-generation
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Unit**: u2-concern-map
+**Iteration**: 1
+**Verdict**: READY
+**Review Verdict Dictated**: no
+**Request Fingerprint**: sha256:5afc7c58c57598cdb90d5209948277e73c1fb471d0c7d73dd7ba01bd5ae074ce
+**Artifact Fingerprint**: sha256:5afc7c58c57598cdb90d5209948277e73c1fb471d0c7d73dd7ba01bd5ae074ce
+**Request Id**: review:30cc0f5967f594ab491c75d6f0019988
+**Request Source Fingerprint**: 92ca70a6d5a9838e082d131a9f0e2555e8c9049f75cf6bd3c4426944995d5d79
+**Source Fingerprint**: 92ca70a6d5a9838e082d131a9f0e2555e8c9049f75cf6bd3c4426944995d5d79
+**Source Listing**: sha256:81a058d4b37a2a37e1409e7db7177fe9c82d3ca7ec6fdc4fe759ad5219e79155
+**Unit Source Fingerprint**: sha256:8730fd108a81ba8ec5ee39fad801c807f8ede66ba3b926f860ea16e8eb631ba3
+**Review Record**: .aidlc-engine/reviews/code-generation/units/u2-concern-map/6c6a6ef694bc865a/1.json
+**Review Record Digest**: sha256:070f3176251a535856445a31f2fcdc993c8bad03933d3a39ff387b63bb668b5c
+**Testing Contract**: sha256:fe084b0cf5597f8b5e0cba0cc01a774d2995ed5fe57ea5be4cf733c661886905
+
+---
+
+## Unit Completed
+**Timestamp**: 2026-12-16T07:26:02Z
+**Event**: UNIT_COMPLETED
+**Stage**: code-generation
+**Unit**: u2-concern-map
+**Run floor**: WORKFLOW_STARTED:2026-12-16T04:22:56Z#1
+
+---
+
+## Change Accepted
+**Timestamp**: 2026-12-16T07:26:17Z
+**Event**: CHANGE_ACCEPTED
+**Stage**: code-generation
+**Unit**: u1-ingredient-vocabulary
+**Checkpoint**: review-receipt
+**Changed**: __tests__/ingredientMap.test.ts, app/report/page.tsx, app/upload/guide/page.tsx, eslint.config.mjs, lib/ingredientMap.ts
+**Recorded**: sha256:d6b4276613ad0e2f93a93ba997103fae3f0183285fcdd29218ce25d6766a6b53
+**Current**: sha256:533fdd57f59e44372a99ed98db9a813d03230b17ad00a8180b4a3e4855894103
+**Details**: The ingredient vocabulary Unit's list of files changed after it was reviewed; carrying on.
+
+---
+
+## Change Accepted
+**Timestamp**: 2026-12-16T07:26:17Z
+**Event**: CHANGE_ACCEPTED
+**Stage**: code-generation
+**Unit**: u2-concern-map
+**Checkpoint**: review-receipt
+**Changed**: lib/ingredientMap.ts
+**Recorded**: sha256:8730fd108a81ba8ec5ee39fad801c807f8ede66ba3b926f860ea16e8eb631ba3
+**Current**: sha256:86c7ecc2ffaae600e0ea76a2e84b780d58321a7c2a777bdf1093c74ea43c661c
+**Details**: lib/ingredientMap.ts changed after the concern map Unit was reviewed; carrying on.
+
+---
+
+## Checkpoint Verification Recorded
+**Timestamp**: 2026-12-16T07:26:23Z
+**Event**: CHECKPOINT_VERIFICATION_RECORDED
+**Unit**: u2-concern-map
+**Kind**: unit
+**Stage**: code-generation
+**Stages**: functional-design, nfr-requirements, nfr-design, infrastructure-design, code-generation
+**Verification Id**: 0474bab0-b7da-4e2b-a0ed-4d5a2d710aed
+**Fingerprint**: sha256:2e02772c97a9aa5d40798b5a185a40220aaff9b31c328c0c7dfae5a5bcffcc5d
+**Command SHA-256**: 73a6257a19d87b5e8dccea75daae3ee19cf1afc03bb34c2a3d0245b1eb520ab1
+**Exit Code**: 0
+**Verified**: true
+**Run floor**: WORKFLOW_STARTED:2026-12-16T04:22:56Z#1
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-16T07:26:28Z
+**Event**: DECISION_RECORDED
+**Checkpoint**: Construction Unit Approval
+**Unit**: u2-concern-map
+**Kind**: unit
+**Stage**: code-generation
+**Fingerprint**: sha256:2e02772c97a9aa5d40798b5a185a40220aaff9b31c328c0c7dfae5a5bcffcc5d
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Options**: Approve,Request Changes
+**Asked Evidence**: {"functional-design":["sha256:6e7a842636f7cf65bf795955351efc7ac114ade5f26126fed91ad9c9e2ced94c",null],"nfr-requirements":["sha256:883b71eed102814410df23f44d8d8cd1bbfad7c7020c33bee4a146fa51c92f13",null],"nfr-design":["sha256:faa7d83cd92d436ae901b3e056b44d33c66d9e5def0464f46718d7192a87ab58",null],"code-generation":["sha256:5afc7c58c57598cdb90d5209948277e73c1fb471d0c7d73dd7ba01bd5ae074ce","sha256:8730fd108a81ba8ec5ee39fad801c807f8ede66ba3b926f860ea16e8eb631ba3"]}
+**Run floors**: {"functional-design":"WORKFLOW_STARTED:2026-12-16T04:22:56Z#1","nfr-requirements":"WORKFLOW_STARTED:2026-12-16T04:22:56Z#1","nfr-design":"WORKFLOW_STARTED:2026-12-16T04:22:56Z#1","infrastructure-design":"WORKFLOW_STARTED:2026-12-16T04:22:56Z#1","code-generation":"WORKFLOW_STARTED:2026-12-16T04:22:56Z#1"}
+**Question Id**: c19179c2
+**Question Type**: unit-checkpoint
+**Question Chat**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question Shows**: sha256:f7b691caeeb8e6f1b2d81b3a1256bd07c4311a944d08a8f2235a4664ece45f40
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-16T07:26:42Z
+**Event**: HUMAN_TURN
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Origin**: person
+**Source**: picker
+**Picked**: ["Approve"]
+**Message Id**: aa3ddf52
+**Open Questions**: 750544e2, b017d578, 309a09fe, 18cf9880, b319c550, 2ebfb0b3, c19179c2
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/code-generation/code-generation-questions.md","entries":{"Plan Approval":"4dd993379580dfdb"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-16T07:26:42Z
+**Event**: QUESTION_REPLIED
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question**: Verified with `npm test && npm run lint && npm run build` (exit 0). Approve this completed u2-concern-map?
+**Reply**: Approve
+**Options**: ["Approve","Request Changes"]
+
+---
+
+## Gate Approved
+**Timestamp**: 2026-12-16T07:26:47Z
+**Event**: GATE_APPROVED
+**Unit**: u2-concern-map
+**Stage**: code-generation
+**Stages**: functional-design, nfr-requirements, nfr-design, infrastructure-design, code-generation
+**Gate Stages**: functional-design, nfr-requirements, nfr-design, code-generation
+**Gate Scope**: unit-end
+**Checkpoint**: construction-unit
+**Fingerprint**: sha256:2e02772c97a9aa5d40798b5a185a40220aaff9b31c328c0c7dfae5a5bcffcc5d
+**Run floor**: WORKFLOW_STARTED:2026-12-16T04:22:56Z#1
+**Run floors**: {"functional-design":"WORKFLOW_STARTED:2026-12-16T04:22:56Z#1","nfr-requirements":"WORKFLOW_STARTED:2026-12-16T04:22:56Z#1","nfr-design":"WORKFLOW_STARTED:2026-12-16T04:22:56Z#1","infrastructure-design":"WORKFLOW_STARTED:2026-12-16T04:22:56Z#1","code-generation":"WORKFLOW_STARTED:2026-12-16T04:22:56Z#1"}
+**Verification Command SHA-256**: 73a6257a19d87b5e8dccea75daae3ee19cf1afc03bb34c2a3d0245b1eb520ab1
+**Verification Id**: 0474bab0-b7da-4e2b-a0ed-4d5a2d710aed
+**Approved Evidence**: {"functional-design":["sha256:6e7a842636f7cf65bf795955351efc7ac114ade5f26126fed91ad9c9e2ced94c",null],"nfr-requirements":["sha256:883b71eed102814410df23f44d8d8cd1bbfad7c7020c33bee4a146fa51c92f13",null],"nfr-design":["sha256:faa7d83cd92d436ae901b3e056b44d33c66d9e5def0464f46718d7192a87ab58",null],"code-generation":["sha256:5afc7c58c57598cdb90d5209948277e73c1fb471d0c7d73dd7ba01bd5ae074ce","sha256:8730fd108a81ba8ec5ee39fad801c807f8ede66ba3b926f860ea16e8eb631ba3"]}
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**User Input**: Approve
+**Person Reply**: Approve
+**Message Id**: aa3ddf52
+**Review Finding Dispositions**: {"version":1,"dispositions":[{"artifact":"aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/code-generation/code-generation-plan.md","id":"R-01","fingerprint":"sha256:6999a821fa03a77dd15c2fa41eb1e6bdd959db13f30476cdf1ba37cc66c12f0d","status":"Changed after review","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/code-generation/units/u2-concern-map/6c6a6ef694bc865a/1.json","digest":"sha256:070f3176251a535856445a31f2fcdc993c8bad03933d3a39ff387b63bb668b5c"}},{"artifact":"aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/code-generation/code-generation-plan.md","id":"R-02","fingerprint":"sha256:b35a220e1f84ad4df52ef68f7200a5035d0e14cba763bb622189bf67dc7d8bf7","status":"Changed after review","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/code-generation/units/u2-concern-map/6c6a6ef694bc865a/1.json","digest":"sha256:070f3176251a535856445a31f2fcdc993c8bad03933d3a39ff387b63bb668b5c"}},{"artifact":"aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/code-generation/code-generation-plan.md","id":"R-03","fingerprint":"sha256:e9b7f9b5409515e66ddb3566532f00dcee51aeced2505b66aa2b5296665238b0","status":"Changed after review","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/code-generation/units/u2-concern-map/6c6a6ef694bc865a/1.json","digest":"sha256:070f3176251a535856445a31f2fcdc993c8bad03933d3a39ff387b63bb668b5c"}},{"artifact":"aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/functional-design/functional-spec.md","id":"R-01","fingerprint":"sha256:55afd7c4711754dd7d427a2339e42c9472abfafa6d7728b86c008665c159790f","status":"Accepted risk","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/functional-design/units/u2-concern-map/6c6a6ef694bc865a/1.json","digest":"sha256:1b839a6b2a2740cb2ac0b7d811aa0af37d7802745038cb7b087d6517dfe58be2"}},{"artifact":"aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/functional-design/functional-spec.md","id":"R-02","fingerprint":"sha256:18ec496d863a5fa9653b76f080f554b0666e9c9478cd2609d6e665a1e3d3716c","status":"Accepted risk","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/functional-design/units/u2-concern-map/6c6a6ef694bc865a/1.json","digest":"sha256:1b839a6b2a2740cb2ac0b7d811aa0af37d7802745038cb7b087d6517dfe58be2"}},{"artifact":"aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/functional-design/functional-spec.md","id":"R-03","fingerprint":"sha256:0f33465fbe7bf4a581ebd1cf6cd5bcc0b4fa33cd21622019140f4c099cf715cb","status":"Accepted risk","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/functional-design/units/u2-concern-map/6c6a6ef694bc865a/1.json","digest":"sha256:1b839a6b2a2740cb2ac0b7d811aa0af37d7802745038cb7b087d6517dfe58be2"}},{"artifact":"aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/functional-design/functional-spec.md","id":"R-04","fingerprint":"sha256:741a5a88e21912cadc9594eaadd2835d3a11db4d76da5c9ca6bc2f36f9abb64a","status":"Accepted risk","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/functional-design/units/u2-concern-map/6c6a6ef694bc865a/1.json","digest":"sha256:1b839a6b2a2740cb2ac0b7d811aa0af37d7802745038cb7b087d6517dfe58be2"}},{"artifact":"aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-design/security-design.md","id":"R-01","fingerprint":"sha256:4ac05c9027baaa1855750c7ff2b26e44f992ae3b4386f7cfebc94bab4028ae96","status":"Accepted risk","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/nfr-design/units/u2-concern-map/6c6a6ef694bc865a/1.json","digest":"sha256:0a54f0f44a50ddd1be77dfbfa70b102fc6621b4d24a7c8433ba96257938ad824"}},{"artifact":"aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-design/security-design.md","id":"R-02","fingerprint":"sha256:a4c2c753edf264d8cbe95659e10c9d1f78ded9d482d8832e086ffee79364eaf9","status":"Accepted risk","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/nfr-design/units/u2-concern-map/6c6a6ef694bc865a/1.json","digest":"sha256:0a54f0f44a50ddd1be77dfbfa70b102fc6621b4d24a7c8433ba96257938ad824"}},{"artifact":"aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-design/security-design.md","id":"R-03","fingerprint":"sha256:50e0fb8692dd4229334dbcf2f41724ec8fe9274c6afb00b9a1aa0a549fdca269","status":"Accepted risk","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/nfr-design/units/u2-concern-map/6c6a6ef694bc865a/1.json","digest":"sha256:0a54f0f44a50ddd1be77dfbfa70b102fc6621b4d24a7c8433ba96257938ad824"}},{"artifact":"aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-requirements/security-requirements.md","id":"R-01","fingerprint":"sha256:b4bf66118dd70b12c9e1c9c62df342a18b8751028eafb419488b408005433355","status":"Accepted risk","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/nfr-requirements/units/u2-concern-map/6c6a6ef694bc865a/1.json","digest":"sha256:9101e0198b6b2375d9c93d4f5abd7e5de17fbadf2c4b23b3493456a38aaab42f"}},{"artifact":"aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-requirements/security-requirements.md","id":"R-02","fingerprint":"sha256:a64a592a556ca412ce69006741a721edc720bd0b4ea696c9ace1e61092f4bcac","status":"Accepted risk","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/nfr-requirements/units/u2-concern-map/6c6a6ef694bc865a/1.json","digest":"sha256:9101e0198b6b2375d9c93d4f5abd7e5de17fbadf2c4b23b3493456a38aaab42f"}},{"artifact":"aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-requirements/security-requirements.md","id":"R-03","fingerprint":"sha256:97fcddda65a9552a2d73b2db51c88c57a73807c1bafec3a7c753b67f52d08c89","status":"Accepted risk","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/nfr-requirements/units/u2-concern-map/6c6a6ef694bc865a/1.json","digest":"sha256:9101e0198b6b2375d9c93d4f5abd7e5de17fbadf2c4b23b3493456a38aaab42f"}}]}
+**Git Name**: Mahanth
+
+---
+
+## Stage Awaiting Approval
+**Timestamp**: 2026-12-16T07:26:52Z
+**Event**: STAGE_AWAITING_APPROVAL
+**Stage**: functional-design
+**Next Stage**: nfr-requirements
+**Brief Digest**: none
+**Sensor State**: required-sections@aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/functional-design/entities.md=passed; required-sections@aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/functional-design/rules.md=passed; required-sections@aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/functional-design/functional-spec.md=passed; required-sections@aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/functional-design/traceability.json=passed; required-sections@aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/functional-design/entities.md=passed; required-sections@aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/functional-design/rules.md=passed; required-sections@aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/functional-design/functional-spec.md=passed; required-sections@aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/functional-design/traceability.json=passed; upstream-coverage@aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/functional-design/entities.md=passed; upstream-coverage@aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/functional-design/entities.md=passed; traceability@aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/functional-design/traceability.json=passed; traceability@aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/functional-design/traceability.json=passed
+**Open Decisions**: 0
+**Question Id**: a07aaa5f
+**Question Type**: gate
+**Question Chat**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question Shows**: sha256:bcfa2a88db7d16a0222fd496c8823ee90b22d3de4260c2c9ebe9333a7568b957
+
+---
+
+## Gate Approved
+**Timestamp**: 2026-12-16T07:26:55Z
+**Event**: GATE_APPROVED
+**Stage**: functional-design
+**Brief Digest**: none
+
+---
+
+## Stage Completion
+**Timestamp**: 2026-12-16T07:26:55Z
+**Event**: STAGE_COMPLETED
+**Stage**: functional-design
+**Validation Basis**: {"graphContract":"sha256:9bcda5bd8a06c0847db3e05cd9c841a992450b498f36fead53d3737b78517a4e","inputs":[{"artifact":"components","contentHash":"sha256:bc06de02b395d0539abae48222b0d62c92b67b4bf0bbf868f3e0164fbad5d083","instanceCount":1,"presentCount":1,"producer":"domain-design","required":true,"structureHash":"sha256:5a284b6a16e18ea3860daf68ae4588804605b3200a40e32b5b5048d059e2a3b3"},{"artifact":"contract-summary","contentHash":"sha256:8f99dd155b0f4505f143ad570651accce446bc4a828e431eed7471eb7f73130c","instanceCount":1,"presentCount":1,"producer":"contract-design","required":false,"structureHash":"sha256:d7b5d237aade8a702223ac2c3260cf82540205f84b9a4116cb12ab172b0c3fb1"},{"artifact":"requirements","contentHash":"sha256:9bbcbf6f824a0a8cf86eae75bc37d850ff6c89991e3299d9020a781a17d890d4","instanceCount":1,"presentCount":1,"producer":"requirements-analysis","required":true,"structureHash":"sha256:c9bbcbd6856cf201d33346fa9ffd739e439b5dcaddafd3ed4b5cccf35bd88000"},{"artifact":"unit-of-work-story-map","contentHash":"sha256:d53fe0a0ad5e06f79934bc25461cf7fd27177131fd2dbd2ed8766d006403c305","instanceCount":1,"presentCount":1,"producer":"units-generation","required":false,"structureHash":"sha256:94153e6ce8e30fedad4ed2c62ac0ce4fabbcddfed0fc87d4b742560107b4dcd0"},{"artifact":"unit-of-work","contentHash":"sha256:f302a97d4120fe5d507df436179459e96f4ea56f70d7d5f326416e6fdd0fa874","instanceCount":1,"presentCount":1,"producer":"units-generation","required":true,"structureHash":"sha256:2985250d3279d221fc4cddcf10c0ec70ded6394899fa15114247517c53c79981"}],"outputs":[{"artifact":"entities","contentHash":"sha256:e7204aaee61fb99a7148f0173f76de60354fc7476a7edb6d040794949d19eaf6","instanceCount":2,"presentCount":2,"producer":"functional-design","required":true,"structureHash":"sha256:c7d5cc45339c3b259783976da58d728864a5e00d268e8051133daced10fd5482"},{"artifact":"functional-spec","contentHash":"sha256:785be2650ae7636a11db9c82a8f4e6bea7b9b34e478caf153d1e7a53a7eac724","instanceCount":2,"presentCount":2,"producer":"functional-design","required":true,"structureHash":"sha256:25a48cdf15b08c41f392dfe478bab09d3d8b388351cf083ee0cc7178a25fb723"},{"artifact":"rules","contentHash":"sha256:f01e58a32d28c3b81f9db616158fe892b0db92c61355580888014228ae04afac","instanceCount":2,"presentCount":2,"producer":"functional-design","required":true,"structureHash":"sha256:ae084ee8738399e3f75508f528254e0d70f5bbe50a142107443a6912c3fb163d"},{"artifact":"traceability","contentHash":"sha256:5513afa6c412b92c519b729104f4b0c421cb53c579cff0656e7738a00e8d2960","instanceCount":2,"presentCount":2,"producer":"functional-design","required":true,"structureHash":"sha256:0fe9bd3bf191e1a08df76b1de44a02ca814c5d1d74b3c343ee773be0ce2849fe"}],"projectType":"brownfield","schema":3}
+**Details**: Stage Functional Design approved by gate
+**Tokens In**: 114
+**Tokens Out**: 40892
+**Cache Read**: 16332902
+**Cache Write**: 314249
+**Cost USD**: 2.99
+**By Model**: sonnet-5-5=2.99
+**By Agent**: main=2.32; aidlc-architecture-reviewer-agent=0.68
+**Tokens By Model**: sonnet-5-5=114/40.9k/16.3M/314.2k
+**Tokens By Agent**: main=96/30.1k/15.7M/110.9k; aidlc-architecture-reviewer-agent=18/10.8k/613.9k/203.3k
+
+---
+
+## Stage Start
+**Timestamp**: 2026-12-16T07:26:55Z
+**Event**: STAGE_STARTED
+**Stage**: nfr-requirements
+**Agent**: aidlc-architect-agent
+**Answer Mode**: guide (reused from intent-capture)
+
+---
+
+## Stage Awaiting Approval
+**Timestamp**: 2026-12-16T07:26:59Z
+**Event**: STAGE_AWAITING_APPROVAL
+**Stage**: nfr-requirements
+**Next Stage**: nfr-design
+**Brief Digest**: none
+**Sensor State**: required-sections@aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-requirements/security-requirements.md=passed; required-sections@aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-requirements/tech-stack-decisions.md=passed; required-sections@aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-requirements/traceability.json=passed; required-sections@aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-requirements/security-requirements.md=passed; required-sections@aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-requirements/tech-stack-decisions.md=passed; required-sections@aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-requirements/traceability.json=passed; upstream-coverage@aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-requirements/security-requirements.md=passed; upstream-coverage@aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-requirements/security-requirements.md=passed; traceability@aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-requirements/traceability.json=passed; traceability@aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-requirements/traceability.json=passed
+**Open Decisions**: 0
+**Question Id**: 66c93930
+**Question Type**: gate
+**Question Chat**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question Shows**: sha256:a3027c8ad1abd9e5d6a62ad5fcc026da231e53c5402815c18aac5e60ee34933f
+
+---
+
+## Gate Approved
+**Timestamp**: 2026-12-16T07:27:02Z
+**Event**: GATE_APPROVED
+**Stage**: nfr-requirements
+**Brief Digest**: none
+
+---
+
+## Stage Completion
+**Timestamp**: 2026-12-16T07:27:02Z
+**Event**: STAGE_COMPLETED
+**Stage**: nfr-requirements
+**Validation Basis**: {"graphContract":"sha256:42740ba129331fd7be59c025acef08cda33aa1e1b365637b9662dd2b529d969c","inputs":[{"artifact":"contract-summary","contentHash":"sha256:8f99dd155b0f4505f143ad570651accce446bc4a828e431eed7471eb7f73130c","instanceCount":1,"presentCount":1,"producer":"contract-design","required":false,"structureHash":"sha256:d7b5d237aade8a702223ac2c3260cf82540205f84b9a4116cb12ab172b0c3fb1"},{"artifact":"functional-spec","contentHash":"sha256:785be2650ae7636a11db9c82a8f4e6bea7b9b34e478caf153d1e7a53a7eac724","instanceCount":2,"presentCount":2,"producer":"functional-design","required":true,"structureHash":"sha256:25a48cdf15b08c41f392dfe478bab09d3d8b388351cf083ee0cc7178a25fb723"},{"artifact":"requirements","contentHash":"sha256:9bbcbf6f824a0a8cf86eae75bc37d850ff6c89991e3299d9020a781a17d890d4","instanceCount":1,"presentCount":1,"producer":"requirements-analysis","required":true,"structureHash":"sha256:c9bbcbd6856cf201d33346fa9ffd739e439b5dcaddafd3ed4b5cccf35bd88000"},{"artifact":"rules","contentHash":"sha256:f01e58a32d28c3b81f9db616158fe892b0db92c61355580888014228ae04afac","instanceCount":2,"presentCount":2,"producer":"functional-design","required":true,"structureHash":"sha256:ae084ee8738399e3f75508f528254e0d70f5bbe50a142107443a6912c3fb163d"},{"artifact":"technology-stack","contentHash":"sha256:21c946f9aa2486bd770d335da57b3aeac329598229864b28ddb91e8e32e4d517","instanceCount":1,"presentCount":1,"producer":"reverse-engineering","required":false,"structureHash":"sha256:dd752e7732f39a4fb2b3df27587a1aeed78245f28db94e41ea3858babd0644da"}],"outputs":[{"artifact":"observability-requirements","contentHash":"sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945","instanceCount":0,"presentCount":0,"producer":"nfr-requirements","required":true,"structureHash":"sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"},{"artifact":"performance-requirements","contentHash":"sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945","instanceCount":0,"presentCount":0,"producer":"nfr-requirements","required":true,"structureHash":"sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"},{"artifact":"reliability-requirements","contentHash":"sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945","instanceCount":0,"presentCount":0,"producer":"nfr-requirements","required":true,"structureHash":"sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"},{"artifact":"scalability-requirements","contentHash":"sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945","instanceCount":0,"presentCount":0,"producer":"nfr-requirements","required":true,"structureHash":"sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"},{"artifact":"security-requirements","contentHash":"sha256:141ff54323d676cb18eb14ed989d4ab2c931023e3fa1d729f3a7294a32f85fe5","instanceCount":2,"presentCount":2,"producer":"nfr-requirements","required":true,"structureHash":"sha256:702afab3c93bb1e300a9a5dfc940d1169c738d61975bb3d7c0effd3ad8b8da77"},{"artifact":"tech-stack-decisions","contentHash":"sha256:8cca716edf20c110da8baa544133d9b1b043d79c8dd359acd60507e55b71e86e","instanceCount":2,"presentCount":2,"producer":"nfr-requirements","required":true,"structureHash":"sha256:283760bd39eef34a6030595ff24410952aaec5441449c17183bfa1b46092d859"},{"artifact":"traceability","contentHash":"sha256:e40951e73f8dcaf33f4634c2da952ee47b85ebb3261a21f3a946bc7ab867de0d","instanceCount":2,"presentCount":2,"producer":"nfr-requirements","required":true,"structureHash":"sha256:4e25419361d4522ce7cc2bac5422d339721259f660a02bb168cd0aada59d64bb"}],"projectType":"brownfield","schema":3}
+**Details**: Stage NFR Requirements approved by gate
+**Tokens In**: 66
+**Tokens Out**: 23359
+**Cache Read**: 9297200
+**Cache Write**: 150942
+**Cost USD**: 1.59
+**By Model**: sonnet-5-5=1.59
+**By Agent**: main=1.15; aidlc-architecture-reviewer-agent=0.44
+**Tokens By Model**: sonnet-5-5=66/23.4k/9.3M/150.9k
+**Tokens By Agent**: main=46/15.9k/8.6M/33.5k; aidlc-architecture-reviewer-agent=20/7.4k/740.4k/117.4k
+
+---
+
+## Stage Start
+**Timestamp**: 2026-12-16T07:27:02Z
+**Event**: STAGE_STARTED
+**Stage**: nfr-design
+**Agent**: aidlc-architect-agent
+**Answer Mode**: guide (reused from intent-capture)
+
+---
+
+## Stage Awaiting Approval
+**Timestamp**: 2026-12-16T07:27:06Z
+**Event**: STAGE_AWAITING_APPROVAL
+**Stage**: nfr-design
+**Next Stage**: code-generation
+**Brief Digest**: none
+**Sensor State**: required-sections@aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-design/security-design.md=passed; required-sections@aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-design/logical-components.md=passed; required-sections@aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-design/traceability.json=passed; required-sections@aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-design/security-design.md=passed; required-sections@aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-design/logical-components.md=passed; required-sections@aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-design/traceability.json=passed; upstream-coverage@aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-design/security-design.md=passed; upstream-coverage@aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-design/security-design.md=passed; traceability@aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/nfr-design/traceability.json=passed; traceability@aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/nfr-design/traceability.json=passed
+**Open Decisions**: 0
+**Question Id**: 44e94636
+**Question Type**: gate
+**Question Chat**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question Shows**: sha256:7ef0c69feafffba01f17b85dda4589531f15e9edc723aa5ab30f1007464da57c
+
+---
+
+## Gate Approved
+**Timestamp**: 2026-12-16T07:27:08Z
+**Event**: GATE_APPROVED
+**Stage**: nfr-design
+**Brief Digest**: none
+
+---
+
+## Stage Completion
+**Timestamp**: 2026-12-16T07:27:08Z
+**Event**: STAGE_COMPLETED
+**Stage**: nfr-design
+**Validation Basis**: {"graphContract":"sha256:ef880741298a28ff1b153f7995686a9c571a06744a85ec1852b3998a0ee954fb","inputs":[{"artifact":"contract-summary","contentHash":"sha256:8f99dd155b0f4505f143ad570651accce446bc4a828e431eed7471eb7f73130c","instanceCount":1,"presentCount":1,"producer":"contract-design","required":false,"structureHash":"sha256:d7b5d237aade8a702223ac2c3260cf82540205f84b9a4116cb12ab172b0c3fb1"},{"artifact":"functional-spec","contentHash":"sha256:785be2650ae7636a11db9c82a8f4e6bea7b9b34e478caf153d1e7a53a7eac724","instanceCount":2,"presentCount":2,"producer":"functional-design","required":true,"structureHash":"sha256:25a48cdf15b08c41f392dfe478bab09d3d8b388351cf083ee0cc7178a25fb723"},{"artifact":"observability-requirements","contentHash":"sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945","instanceCount":0,"presentCount":0,"producer":"nfr-requirements","required":true,"structureHash":"sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"},{"artifact":"performance-requirements","contentHash":"sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945","instanceCount":0,"presentCount":0,"producer":"nfr-requirements","required":true,"structureHash":"sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"},{"artifact":"reliability-requirements","contentHash":"sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945","instanceCount":0,"presentCount":0,"producer":"nfr-requirements","required":true,"structureHash":"sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"},{"artifact":"scalability-requirements","contentHash":"sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945","instanceCount":0,"presentCount":0,"producer":"nfr-requirements","required":true,"structureHash":"sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"},{"artifact":"security-requirements","contentHash":"sha256:141ff54323d676cb18eb14ed989d4ab2c931023e3fa1d729f3a7294a32f85fe5","instanceCount":2,"presentCount":2,"producer":"nfr-requirements","required":true,"structureHash":"sha256:702afab3c93bb1e300a9a5dfc940d1169c738d61975bb3d7c0effd3ad8b8da77"},{"artifact":"tech-stack-decisions","contentHash":"sha256:8cca716edf20c110da8baa544133d9b1b043d79c8dd359acd60507e55b71e86e","instanceCount":2,"presentCount":2,"producer":"nfr-requirements","required":true,"structureHash":"sha256:283760bd39eef34a6030595ff24410952aaec5441449c17183bfa1b46092d859"}],"outputs":[{"artifact":"logical-components","contentHash":"sha256:da189f6fa0054ae32a1106afdee9c7cb65693153bc18bd263bad38878eb2301f","instanceCount":2,"presentCount":2,"producer":"nfr-design","required":true,"structureHash":"sha256:3c20e8648ee4a476f42bf092ca6b4dd56a4519ed66385c2bbdeacb8db1de432a"},{"artifact":"observability-design","contentHash":"sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945","instanceCount":0,"presentCount":0,"producer":"nfr-design","required":true,"structureHash":"sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"},{"artifact":"performance-design","contentHash":"sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945","instanceCount":0,"presentCount":0,"producer":"nfr-design","required":true,"structureHash":"sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"},{"artifact":"reliability-design","contentHash":"sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945","instanceCount":0,"presentCount":0,"producer":"nfr-design","required":true,"structureHash":"sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"},{"artifact":"scalability-design","contentHash":"sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945","instanceCount":0,"presentCount":0,"producer":"nfr-design","required":true,"structureHash":"sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"},{"artifact":"security-design","contentHash":"sha256:962a64d2fe14e80ed7c4bd72ef33fc7ea23fa1bd776a90516c2479b6c12e0193","instanceCount":2,"presentCount":2,"producer":"nfr-design","required":true,"structureHash":"sha256:55b5f740ee007a617fd9d2f37c1a1a62990b9a47dad7660867482b3c6dfa1784"},{"artifact":"traceability","contentHash":"sha256:d21333d257d08f2a3f53e9330abe73622399c1a1e3ee69818b7288dc57994f85","instanceCount":2,"presentCount":2,"producer":"nfr-design","required":true,"structureHash":"sha256:69716445c1a0c3dd1af590b398b6d24d7faa585bab2eed7bdf6751cdd02b3a9d"}],"projectType":"brownfield","schema":3}
+**Details**: Stage NFR Design approved by gate
+**Tokens In**: 64
+**Tokens Out**: 23770
+**Cache Read**: 9066877
+**Cache Write**: 146231
+**Cost USD**: 1.56
+**By Model**: sonnet-5-5=1.56
+**By Agent**: main=1.11; aidlc-architecture-reviewer-agent=0.45
+**Tokens By Model**: sonnet-5-5=64/23.8k/9.1M/146.2k
+**Tokens By Agent**: main=42/15.8k/8.3M/32.3k; aidlc-architecture-reviewer-agent=22/8k/815.7k/113.9k
+
+---
+
+## Stage Start
+**Timestamp**: 2026-12-16T07:27:09Z
+**Event**: STAGE_STARTED
+**Stage**: code-generation
+**Agent**: aidlc-developer-agent
+**Answer Mode**: guide (reused from intent-capture)
+**Source Baseline**: sha256:32ca7617045279f993248655f677a92f01185cea3942e334319d0f4968a52482
+
+---
+
+## Change Accepted
+**Timestamp**: 2026-12-16T07:27:12Z
+**Event**: CHANGE_ACCEPTED
+**Stage**: code-generation
+**Checkpoint**: review-receipt
+**Changed**: __tests__/consent.test.ts, app/_components/ConsentGuard.tsx, app/consent/page.tsx, app/page.tsx, app/upload/page.tsx, data/catalogue.json, lib/catalogue.ts, lib/consent.ts, package.json, scripts/run-tests.mjs
+**Recorded**: (outside the units)
+**Current**: sha256:538dbc3162c4857a61a652ce06fae660f812232c1f84d5229a0ab676b07103f9
+**Details**: These files changed outside any unit's work in Code Generation: __tests__/consent.test.ts, app/_components/ConsentGuard.tsx, app/consent/page.tsx, app/page.tsx, app/upload/page.tsx, data/catalogue.json, lib/catalogue.ts, lib/consent.ts, package.json, scripts/run-tests.mjs and 1 more. Kept them.
+
+---
+
+## Stage Awaiting Approval
+**Timestamp**: 2026-12-16T07:27:14Z
+**Event**: STAGE_AWAITING_APPROVAL
+**Stage**: code-generation
+**Next Stage**: build-and-test
+**Brief Digest**: none
+**Sensor State**: required-sections@aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/code-generation-plan.md=passed; required-sections@aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/unit-test-instructions.md=passed; required-sections@aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/code-summary.md=passed; required-sections@aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/traceability.json=passed; required-sections@aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/code-generation/code-generation-plan.md=passed; required-sections@aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/code-generation/unit-test-instructions.md=passed; required-sections@aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/code-generation/code-summary.md=passed; required-sections@aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/code-generation/traceability.json=passed; traceability@aidlc/spaces/default/intents/261216-ingredient-map/construction/u1-ingredient-vocabulary/code-generation/traceability.json=passed; traceability@aidlc/spaces/default/intents/261216-ingredient-map/construction/u2-concern-map/code-generation/traceability.json=passed
+**Open Decisions**: 0
+**Question Id**: 2e3e8dde
+**Question Type**: gate
+**Question Chat**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question Shows**: sha256:ac01fd0ab2eb07d6e7c4035f002dd70fcc14e146f6e9404f569be0dd2cb2e167
+
+---
+
+## Gate Approved
+**Timestamp**: 2026-12-16T07:27:17Z
+**Event**: GATE_APPROVED
+**Stage**: code-generation
+**Brief Digest**: none
+
+---
+
+## Stage Completion
+**Timestamp**: 2026-12-16T07:27:17Z
+**Event**: STAGE_COMPLETED
+**Stage**: code-generation
+**Validation Basis**: {"graphContract":"sha256:ac0ef7ae03ae2fcfab9e2a94500d84c4fe00d00384d1f8dcff92c96b2e1f50de","inputs":[{"artifact":"contract-summary","contentHash":"sha256:8f99dd155b0f4505f143ad570651accce446bc4a828e431eed7471eb7f73130c","instanceCount":1,"presentCount":1,"producer":"contract-design","required":false,"structureHash":"sha256:d7b5d237aade8a702223ac2c3260cf82540205f84b9a4116cb12ab172b0c3fb1"},{"artifact":"entities","contentHash":"sha256:e7204aaee61fb99a7148f0173f76de60354fc7476a7edb6d040794949d19eaf6","instanceCount":2,"presentCount":2,"producer":"functional-design","required":false,"structureHash":"sha256:c7d5cc45339c3b259783976da58d728864a5e00d268e8051133daced10fd5482"},{"artifact":"functional-spec","contentHash":"sha256:785be2650ae7636a11db9c82a8f4e6bea7b9b34e478caf153d1e7a53a7eac724","instanceCount":2,"presentCount":2,"producer":"functional-design","required":false,"structureHash":"sha256:25a48cdf15b08c41f392dfe478bab09d3d8b388351cf083ee0cc7178a25fb723"},{"artifact":"requirements","contentHash":"sha256:9bbcbf6f824a0a8cf86eae75bc37d850ff6c89991e3299d9020a781a17d890d4","instanceCount":1,"presentCount":1,"producer":"requirements-analysis","required":true,"structureHash":"sha256:c9bbcbd6856cf201d33346fa9ffd739e439b5dcaddafd3ed4b5cccf35bd88000"},{"artifact":"rules","contentHash":"sha256:f01e58a32d28c3b81f9db616158fe892b0db92c61355580888014228ae04afac","instanceCount":2,"presentCount":2,"producer":"functional-design","required":false,"structureHash":"sha256:ae084ee8738399e3f75508f528254e0d70f5bbe50a142107443a6912c3fb163d"},{"artifact":"security-design","contentHash":"sha256:962a64d2fe14e80ed7c4bd72ef33fc7ea23fa1bd776a90516c2479b6c12e0193","instanceCount":2,"presentCount":2,"producer":"nfr-design","required":false,"structureHash":"sha256:55b5f740ee007a617fd9d2f37c1a1a62990b9a47dad7660867482b3c6dfa1784"},{"artifact":"unit-of-work","contentHash":"sha256:f302a97d4120fe5d507df436179459e96f4ea56f70d7d5f326416e6fdd0fa874","instanceCount":1,"presentCount":1,"producer":"units-generation","required":true,"structureHash":"sha256:2985250d3279d221fc4cddcf10c0ec70ded6394899fa15114247517c53c79981"}],"outputs":[{"artifact":"code-generation-plan","contentHash":"sha256:d2a93d095b3c80bacfb3f009296bfc2e0b6af44556101445c7e34e3867563e8e","instanceCount":2,"presentCount":2,"producer":"code-generation","required":true,"structureHash":"sha256:a357e508e0860b3fcef1f26f8bfef40b198171a0d917166e3edf719ffaf9504b"},{"artifact":"code-summary","contentHash":"sha256:0e0417497b7d3443d979e163e85f0093407526c4d0b4705d3929c18c20949a9e","instanceCount":2,"presentCount":2,"producer":"code-generation","required":true,"structureHash":"sha256:826f13e56a76a9afb73a5331824ee9b61f26c650e44130d75e6a647db4818d27"},{"artifact":"traceability","contentHash":"sha256:5767c245d2eae2cc42005b00695a28ef889627359b1f03e484f53bcb7bf33d80","instanceCount":2,"presentCount":2,"producer":"code-generation","required":true,"structureHash":"sha256:75353a97e91cc5f0fc951c0a3418d696a9cc5e621df32ddc520e0e13b2a3758f"},{"artifact":"unit-test-instructions","contentHash":"sha256:84590a73ca599a2ba2e80fa06443fad8caec6b3c1b898e500f108466ebddf338","instanceCount":2,"presentCount":2,"producer":"code-generation","required":true,"structureHash":"sha256:1a8169594d28bd551d379da358976ae2ad1fe38f981f80e4b17639986af23e95"}],"projectType":"brownfield","schema":3}
+**Details**: Stage Code Generation approved by gate
+**Tokens In**: 176
+**Tokens Out**: 76944
+**Cache Read**: 25767389
+**Cache Write**: 500803
+**Cost USD**: 4.74
+**By Model**: sonnet-5-5=4.74
+**By Agent**: main=2.98; aidlc-developer-agent=0.88; aidlc-architecture-reviewer-agent=0.87
+**Tokens By Model**: sonnet-5-5=176/76.9k/25.8M/500.8k
+**Tokens By Agent**: main=108/33k/22.8M/93.5k; aidlc-developer-agent=36/27.8k/1.7M/176.5k; aidlc-architecture-reviewer-agent=32/16.1k/1.3M/230.8k
+
+---
+
+## Stage Start
+**Timestamp**: 2026-12-16T07:27:17Z
+**Event**: STAGE_STARTED
+**Stage**: build-and-test
+**Agent**: aidlc-quality-agent
+**Answer Mode**: guide (reused from intent-capture)
+
+---
+
+## Memory Empty
+**Timestamp**: 2026-12-16T07:27:18Z
+**Event**: MEMORY_EMPTY
+**Stage**: functional-design
+
+---
+
+## Memory Empty
+**Timestamp**: 2026-12-16T07:27:18Z
+**Event**: MEMORY_EMPTY
+**Stage**: nfr-requirements
+
+---
+
+## Memory Empty
+**Timestamp**: 2026-12-16T07:27:18Z
+**Event**: MEMORY_EMPTY
+**Stage**: nfr-design
+
+---
+
+## Memory Empty
+**Timestamp**: 2026-12-16T07:27:18Z
+**Event**: MEMORY_EMPTY
+**Stage**: code-generation
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T07:27:48Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/build-and-test/build-instructions.md
+**Context**: construction > build-and-test > build-instructions.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T07:27:51Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/build-and-test/integration-test-instructions.md
+**Context**: construction > build-and-test > integration-test-instructions.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T07:28:07Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/build-and-test/build-and-test-summary.md
+**Context**: construction > build-and-test > build-and-test-summary.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T07:28:11Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/build-and-test/test-results.md
+**Context**: construction > build-and-test > test-results.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T07:28:20Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/build-and-test/cross-unit-traceability.md
+**Context**: construction > build-and-test > cross-unit-traceability.md
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T07:28:21Z
+**Event**: SENSOR_FIRED
+**Fire id**: 051017c8
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/build-and-test/build-instructions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T07:28:21Z
+**Event**: SENSOR_PASSED
+**Fire id**: 051017c8
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/build-and-test/build-instructions.md
+**Duration ms**: 123
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T07:28:21Z
+**Event**: SENSOR_FIRED
+**Fire id**: 544d639d
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/build-and-test/build-and-test-summary.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T07:28:21Z
+**Event**: SENSOR_PASSED
+**Fire id**: 544d639d
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/build-and-test/build-and-test-summary.md
+**Duration ms**: 93
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T07:28:21Z
+**Event**: SENSOR_FIRED
+**Fire id**: 7f6a8ff6
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/build-and-test/test-results.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T07:28:21Z
+**Event**: SENSOR_PASSED
+**Fire id**: 7f6a8ff6
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/build-and-test/test-results.md
+**Duration ms**: 160
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T07:28:21Z
+**Event**: SENSOR_FIRED
+**Fire id**: 8c9f894b
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/build-and-test/cross-unit-traceability.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T07:28:21Z
+**Event**: SENSOR_PASSED
+**Fire id**: 8c9f894b
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/build-and-test/cross-unit-traceability.md
+**Duration ms**: 96
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T07:28:22Z
+**Event**: SENSOR_FIRED
+**Fire id**: 97c717b8
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/build-and-test/integration-test-instructions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T07:28:22Z
+**Event**: SENSOR_PASSED
+**Fire id**: 97c717b8
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/build-and-test/integration-test-instructions.md
+**Duration ms**: 96
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T07:28:22Z
+**Event**: SENSOR_FIRED
+**Fire id**: e16c5c43
+**Sensor ID**: upstream-coverage
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/build-and-test/build-instructions.md
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-12-16T07:28:22Z
+**Event**: SENSOR_FAILED
+**Fire id**: e16c5c43
+**Sensor ID**: upstream-coverage
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/build-and-test/build-instructions.md
+**Detail path**: aidlc/spaces/default/intents/261216-ingredient-map/.aidlc-engine/sensors/build-and-test/upstream-coverage-e16c5c43.md
+**Findings count**: 1
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T07:28:27Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/build-and-test/build-instructions.md
+**Context**: construction > build-and-test > build-instructions.md
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T07:28:29Z
+**Event**: SENSOR_FIRED
+**Fire id**: 8cc76b54
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/build-and-test/build-instructions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T07:28:29Z
+**Event**: SENSOR_PASSED
+**Fire id**: 8cc76b54
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/build-and-test/build-instructions.md
+**Duration ms**: 95
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T07:28:29Z
+**Event**: SENSOR_FIRED
+**Fire id**: 8c85f011
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/build-and-test/build-and-test-summary.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T07:28:29Z
+**Event**: SENSOR_PASSED
+**Fire id**: 8c85f011
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/build-and-test/build-and-test-summary.md
+**Duration ms**: 94
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T07:28:29Z
+**Event**: SENSOR_FIRED
+**Fire id**: e91bbb7c
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/build-and-test/test-results.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T07:28:29Z
+**Event**: SENSOR_PASSED
+**Fire id**: e91bbb7c
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/build-and-test/test-results.md
+**Duration ms**: 94
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T07:28:29Z
+**Event**: SENSOR_FIRED
+**Fire id**: 385ab1b7
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/build-and-test/cross-unit-traceability.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T07:28:29Z
+**Event**: SENSOR_PASSED
+**Fire id**: 385ab1b7
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/build-and-test/cross-unit-traceability.md
+**Duration ms**: 96
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T07:28:29Z
+**Event**: SENSOR_FIRED
+**Fire id**: 7d2dfd3c
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/build-and-test/integration-test-instructions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T07:28:29Z
+**Event**: SENSOR_PASSED
+**Fire id**: 7d2dfd3c
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/build-and-test/integration-test-instructions.md
+**Duration ms**: 95
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T07:28:30Z
+**Event**: SENSOR_FIRED
+**Fire id**: 580d4f32
+**Sensor ID**: upstream-coverage
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/build-and-test/build-instructions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T07:28:30Z
+**Event**: SENSOR_PASSED
+**Fire id**: 580d4f32
+**Sensor ID**: upstream-coverage
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/build-and-test/build-instructions.md
+**Duration ms**: 93
+
+---
+
+## Stage Awaiting Approval
+**Timestamp**: 2026-12-16T07:28:30Z
+**Event**: STAGE_AWAITING_APPROVAL
+**Stage**: build-and-test
+**Next Stage**: ci-pipeline
+**Brief Digest**: none
+**Sensor State**: required-sections@aidlc/spaces/default/intents/261216-ingredient-map/construction/build-and-test/build-instructions.md=passed; required-sections@aidlc/spaces/default/intents/261216-ingredient-map/construction/build-and-test/build-and-test-summary.md=passed; required-sections@aidlc/spaces/default/intents/261216-ingredient-map/construction/build-and-test/test-results.md=passed; required-sections@aidlc/spaces/default/intents/261216-ingredient-map/construction/build-and-test/cross-unit-traceability.md=passed; required-sections@aidlc/spaces/default/intents/261216-ingredient-map/construction/build-and-test/integration-test-instructions.md=passed; upstream-coverage@aidlc/spaces/default/intents/261216-ingredient-map/construction/build-and-test/build-instructions.md=passed
+**Open Decisions**: 0
+**Question Id**: 76888336
+**Question Type**: gate
+**Question Chat**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question Shows**: sha256:cda769e1482b5fea30d667795e11b71ac44a046f63fb3e444dbfd468c2438bc2
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-16T07:28:58Z
+**Event**: HUMAN_TURN
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Origin**: person
+**Source**: picker
+**Picked**: ["[User did not answer this question — they sent a message instead. Treat that message as their response; do not re-ask.]"]
+**Message Id**: 34993688
+**Open Questions**: 76888336
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-16T07:28:59Z
+**Event**: QUESTION_REPLIED
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question**: Build and Test complete. How would you like to proceed?
+**Reply**: [User did not answer this question — they sent a message instead. Treat that message as their response; do not re-ask.]
+**Options**: ["Approve","Request Changes"]
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-16T07:28:59Z
+**Event**: HUMAN_TURN
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Origin**: person
+**Source**: typed
+**Message Id**: 2220e71d
+**Open Questions**: 76888336
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-16T07:29:41Z
+**Event**: HUMAN_TURN
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Origin**: person
+**Source**: picker
+**Picked**: ["Approve"]
+**Message Id**: b8d01d85
+**Open Questions**: 76888336
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-16T07:29:41Z
+**Event**: QUESTION_REPLIED
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question**: Build and Test complete. How would you like to proceed?
+**Reply**: Approve
+**Options**: ["Approve","Request Changes"]
+
+---
+
+## Gate Approved
+**Timestamp**: 2026-12-16T07:29:47Z
+**Event**: GATE_APPROVED
+**Stage**: build-and-test
+**User Input**: Approve
+**Person Reply**: [User did not answer this question — they sent a message instead. Treat that message as their response; do not re-ask.]\nB5 was done and merged into main. Can you check?\nAlso, store this google sheet link. We will be tracking everything here. My name is Mahantha: https://docs.google.com/spreadsheets/d/11GB7h3zrzGexszlEN8mUok_x7UvAnC5ilcJLJmzXm8o/edit?gid=841768721#gid=841768721\n\nYou can open it in chrome to check and update. But ask me before making any changes there always\nApprove
+**Message Id**: b8d01d85
+**Message Ids**: 34993688,2220e71d,b8d01d85
+**Brief Digest**: none
+**Git Name**: Mahanth
+
+---
+
+## Stage Completion
+**Timestamp**: 2026-12-16T07:29:47Z
+**Event**: STAGE_COMPLETED
+**Stage**: build-and-test
+**Validation Basis**: {"graphContract":"sha256:1aed809bd5f1f235d6ab1b1495c41997dd8cc201478d4991c474c4f1638a2b55","inputs":[{"artifact":"code-generation-plan","contentHash":"sha256:d2a93d095b3c80bacfb3f009296bfc2e0b6af44556101445c7e34e3867563e8e","instanceCount":2,"presentCount":2,"producer":"code-generation","required":true,"structureHash":"sha256:a357e508e0860b3fcef1f26f8bfef40b198171a0d917166e3edf719ffaf9504b"},{"artifact":"code-summary","contentHash":"sha256:0e0417497b7d3443d979e163e85f0093407526c4d0b4705d3929c18c20949a9e","instanceCount":2,"presentCount":2,"producer":"code-generation","required":true,"structureHash":"sha256:826f13e56a76a9afb73a5331824ee9b61f26c650e44130d75e6a647db4818d27"},{"artifact":"unit-test-instructions","contentHash":"sha256:84590a73ca599a2ba2e80fa06443fad8caec6b3c1b898e500f108466ebddf338","instanceCount":2,"presentCount":2,"producer":"code-generation","required":true,"structureHash":"sha256:1a8169594d28bd551d379da358976ae2ad1fe38f981f80e4b17639986af23e95"}],"outputs":[{"artifact":"build-and-test-summary","contentHash":"sha256:8cf0917c9e022a5b575c04d5548780484b544c263b5bde11e7566bfc12f99346","instanceCount":1,"presentCount":1,"producer":"build-and-test","required":true,"structureHash":"sha256:8dd7282095475c9e1c39a94c5fad1d9f5692701ef3bc3af9d9dd40f3a2089b58"},{"artifact":"build-instructions","contentHash":"sha256:3381acfaf40f1ebecf9ca711580c2a5b6bdc82888f59e6790e24b66cb5fe6a87","instanceCount":1,"presentCount":1,"producer":"build-and-test","required":true,"structureHash":"sha256:a37b12c8109089c4160ee20fd4acc258b39117f40347c168393fd5194729a5ae"},{"artifact":"build-test-results","contentHash":"sha256:082d9225ed7021682c9779a267b9707682d3ee860ac2914a75797c0a801417b6","instanceCount":1,"presentCount":1,"producer":"build-and-test","required":true,"structureHash":"sha256:96786020eb5c4750e24d9ed044baeceb36655d726939a0eb3ba6e2eb2f17b76f"},{"artifact":"cross-unit-traceability","contentHash":"sha256:21154ea6dc962cb36b0933b217f65ee48b8c7b9117bb25097050634e78c3c972","instanceCount":1,"presentCount":1,"producer":"build-and-test","required":true,"structureHash":"sha256:2dfbadd953d16cd22eb067874ecb78b077e32614f3df5e6268dfaefecd148c45"},{"artifact":"integration-test-instructions","contentHash":"sha256:84cf67118aba187cb63291a2269a29de88cb25a1427774fc6ea8fa89ff13ccb4","instanceCount":1,"presentCount":1,"producer":"build-and-test","required":false,"structureHash":"sha256:9ce7760357f05c1a916c05594fac45ad2a810caa3820e8c1a7a9996975b9e4b9"}],"projectType":"brownfield","schema":3}
+**Details**: Stage Build and Test approved by gate
+**Tokens In**: 24
+**Tokens Out**: 10197
+**Cache Read**: 6162868
+**Cache Write**: 23856
+**Cost USD**: 0.81
+**By Model**: sonnet-5-5=0.81
+**By Agent**: main=0.81
+**Tokens By Model**: sonnet-5-5=24/10.2k/6.2M/23.9k
+**Tokens By Agent**: main=24/10.2k/6.2M/23.9k
+
+---
+
+## Stage Start
+**Timestamp**: 2026-12-16T07:29:47Z
+**Event**: STAGE_STARTED
+**Stage**: ci-pipeline
+**Agent**: aidlc-pipeline-deploy-agent
+**Answer Mode**: guide (reused from intent-capture)
+
+---
+
+## Memory Empty
+**Timestamp**: 2026-12-16T07:29:48Z
+**Event**: MEMORY_EMPTY
+**Stage**: build-and-test
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T07:30:02Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/ci-pipeline/ci-pipeline-questions.md
+**Context**: construction > ci-pipeline > ci-pipeline-questions.md
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-16T07:30:03Z
+**Event**: DECISION_RECORDED
+**Stage**: ci-pipeline
+**Decision**: Q1 add the real GitHub Actions workflow file
+**Options**: Add the workflow file,Document only
+**Question Id**: 29ec0cee
+**Question Type**: stage-question
+**Question Chat**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question Shows**: sha256:44f5cc47731d60dfca51beff6eac5bb6ed1839e1be0e36283b17dcd110a8561f
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-16T07:30:19Z
+**Event**: HUMAN_TURN
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Origin**: person
+**Source**: picker
+**Picked**: ["Document only"]
+**Message Id**: f922ecef
+**Open Questions**: 29ec0cee
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261216-ingredient-map/construction/ci-pipeline/ci-pipeline-questions.md","entries":{"Q1":"f928450238d9d7c5","Consolidated Summary Confirmation":"27083e0822ed678b"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-16T07:30:19Z
+**Event**: QUESTION_REPLIED
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question**: [Developer] Should this work add the real GitHub Actions workflow file (.github/workflows/ci.yml) to the repository?
+**Reply**: Document only
+**Options**: ["Add the workflow","Document only"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-12-16T07:30:23Z
+**Event**: QUESTION_ANSWERED
+**Stage**: ci-pipeline
+**Details**: Q1: Document only
+**Person Reply**: Document only
+**Message Id**: f922ecef
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T07:30:24Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/ci-pipeline/ci-pipeline-questions.md
+**Context**: construction > ci-pipeline > ci-pipeline-questions.md
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-16T07:30:26Z
+**Event**: DECISION_RECORDED
+**Stage**: ci-pipeline
+**Decision**: Does this all look correct before I generate the artifact?
+**Options**: Looks correct,Request changes
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261216-ingredient-map/construction/ci-pipeline/ci-pipeline-questions.md
+**Question Id**: de07abc3
+**Question Type**: summary-confirmation
+**Question Chat**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question Shows**: sha256:1af3253e9dbc67379599fab6c72665a7132d1311aa24606f1e7e17c6bf7cc43c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-16T07:30:37Z
+**Event**: HUMAN_TURN
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Origin**: person
+**Source**: picker
+**Picked**: ["Looks correct"]
+**Message Id**: fabc5140
+**Open Questions**: 29ec0cee, de07abc3
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261216-ingredient-map/construction/ci-pipeline/ci-pipeline-questions.md","entries":{"Q1":"f928450238d9d7c5","Consolidated Summary Confirmation":"27083e0822ed678b"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-16T07:30:37Z
+**Event**: QUESTION_REPLIED
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question**: Does this all look correct before I generate the artifact?
+**Question Id**: de07abc3
+**Reply**: Looks correct
+**Options**: ["Looks correct","Request changes"]
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T07:30:42Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/ci-pipeline/ci-pipeline-questions.md
+**Context**: construction > ci-pipeline > ci-pipeline-questions.md
+
+---
+
+## Summary Confirmation Recorded
+**Timestamp**: 2026-12-16T07:30:43Z
+**Event**: SUMMARY_CONFIRMATION_RECORDED
+**Stage**: ci-pipeline
+**Details**: Looks correct
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261216-ingredient-map/construction/ci-pipeline/ci-pipeline-questions.md
+**Questions SHA-256**: e57013400db225bdac4dda1b04a4fad224df6d4f4af16d547e989ba35dae0e26
+**Hash Scope**: confirmed-content-v2
+**Message Id**: fabc5140
+**Person Reply**: Looks correct
+**Summary Authorization Id**: 5757ce0338e3cea06381f37c330805de47a599eb5065758a18223f25f2c5ac05
+**Git Name**: Mahanth
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T07:30:49Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/ci-pipeline/ci-config.md
+**Context**: construction > ci-pipeline > ci-config.md
+**Summary Authorization Id**: 5757ce0338e3cea06381f37c330805de47a599eb5065758a18223f25f2c5ac05
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T07:30:52Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/ci-pipeline/quality-gates.md
+**Context**: construction > ci-pipeline > quality-gates.md
+**Summary Authorization Id**: 5757ce0338e3cea06381f37c330805de47a599eb5065758a18223f25f2c5ac05
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-16T07:30:55Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/verification/phase-check-construction.md
+**Context**: verification > phase-check-construction.md
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T07:30:56Z
+**Event**: SENSOR_FIRED
+**Fire id**: 92138cc6
+**Sensor ID**: required-sections
+**Stage slug**: ci-pipeline
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/ci-pipeline/ci-config.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T07:30:56Z
+**Event**: SENSOR_PASSED
+**Fire id**: 92138cc6
+**Sensor ID**: required-sections
+**Stage slug**: ci-pipeline
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/ci-pipeline/ci-config.md
+**Duration ms**: 111
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T07:30:56Z
+**Event**: SENSOR_FIRED
+**Fire id**: f73987e6
+**Sensor ID**: required-sections
+**Stage slug**: ci-pipeline
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/ci-pipeline/quality-gates.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T07:30:57Z
+**Event**: SENSOR_PASSED
+**Fire id**: f73987e6
+**Sensor ID**: required-sections
+**Stage slug**: ci-pipeline
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/ci-pipeline/quality-gates.md
+**Duration ms**: 107
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T07:30:57Z
+**Event**: SENSOR_FIRED
+**Fire id**: 769a4cf8
+**Sensor ID**: required-sections
+**Stage slug**: ci-pipeline
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/ci-pipeline/ci-pipeline-questions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T07:30:57Z
+**Event**: SENSOR_PASSED
+**Fire id**: 769a4cf8
+**Sensor ID**: required-sections
+**Stage slug**: ci-pipeline
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/ci-pipeline/ci-pipeline-questions.md
+**Duration ms**: 101
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T07:30:57Z
+**Event**: SENSOR_FIRED
+**Fire id**: 2dc06ee6
+**Sensor ID**: upstream-coverage
+**Stage slug**: ci-pipeline
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/ci-pipeline/ci-config.md
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-12-16T07:30:57Z
+**Event**: SENSOR_FAILED
+**Fire id**: 2dc06ee6
+**Sensor ID**: upstream-coverage
+**Stage slug**: ci-pipeline
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/ci-pipeline/ci-config.md
+**Detail path**: aidlc/spaces/default/intents/261216-ingredient-map/.aidlc-engine/sensors/ci-pipeline/upstream-coverage-2dc06ee6.md
+**Findings count**: 1
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-16T07:31:03Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261216-ingredient-map/construction/ci-pipeline/ci-config.md
+**Context**: construction > ci-pipeline > ci-config.md
+**Summary Authorization Id**: 5757ce0338e3cea06381f37c330805de47a599eb5065758a18223f25f2c5ac05
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T07:31:05Z
+**Event**: SENSOR_FIRED
+**Fire id**: 2150394c
+**Sensor ID**: required-sections
+**Stage slug**: ci-pipeline
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/ci-pipeline/ci-config.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T07:31:06Z
+**Event**: SENSOR_PASSED
+**Fire id**: 2150394c
+**Sensor ID**: required-sections
+**Stage slug**: ci-pipeline
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/ci-pipeline/ci-config.md
+**Duration ms**: 95
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T07:31:06Z
+**Event**: SENSOR_FIRED
+**Fire id**: e4d9e2ed
+**Sensor ID**: required-sections
+**Stage slug**: ci-pipeline
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/ci-pipeline/quality-gates.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T07:31:06Z
+**Event**: SENSOR_PASSED
+**Fire id**: e4d9e2ed
+**Sensor ID**: required-sections
+**Stage slug**: ci-pipeline
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/ci-pipeline/quality-gates.md
+**Duration ms**: 93
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T07:31:06Z
+**Event**: SENSOR_FIRED
+**Fire id**: d537c0f8
+**Sensor ID**: required-sections
+**Stage slug**: ci-pipeline
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/ci-pipeline/ci-pipeline-questions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T07:31:06Z
+**Event**: SENSOR_PASSED
+**Fire id**: d537c0f8
+**Sensor ID**: required-sections
+**Stage slug**: ci-pipeline
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/ci-pipeline/ci-pipeline-questions.md
+**Duration ms**: 94
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-16T07:31:06Z
+**Event**: SENSOR_FIRED
+**Fire id**: 63801ded
+**Sensor ID**: upstream-coverage
+**Stage slug**: ci-pipeline
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/ci-pipeline/ci-config.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-16T07:31:06Z
+**Event**: SENSOR_PASSED
+**Fire id**: 63801ded
+**Sensor ID**: upstream-coverage
+**Stage slug**: ci-pipeline
+**Output path**: aidlc/spaces/default/intents/261216-ingredient-map/construction/ci-pipeline/ci-config.md
+**Duration ms**: 93
+
+---
+
+## Stage Awaiting Approval
+**Timestamp**: 2026-12-16T07:31:07Z
+**Event**: STAGE_AWAITING_APPROVAL
+**Stage**: ci-pipeline
+**Next Stage**: none
+**Brief Digest**: none
+**Sensor State**: required-sections@aidlc/spaces/default/intents/261216-ingredient-map/construction/ci-pipeline/ci-config.md=passed; required-sections@aidlc/spaces/default/intents/261216-ingredient-map/construction/ci-pipeline/quality-gates.md=passed; required-sections@aidlc/spaces/default/intents/261216-ingredient-map/construction/ci-pipeline/ci-pipeline-questions.md=passed; upstream-coverage@aidlc/spaces/default/intents/261216-ingredient-map/construction/ci-pipeline/ci-config.md=passed
+**Open Decisions**: 0
+**Question Id**: f1d8af6e
+**Question Type**: gate
+**Question Chat**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question Shows**: sha256:978d8c9153f8d41d0c43a0730799a99c675c13fc757e1f7faedc8a8169b841c9
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-16T07:31:16Z
+**Event**: HUMAN_TURN
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Origin**: person
+**Source**: picker
+**Picked**: ["Approve"]
+**Message Id**: 842af5f1
+**Open Questions**: 29ec0cee, f1d8af6e
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261216-ingredient-map/construction/ci-pipeline/ci-pipeline-questions.md","entries":{"Q1":"f928450238d9d7c5","Consolidated Summary Confirmation":"27083e0822ed678b"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-16T07:31:16Z
+**Event**: QUESTION_REPLIED
+**Session**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question**: CI Pipeline complete. How would you like to proceed?
+**Reply**: Approve
+**Options**: ["Approve","Request Changes"]
+
+---
+
+## Gate Approved
+**Timestamp**: 2026-12-16T07:31:21Z
+**Event**: GATE_APPROVED
+**Stage**: ci-pipeline
+**User Input**: Approve
+**Person Reply**: Approve
+**Message Id**: 842af5f1
+**Brief Digest**: none
+**Git Name**: Mahanth
+
+---
+
+## Stage Completion
+**Timestamp**: 2026-12-16T07:31:21Z
+**Event**: STAGE_COMPLETED
+**Stage**: ci-pipeline
+**Validation Basis**: {"graphContract":"sha256:cf50c8b2fb3ea7495a9efd09328d978da763aab327fc8fe6b39fae75cdadfcd5","inputs":[{"artifact":"build-and-test-summary","contentHash":"sha256:8cf0917c9e022a5b575c04d5548780484b544c263b5bde11e7566bfc12f99346","instanceCount":1,"presentCount":1,"producer":"build-and-test","required":true,"structureHash":"sha256:8dd7282095475c9e1c39a94c5fad1d9f5692701ef3bc3af9d9dd40f3a2089b58"},{"artifact":"build-test-results","contentHash":"sha256:082d9225ed7021682c9779a267b9707682d3ee860ac2914a75797c0a801417b6","instanceCount":1,"presentCount":1,"producer":"build-and-test","required":true,"structureHash":"sha256:96786020eb5c4750e24d9ed044baeceb36655d726939a0eb3ba6e2eb2f17b76f"},{"artifact":"code-summary","contentHash":"sha256:0e0417497b7d3443d979e163e85f0093407526c4d0b4705d3929c18c20949a9e","instanceCount":2,"presentCount":2,"producer":"code-generation","required":true,"structureHash":"sha256:826f13e56a76a9afb73a5331824ee9b61f26c650e44130d75e6a647db4818d27"}],"outputs":[{"artifact":"ci-config","contentHash":"sha256:9c3403ec6d28e2d03bef55e05d4f772d0a7c8263e55573c6baf2b930a920fef4","instanceCount":1,"presentCount":1,"producer":"ci-pipeline","required":true,"structureHash":"sha256:9fd6c972063d2c250bebf33596ad52130cc103773f905733e9957fdda21a387b"},{"artifact":"ci-pipeline-questions","contentHash":"sha256:4b68a7294f22de242d7f4976de1aa226684e9ff72355736c744c57dae02cc855","instanceCount":1,"presentCount":1,"producer":"ci-pipeline","required":true,"structureHash":"sha256:fcaffe6b74fa21ffca342fc6fab447a7ff2dedc8dd35a4057f8b278c1aaafa14"},{"artifact":"quality-gates","contentHash":"sha256:7ed3be0bbb1664f34a5aa7174761cf59f3461d21764e9a7647f830e4bce9be77","instanceCount":1,"presentCount":1,"producer":"ci-pipeline","required":true,"structureHash":"sha256:68027da31445a3b12449367cc89025cf7c0ee4920717a6c8bc705b274a2987fb"}],"projectType":"brownfield","schema":3}
+**Details**: Stage CI Pipeline approved by gate
+**Tokens In**: 18
+**Tokens Out**: 5857
+**Cache Read**: 4747910
+**Cache Write**: 10034
+**Cost USD**: 0.57
+**By Model**: sonnet-5-5=0.57
+**By Agent**: main=0.57
+**Tokens By Model**: sonnet-5-5=18/5.9k/4.7M/10k
+**Tokens By Agent**: main=18/5.9k/4.7M/10k
+
+---
+
+## Phase Completion
+**Timestamp**: 2026-12-16T07:31:21Z
+**Event**: PHASE_COMPLETED
+**From phase**: construction
+**To phase**: (end)
+**Stages completed**: 18
+
+---
+
+## Phase Verification
+**Timestamp**: 2026-12-16T07:31:21Z
+**Event**: PHASE_VERIFIED
+**Phase boundary**: construction → end
+
+---
+
+## Workflow Completion
+**Timestamp**: 2026-12-16T07:31:21Z
+**Event**: WORKFLOW_COMPLETED
+**Scope**: mvp
+**Details**: Scope: mvp, 18 stages completed
+**Tokens In**: 1084
+**Tokens Out**: 438301
+**Cache Read**: 187057827
+**Cache Write**: 3534486
+**Cost USD**: 50.23
+**By Model**: opus-5-5=31.31; sonnet-5-5=18.92
+**By Agent**: main=40.64; aidlc-product-lead-agent=0.61; aidlc-developer-agent=2.92; aidlc-pipeline-deploy-agent=2.63; aidlc-architecture-reviewer-agent=3.43
+**Tokens By Model**: opus-5-5=492/210.2k/103.3M/966.8k; sonnet-5-5=592/228.1k/83.7M/2.6M
+**Tokens By Agent**: main=816/279.7k/174.4M/1.8M; aidlc-product-lead-agent=14/7.1k/435.9k/196.7k; aidlc-developer-agent=80/61.9k/4.4M/342.6k; aidlc-pipeline-deploy-agent=54/32.6k/3.2M/266.9k; aidlc-architecture-reviewer-agent=120/57.1k/4.6M/960.1k
+
+---
+
+## Memory Empty
+**Timestamp**: 2026-12-16T07:31:22Z
+**Event**: MEMORY_EMPTY
+**Stage**: ci-pipeline
+
+---

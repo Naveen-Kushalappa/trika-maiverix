@@ -1,0 +1,22 @@
+{
+  "stage": "functional-design",
+  "unit": "u2-concern-map",
+  "upstream_ids": ["FR2.1", "FR2.2", "FR3.1", "FR3.2", "FR4.1", "FR4.2", "FR5.1", "FR5.2", "FR5.3", "FR6.1", "FR6.2", "FR6.3"],
+  "coverage": [
+    { "id": "FR2.1", "status": "OK", "target": "BR1.1" },
+    { "id": "FR2.2", "status": "OK", "target": "BR1.2, BR3.2" },
+    { "id": "FR3.1", "status": "OK", "target": "BR2.1" },
+    { "id": "FR3.2", "status": "OK", "target": "BR2.2" },
+    { "id": "FR4.1", "status": "OK", "target": "BR3.1" },
+    { "id": "FR4.2", "status": "OK", "target": "BR3.1" },
+    { "id": "FR5.1", "status": "OK", "target": "BR4.1, BR6.2" },
+    { "id": "FR5.2", "status": "OK", "target": "BR4.1, BR4.2" },
+    { "id": "FR5.3", "status": "OK", "target": "BR4.1" },
+    { "id": "FR6.1", "status": "OK", "target": "BR5.1, BR6.2" },
+    { "id": "FR6.2", "status": "OK", "target": "BR5.1" },
+    { "id": "FR6.3", "status": "OK", "target": "BR5.2" }
+  ],
+  "reverse": [
+    { "id": "BR6.1", "status": "N/A", "target": "sorted, de-duplicated, fresh results, from NFR2" }
+  ]
+}

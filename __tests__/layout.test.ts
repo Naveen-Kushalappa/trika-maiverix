@@ -111,13 +111,13 @@ test('footer typo is fixed and links are at least 44px high on small screens (FR
   assert.ok(footer.includes('sm:min-h-0'));
 });
 
-test('step icon is 48px on small screens and 64px from sm: (FR4.4)', () => {
-  const icon = read('app/_components/StepIcon.tsx');
-  assert.ok(icon.includes('h-12 w-12'));
-  assert.ok(icon.includes('sm:h-16 sm:w-16'));
-  assert.ok(icon.includes('aria-hidden="true"') && icon.includes('<svg'));
+test('step icon badge is 48px on small screens and 64px from sm: (FR4.4)', () => {
   const steps = read('app/_components/HowItWorks.tsx');
+  assert.ok(steps.includes('h-12 w-12'));
+  assert.ok(steps.includes('sm:h-16 sm:w-16'));
   assert.ok(steps.includes('grid-cols-1') && steps.includes('lg:grid-cols-4'));
+  const icon = read('app/_components/StepIcon.tsx');
+  assert.ok(icon.includes('aria-hidden="true"') && icon.includes('<svg'));
 });
 
 test('header button is inline-flex so its padding counts towards the header height (FR4.2)', () => {

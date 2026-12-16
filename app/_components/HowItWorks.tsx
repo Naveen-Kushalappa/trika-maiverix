@@ -18,9 +18,9 @@ export default function HowItWorks() {
           <li
             key={step.title}
             data-testid={`how-step-${index + 1}`}
-            className="relative flex flex-col items-center gap-2 rounded-3xl bg-brand-soft px-4 pt-10 pb-6 text-center transition-all duration-200 hover:-translate-y-1 hover:shadow-lg sm:pt-12"
+            className="relative flex flex-col items-center gap-2 rounded-3xl bg-brand-soft px-4 pt-8 pb-6 text-center transition-all duration-200 hover:-translate-y-1 hover:shadow-lg"
           >
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-background shadow-sm sm:h-16 sm:w-16">
               <StepIcon number={index + 1} />
             </div>
             <h3 className="text-lg font-semibold text-zinc-900 dark:text-zinc-50">{step.title}</h3>

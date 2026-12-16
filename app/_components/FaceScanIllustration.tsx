@@ -14,7 +14,7 @@ export default function FaceScanIllustration() {
         fill
         sizes="(min-width: 1024px) 320px, 256px"
         priority
-        className="object-cover opacity-90"
+        className="object-cover opacity-90 scale-[1.2] -translate-y-[7%]"
       />
       <div
         aria-hidden="true"
@@ -46,9 +46,9 @@ export default function FaceScanIllustration() {
 
         <ellipse
           cx="203"
-          cy="190"
-          rx="78"
-          ry="100"
+          cy="178"
+          rx="80"
+          ry="92"
           fill="none"
           stroke="#2dd4bf"
           strokeWidth="1.5"
@@ -60,7 +60,7 @@ export default function FaceScanIllustration() {
           className="transition-opacity duration-300 group-hover:[animation:scan-mesh_2s_ease-in-out_infinite]"
           opacity="0.75"
           filter="url(#glow)"
-          transform="translate(5, 12)"
+          transform="translate(5, 0)"
         >
           <g stroke="#5eead4" strokeWidth="1">
             <path d="M160 170 172 184 184 172" fill="none" />

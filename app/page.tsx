@@ -1,6 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
 import HowItWorks from "./_components/HowItWorks";
+import FaceScanIllustration from "./_components/FaceScanIllustration";
 import {
   APP_DESCRIPTION,
   PAGE_MAIN_CLASS,
@@ -46,16 +46,9 @@ export default function Home() {
             aria-hidden
             className="absolute inset-0 -z-10 scale-110 rounded-[40%_60%_55%_45%/50%_45%_55%_50%] bg-brand-soft"
           />
-          {/* Placeholder drawing: replace the file or the src with the final image. */}
-          <Image
-            src="/face-placeholder.svg"
-            alt=""
-            width={400}
-            height={400}
-            loading="eager"
-            data-testid="hero-face"
-            className="h-auto w-full rounded-3xl shadow-lg"
-          />
+          <div data-testid="hero-face">
+            <FaceScanIllustration />
+          </div>
         </div>
       </section>
       <HowItWorks />

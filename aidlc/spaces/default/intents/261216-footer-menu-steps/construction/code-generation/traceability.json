@@ -1,0 +1,32 @@
+{
+  "stage": "code-generation",
+  "upstream_ids": [
+    "FR1.1", "FR1.2", "FR1.3", "FR2.1", "FR2.2",
+    "FR3.1", "FR3.2", "FR3.3", "FR3.4", "FR3.5", "FR3.6",
+    "FR4.1", "FR4.2", "FR4.3", "FR4.4", "FR4.5",
+    "NFR1", "NFR2", "NFR3", "NFR4", "NFR5"
+  ],
+  "coverage": [
+    { "id": "FR1.1", "status": "OK", "target": "__tests__/site.test.ts" },
+    { "id": "FR1.2", "status": "OK", "target": "__tests__/site.test.ts" },
+    { "id": "FR1.3", "status": "OK", "target": "app/_components/SiteHeader.tsx" },
+    { "id": "FR2.1", "status": "OK", "target": "__tests__/site.test.ts" },
+    { "id": "FR2.2", "status": "OK", "target": "__tests__/site.test.ts" },
+    { "id": "FR3.1", "status": "OK", "target": "__tests__/pages.test.ts" },
+    { "id": "FR3.2", "status": "OK", "target": "__tests__/pages.test.ts" },
+    { "id": "FR3.3", "status": "OK", "target": "__tests__/pages.test.ts" },
+    { "id": "FR3.4", "status": "OK", "target": "__tests__/pages.test.ts" },
+    { "id": "FR3.5", "status": "OK", "target": "__tests__/pages.test.ts" },
+    { "id": "FR3.6", "status": "OK", "target": "__tests__/site.test.ts" },
+    { "id": "FR4.1", "status": "OK", "target": "__tests__/site.test.ts" },
+    { "id": "FR4.2", "status": "OK", "target": "__tests__/site.test.ts" },
+    { "id": "FR4.3", "status": "OK", "target": "__tests__/site.test.ts" },
+    { "id": "FR4.4", "status": "OK", "target": "__tests__/site.test.ts" },
+    { "id": "FR4.5", "status": "OK", "target": "app/page.tsx" },
+    { "id": "NFR1", "status": "OK", "target": "app/_components/SiteHeader.tsx" },
+    { "id": "NFR2", "status": "OK", "target": "app/_components/ContentPage.tsx" },
+    { "id": "NFR3", "status": "OK", "target": "app/_components/StepIcon.tsx" },
+    { "id": "NFR4", "status": "OK", "target": "app/privacy/page.tsx" },
+    { "id": "NFR5", "status": "OK", "target": "__tests__/site.test.ts" }
+  ]
+}

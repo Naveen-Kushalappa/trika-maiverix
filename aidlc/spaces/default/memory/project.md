@@ -37,6 +37,10 @@
 
 ## Code Style
 
+- ALWAYS style UI with Tailwind v4 classes. NEVER add CSS modules, styled-components, another UI/CSS library, or inline `style` (except values only known at runtime).
+- The standard brand colour is black (`bg-brand` with `text-brand-foreground`; light in dark mode). NEVER introduce another accent colour without asking.
+- Tailwind is configured in `app/globals.css` (`@theme inline`), not in a `tailwind.config` file. Add shared colours there and use the named classes (`bg-brand`, `bg-brand-soft`) instead of hex codes. Full notes: `README.md`, "Project rules".
+
 <!-- Project-specific specialisation. -->
 
 ## Tech Stack

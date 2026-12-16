@@ -36,13 +36,18 @@ __tests__/ingredientMap.test.ts → lib/ingredientMap.ts, node:test, node:fs; re
 B3 (planned) → lib/ingredientMap.ts, lib/catalogue.ts; no new npm dependency
 
 app/report/page.tsx, app/upload/guide/page.tsx → next/link
+app/page.tsx → next/image, next/link, public/next.svg, public/vercel.svg
+app/consent/page.tsx → lib/consent, next/navigation
+app/_components/ConsentGuard.tsx → lib/consent, next/navigation
+app/upload/guide/page.tsx → ConsentGuard, next/link
+app/report/page.tsx → next/link
 app/api/analyze/route.ts → next/server (NextRequest type only)
 lib/faceCheck.ts → @mediapipe/tasks-vision, browser globals
 lib/resizeImage.ts → createImageBitmap, OffscreenCanvas
 lib/qualityMessages.ts → none
 ```
 
-Navigation links (no data dependency): report → `/upload/guide` ("Start over", "Analyse another photo"); guide → `/` ("Back") and `/upload`. A new consent page adds links into and out of these edges (see `architecture.md`, Consent Hook Points).
+Navigation links: `/` → `/consent`; consent → `/upload/guide`; guide → `/` ("Back"), `/upload`, `/consent`; report → `/consent`. No new dependency is required for a header/footer.
 
 ## Runtime-Only External Resources
 
@@ -61,3 +66,7 @@ Navigation links (no data dependency): report → `/upload/guide` ("Start over",
 - No API keys in the codebase; `.env.local` is gitignored.
 - CDN resources are loaded unpinned (`@latest`) and without SRI; network loss blocks face detection.
 - `/api/analyze` is unauthenticated and consent-unaware.
+
+## Internal Dependencies Added (responsive-spacing scan)
+- `app/layout.tsx` -> `SiteHeader`, `SiteFooter`, `lib/site.ts`; `SiteFooter` -> `Copyright` -> `lib/site.ts`.
+- `app/page.tsx` -> `StepIcon`, `lib/site.ts`. Content pages -> `ContentPage` -> `lib/pages.ts` -> `lib/consent.ts`, `lib/site.ts`.

@@ -32,6 +32,11 @@ Not present: zod, UI kit, state library, DOM/React test tooling (jsdom, Testing 
 
 `npm test` calls `node --experimental-transform-types --test` directly; `scripts/run-tests.mjs` is a wrapper that adds that flag only when the Node version still accepts it (newer Node strips types by default) and takes file paths, but no npm script uses it. `npm run validate:catalogue` runs `scripts/validateCatalogue.ts`. package.json has no `"type": "module"`, so Node warns about reparsing `.ts` as ES modules.
 
+## Styling and Assets (scan 2026-12-16)
+
+Tailwind v4 via `@import "tailwindcss"` and `@theme inline` tokens; dark mode by `prefers-color-scheme` on `:root` tokens plus `dark:` variants. Fonts: Geist, Geist_Mono (`next/font/google`); `body` CSS still forces Arial. Images: `public/` holds only create-next-app SVGs (file, globe, next, vercel, window), none used by the current homepage (no `next/image` import in app/page.tsx; upload preview uses plain `<img>` with an eslint disable); no step images or logo exist. `next.config.ts` has a turbopack rule applying `@tailwindcss/turbopack` to `*.css`.
+
+## Test Runtime
 
 `node:test` + `node:assert/strict`, run as `node --experimental-transform-types --test '__tests__/**/*.test.ts'`. Tests import `../lib/*.ts` directly. Pure `lib/` logic is testable; page behaviour (checkbox gating, redirects) is not without new tooling.
 
@@ -57,3 +62,6 @@ Next 16 caveat: `README.md` and `AGENTS.md` direct readers to `node_modules/next
 ## Deployment (planned)
 
 SPEC §12 and PLAN task E1: Vercel or equivalent; not started. No Dockerfile or CI. AI provider keys go in `.env.local` (gitignored), server-only.
+
+## Styling Notes (responsive-spacing scan)
+Tailwind CSS 4.3.3 via `@import "tailwindcss"` in `app/globals.css` (no tailwind config file; theme tokens in `@theme inline`). Default Tailwind breakpoints apply (sm 640, md 768, lg 1024); only `sm:` and `lg:` are used. Fonts: Geist/Geist_Mono variables on `<html>`; `body` falls back to Arial.

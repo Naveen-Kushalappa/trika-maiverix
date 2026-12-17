@@ -93,7 +93,7 @@ export default function ProductImage({ product }: { product: RecommendedProduct 
         fill
         sizes="(min-width: 768px) 208px, (min-width: 640px) 176px, 88px"
         onError={() => setFailedSrc(src)}
-        className="object-contain p-2 sm:p-4"
+        className="object-contain p-2 mix-blend-multiply sm:p-4"
       />
     );
   }

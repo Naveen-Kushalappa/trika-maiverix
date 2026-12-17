@@ -13,12 +13,16 @@ export function isCameraSupported(): boolean {
 }
 
 /**
- * Requests a rear-facing camera stream, attaches it to videoEl, and starts
- * playback. Returns the MediaStream so the caller can stop it later.
+ * Requests a camera stream using the given facing mode, attaches it to videoEl,
+ * and starts playback. Defaults to the rear-facing camera. Returns the MediaStream
+ * so the caller can stop it later.
  */
-export async function openCamera(videoEl: HTMLVideoElement): Promise<MediaStream> {
+export async function openCamera(
+  videoEl: HTMLVideoElement,
+  facingMode: 'user' | 'environment' = 'environment',
+): Promise<MediaStream> {
   const stream = await navigator.mediaDevices.getUserMedia({
-    video: { facingMode: 'environment' },
+    video: { facingMode },
     audio: false,
   });
   videoEl.srcObject = stream;

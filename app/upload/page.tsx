@@ -63,6 +63,7 @@ function UploadContent() {
   const resizedRef = useRef<Blob | null>(null);
   const skinAnalysisRef = useRef<unknown>(undefined);
   const [isCameraAvailable, setIsCameraAvailable] = useState(false);
+  const [facingMode, setFacingMode] = useState<'user' | 'environment'>('environment');
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -170,7 +171,7 @@ function UploadContent() {
       setError(null);
       setStatus('camera');
       await new Promise(requestAnimationFrame);
-      streamRef.current = await openCamera(videoRef.current!);
+      streamRef.current = await openCamera(videoRef.current!, facingMode);
     } catch (e) {
       console.error('openCamera failed', e);
       stopStream(streamRef.current);
@@ -204,6 +205,24 @@ function UploadContent() {
     stopStream(streamRef.current);
     streamRef.current = null;
     setStatus('idle');
+  }
+
+  async function handleFlipCamera() {
+    stopStream(streamRef.current);
+    streamRef.current = null;
+    const nextMode: 'user' | 'environment' = facingMode === 'environment' ? 'user' : 'environment';
+    setFacingMode(nextMode);
+    try {
+      streamRef.current = await openCamera(videoRef.current!, nextMode);
+    } catch (e) {
+      const name = e instanceof DOMException ? e.name : '';
+      if (name === 'NotFoundError' || name === 'NotAllowedError') {
+        console.warn('handleFlipCamera: camera not available, reverting to environment', e);
+        setFacingMode('environment');
+      } else {
+        console.error('handleFlipCamera failed', e);
+      }
+    }
   }
 
   async function handleSubmit() {
@@ -387,6 +406,14 @@ function UploadContent() {
                 className="flex-1 h-12 rounded-lg bg-brand text-brand-foreground text-sm font-semibold shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-dark hover:shadow-md"
               >
                 Take Photo
+              </button>
+              <button
+                type="button"
+                onClick={handleFlipCamera}
+                data-testid="btn-flip-camera"
+                className="flex-1 h-12 rounded-lg border border-sage/50 bg-surface text-brand hover:bg-brand-soft text-sm font-medium transition-colors"
+              >
+                Flip camera
               </button>
               <button
                 type="button"

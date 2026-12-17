@@ -80,17 +80,31 @@ function fromBrowser(finding: BrowserFinding | undefined): RowState {
     : { kind: 'none' };
 }
 
+/** Which result comes first on the report (a public, non-secret display flag). */
+export type ReportSource = 'ai' | 'browser';
+
+/** Reads the `NEXT_PUBLIC_REPORT_SOURCE` flag: only the exact value `browser` switches it. */
+export function readReportSource(value: string | undefined): ReportSource {
+  return value?.trim().toLowerCase() === 'browser' ? 'browser' : 'ai';
+}
+
 /**
  * Builds the rows. `ai` is the AI concern list or null when there is no AI result; `browser` is
  * the browser-side analysis or null when it did not run.
+ *
+ * `source` 'ai' (the default): the AI result first, and the browser analysis only for what the AI
+ * cannot say. `source` 'browser': the browser analysis first (every row it can fill), and the AI
+ * result only for a row the browser analysis did not run for.
  */
 export function buildSkinRows(
   ai: readonly AiConcernLike[] | null,
   browser: BrowserSkinAnalysisLike | null,
+  source: ReportSource = 'ai',
 ): SkinRows {
   const rows = ROW_KEYS.map((key): SkinRow => {
     let state: RowState;
-    if (ai !== null && AI_TYPES[key].length > 0) state = fromAi(key, ai);
+    if (source === 'browser' && browser) state = fromBrowser(browser[key]);
+    else if (ai !== null && AI_TYPES[key].length > 0) state = fromAi(key, ai);
     else state = fromBrowser(browser?.[key]);
     return { key, label: ROW_LABELS[key], state };
   });

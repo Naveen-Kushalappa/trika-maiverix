@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildSkinRows, ROW_KEYS } from '../lib/reportRows.ts';
-import type { BrowserFinding, BrowserSkinAnalysisLike } from '../lib/reportRows.ts';
+import { buildSkinRows, readReportSource, ROW_KEYS } from '../lib/reportRows.ts';
+import type { AiConcernLike, BrowserFinding, BrowserSkinAnalysisLike } from '../lib/reportRows.ts';
 
 const absent: BrowserFinding = { present: false, severity: 'mild', zones: [] };
 const browser = (over: Partial<BrowserSkinAnalysisLike> = {}): BrowserSkinAnalysisLike => ({
@@ -61,4 +61,36 @@ test('with no AI result every row comes from the browser analysis', () => {
   assert.deepEqual(state(rows, 'acne'), { kind: 'found', severity: 'severe', zones: ['chin'], source: 'browser' });
   assert.deepEqual(state(rows, 'redness'), { kind: 'none' });
   assert.deepEqual(state(buildSkinRows(null, null), 'acne'), { kind: 'unknown' });
+});
+
+test('the report source flag only switches on the exact value browser', () => {
+  assert.equal(readReportSource(undefined), 'ai');
+  assert.equal(readReportSource(''), 'ai');
+  assert.equal(readReportSource('ai'), 'ai');
+  assert.equal(readReportSource('anything'), 'ai');
+  assert.equal(readReportSource('browser'), 'browser');
+  assert.equal(readReportSource(' Browser '), 'browser');
+});
+
+test('with source browser the browser analysis fills every row it can, and the AI fills the rest', () => {
+  const b = browser({ acne: { present: true, severity: 'severe', zones: ['chin'] } });
+  const ai: AiConcernLike[] = [
+    { type: 'acne', severity: 'mild', zones: ['forehead'] },
+    { type: 'redness', severity: 'moderate', zones: ['nose'] },
+  ];
+  const rows = buildSkinRows(ai, b, 'browser');
+  // The browser said severe acne on the chin; the AI said mild on the forehead: the browser wins.
+  assert.deepEqual(state(rows, 'acne'), { kind: 'found', severity: 'severe', zones: ['chin'], source: 'browser' });
+  // The browser found no redness, so the row reads none even though the AI found some.
+  assert.deepEqual(state(rows, 'redness'), { kind: 'none' });
+  // With no browser analysis the AI fills what it can.
+  const noBrowser = buildSkinRows(ai, null, 'browser');
+  assert.deepEqual(state(noBrowser, 'redness'), { kind: 'found', severity: 'moderate', zones: ['nose'], source: 'ai' });
+  assert.deepEqual(state(noBrowser, 'swellness'), { kind: 'unknown' });
+});
+
+test('the default source is ai, as before', () => {
+  const b = browser({ acne: { present: true, severity: 'severe', zones: ['chin'] } });
+  assert.deepEqual(state(buildSkinRows([], b), 'acne'), { kind: 'none' });
+  assert.deepEqual(state(buildSkinRows([], b, 'ai'), 'acne'), { kind: 'none' });
 });

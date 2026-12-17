@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { CARD_CLASS, CARD_MAIN_CLASS } from '@/lib/site';
-import { buildSkinRows } from '@/lib/reportRows';
+import { buildSkinRows, readReportSource } from '@/lib/reportRows';
 
 type Concern = { type: string; severity: 'mild' | 'moderate' | 'severe'; zones: string[] };
 
@@ -30,6 +30,10 @@ type SkinAnalysis = {
   swellness: { present: boolean; severity: 'mild' | 'moderate' | 'severe'; zones: string[] };
   confidence: 'low' | 'medium' | 'high';
 };
+
+// Which result comes first: the AI result (default) or the browser-side analysis. A public,
+// non-secret display flag, set with NEXT_PUBLIC_REPORT_SOURCE=browser.
+const REPORT_SOURCE = readReportSource(process.env.NEXT_PUBLIC_REPORT_SOURCE);
 
 // Concern types already shown as a row of the Skin analysis section.
 const ROWED_TYPES = ['acne', 'enlarged_pores', 'dark_spots', 'pigmentation', 'redness'];
@@ -64,7 +68,9 @@ export default function ReportPage() {
   }, []);
 
   const otherConcerns = (analysis?.concerns ?? []).filter((c) => !ROWED_TYPES.includes(c.type));
-  const skinRows = buildSkinRows(analysis ? analysis.concerns : null, skinAnalysis);
+  const skinRows = buildSkinRows(analysis ? analysis.concerns : null, skinAnalysis, REPORT_SOURCE);
+  // The headline (skin type, confidence) follows the same order as the rows.
+  const headline = REPORT_SOURCE === 'browser' && skinAnalysis ? skinAnalysis : (analysis ?? skinAnalysis);
 
   // The AI result is the report. The browser-side face analysis is only a fallback for when
   // there is no AI result, so the two can never disagree on screen.
@@ -86,7 +92,7 @@ export default function ReportPage() {
         {/* Header */}
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Your skin report</h1>
-          <p className="text-xs text-muted mt-1">Confidence: {analysis ? analysis.confidence : skinAnalysis?.confidence}</p>
+          <p className="text-xs text-muted mt-1">Confidence: {headline?.confidence}</p>
         </div>
 
         {/* Referral banner */}
@@ -99,7 +105,7 @@ export default function ReportPage() {
         {/* Skin type */}
         <section className="rounded-xl border border-surface-border bg-surface px-5 py-4 space-y-1 shadow-sm">
           <p className="text-xs font-medium text-muted uppercase tracking-wide">Skin type</p>
-          <p className="text-xl font-semibold capitalize">{analysis ? analysis.skin_type : skinAnalysis?.skin_type}</p>
+          <p className="text-xl font-semibold capitalize">{headline?.skin_type}</p>
         </section>
 
         {/* Skin analysis rows: the AI result first; the browser-side analysis fills what the AI

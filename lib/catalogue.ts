@@ -37,6 +37,10 @@ export interface CatalogueProduct {
   targets: ConcernType[];
   fragrance_free: boolean;
   image_url?: string;
+  /** When the product is used in a routine (AM/PM). */
+  time_of_day?: ('AM' | 'PM')[];
+  /** Position in a routine: 1 cleanser, 2 serum/treatment, 3 stronger treatment, 4 moisturiser, 5 sunscreen. */
+  step_order?: number;
 }
 
 export type Catalogue = CatalogueProduct[];

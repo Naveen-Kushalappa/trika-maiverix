@@ -2,6 +2,8 @@
 
 ## AnalyzeAPIRoute
 
+> Stale since PR #13 (the stub was replaced; not re-read at b1238a8). The UploadPage, ReportPage, llmProviderLayer, readLimited and qualityMessages entries also predate PR #13 and PR #14.
+
 **File**: `app/api/analyze/route.ts` (34 lines)
 **Type**: Next.js Route Handler (server)
 **Responsibility**: Stub returning the section 8 JSON plus `summary` (800 ms delay, `?fail=quality` variant for a `too_dark` failure). No validation, no consent check, no body read. Style: `export async function POST(req: NextRequest)`, `Response.json(data)`, no try/catch, no error envelope, no `runtime` or `dynamic` export, no test. Header comment: "replace with real vision AI call when provider is confirmed (spec open decision #2)". Target of intent 261217-real-analyze-endpoint (PLAN A3, A4).
@@ -67,37 +69,49 @@
 **Type**: React client component (`'use client'`)
 **Responsibility**: SPEC US-6 page (PLAN C3, C4). Reads `df_analysis`, keeps the budget choice, requests products, and renders the banner, selector and one section per routine step.
 
-**State**: `analysis`, `choice` (`BudgetChoice`), `status` (`'loading' | 'ready' | 'error'`), `products`, `attempt` (retry counter).
+**State**: `analysis`, `choice` (`BudgetChoice`), `status` (`'loading' | 'ready' | 'error' | 'invalid_analysis'`), `products`, `attempt` (retry counter).
 
-**Key interactions** (prior scan, partly re-checked)
-- A change of choice or a retry starts a new request; a late answer to an older one is dropped.
+**Key interactions** (re-read this run, commit 16c84e5)
+- A change of choice or a retry starts a new request; a late answer to an older one is dropped (`current` flag in the effect).
 - No analysis: text and link to `/consent`. This also shows for the first render, before the effect reads storage.
-- A step with no product shows "No product in this budget".
+- A step with no product shows `EMPTY_STEP_NOTE`.
+- An `invalid_analysis` error (HTTP 400 code `invalid_analysis`) shows "We could not use this skin analysis. Please retake your photo to get products." with a "Retake photo" link to `/upload`.
 - It has no disclaimer of its own; the footer shows one on every page.
+- Renders `ProductCard` per product; `ProductCard` renders `ProductImage`, which currently shows the generic SVG for all products with external `image_url` values.
 
-**Data call**: now `getRecommendations(analysis, choice)` from `@/lib/recommendClient` (verified from the imports, `RecommendError` is also imported), which posts to the real route; it was the mock when first scanned. `df_analysis` is read with an unguarded `JSON.parse` (`:28-31`). Layout and colour details from the earlier scan (zinc and red classes) were not re-read.
+**Data call**: `getRecommendations(analysis, choice)` from `@/lib/recommendClient`, which posts to the real route; `df_analysis` read with an unguarded `JSON.parse` (`:31`).
 
 **Dependencies**: `BudgetSelector`, `ProductCard`, `lib/recommendClient`, `lib/recommendations`, `lib/site` (`CARD_MAIN_CLASS`), Next.js `Link`
 
 ---
 
-## BudgetSelector
+## ProductCard
 
-**File**: `app/_components/BudgetSelector.tsx`
-**Type**: React client component
-**Responsibility**: Accessible radio group over `BUDGET_OPTIONS` in a two-column grid; props `value`, `onChange`. Inputs are visually hidden, labels are at least 44px high and show the focus ring. Not re-read this run.
+**File**: `app/_components/ProductCard.tsx` (63 lines)
+**Type**: React component (no directive; runs in the client because its parent does)
+**Responsibility**: Shows one product in a two-column card. Left column: `ProductImage` (88 px wide on mobile, 176 px on sm, 208 px on md). Right column top: name, brand, price. Right column bottom: out-of-tier badge, key-ingredient chips, "Why this suits you" with the AI sentence. Props `product` (`RecommendedProduct`), `choice` (`BudgetChoice`).
 
-**Dependencies**: `lib/recommendations`
+**Key detail**: imports and renders `ProductImage`, which calls `productImageSrc` from `lib/recommendations`. All absolute `https://` URLs currently return null, so the left column always shows the generic drawing.
+
+**Dependencies**: `ProductImage`, `lib/recommendations` (`formatPrice`, `outOfTierLabel`)
 
 ---
 
-## ProductCard
+## ProductImage
 
-**File**: `app/_components/ProductCard.tsx`
-**Type**: React component (no directive, no state)
-**Responsibility**: Shows one product: name, brand, price, price-band pill when outside the chosen tier, key-ingredient chips, and `why`. Props `product`, `choice`. Not re-read this run; `app/_components/ProductImage.tsx` now exists beside it and was not read.
+**File**: `app/_components/ProductImage.tsx` (112 lines)
+**Type**: React client component (`'use client'`)
+**Responsibility**: Shows a product's photo or a step-specific generic SVG drawing. Calls `productImageSrc(product)` to get the image source. If the source is a non-null string and is not the last failed src, renders `next/image` with `fill`, `sizes` and `onError`. Otherwise renders one of four inline SVG drawings (`DRAWINGS: Record<ProductStep, ReactNode>`) — a pump bottle (cleanser), dropper bottle (treatment), wide jar (moisturiser), or standing tube (sunscreen). All drawings use Tailwind brand classes.
 
-**Dependencies**: `lib/recommendations`
+**Current behaviour**: `productImageSrc` returns `null` for all absolute `https://` URLs in the catalogue, so the generic drawing always renders. This is the bug the `product-image-fix` intent addresses.
+
+**State**: `failedSrc: string | null` — the src that last triggered `onError`, so the same URL is not retried for the same product within a render.
+
+**Two-part fix required**:
+1. `lib/recommendations.ts` `productImageSrc` — accept `https://` URLs.
+2. `next.config.ts` — add `images.remotePatterns` for the external hosts.
+
+**Dependencies**: `next/image`, `lib/catalogue.ts` (`ProductStep`), `lib/recommendations.ts` (`productImageSrc`, `RecommendedProduct`)
 
 ---
 
@@ -105,7 +119,7 @@
 
 **File**: `lib/recommendations.ts`
 **Type**: Pure view-logic module
-**Responsibility**: Labels, price bands, grouping by step, price format, out-of-tier label, the dermatologist banner rule, and the `RecommendedProduct`/`RecommendAnalysis` types. API in `api-documentation.md`.
+**Responsibility**: Labels, price bands, grouping by step, price format, out-of-tier label, the dermatologist banner rule, and the `RecommendedProduct`/`RecommendAnalysis` types. **Contains `productImageSrc`**, the function with the in-app-path guard that is the root cause of the generic-images bug. API in `api-documentation.md`.
 
 **Dependencies**: `lib/catalogue.ts`
 
@@ -125,7 +139,7 @@
 
 **State**: `status` (`'idle' | 'preview' | 'submitting' | 'error' | 'camera'`), `file`, `previewUrl`, `error`, `isCameraAvailable`; refs for the input, stream and video.
 
-**Key interactions** (verified this run, lines in `app/upload/page.tsx`)
+**Key interactions** (verified at real-analyze-endpoint scan, lines in `app/upload/page.tsx`)
 - Camera path (`handleOpenCamera` `:110`, `captureFrame`) and file path both end in `handleFile` (`:90`), which checks consent, the 10 MB limit (`MAX_BYTES` `:16`; input `accept="image/jpeg,image/png"` `:338`), and sets the preview.
 - `handleSubmit` (`:153`): `requireConsent` → `checkFace` (lazy; a failure shows `FACE_CHECK_MESSAGES[reason]`, a throw shows "Could not check the photo") → `analyzeSkinFromFile` (non-fatal; logs the result to the console at `:181`) → `resizeImage` ("Could not process the photo" on failure) → `clearConsent(sessionStorage)` (`:202`) → `fetch('/api/analyze', { method: 'POST', body: FormData{ front } })` (`:203`).
 - Response: `!res.ok` throws into the single generic catch "Something went wrong. Check your connection and try again." (`:204`, `:221-224`); the error body is not parsed and no timeout or abort is set. On ok it stores `df_analysis` (`:206`) and `df_skin_analysis` if present (`:207-209`), then if `photo_quality?.usable` is falsy shows `QUALITY_MESSAGES[reason]` or "Your photo could not be used. Please try again with a clearer photo." and sets `status: 'error'` (`:210-219`); else `router.push('/report')`.
@@ -259,7 +273,7 @@
 
 **File**: `lib/site.ts`
 **Type**: Plain constants module (no React/Next imports, loadable by node:test)
-**Responsibility**: APP_NAME `DailyFace`, APP_DESCRIPTION, COPYRIGHT_OWNER, DISCLAIMER; layout classes `CONTAINER_CLASS`, `PAGE_MAIN_CLASS`, `CARD_MAIN_CLASS`, `CARD_CLASS`; `SiteLink {label, href, testId, button?}`, NAV_LINKS (3), FOOTER_LINKS (6), HOW_IT_WORKS_STEPS (4 `{title, text}`), `copyrightLine(year)`.
+**Responsibility**: APP_NAME `DailyFace`, APP_DESCRIPTION, COPYRIGHT_OWNER (`DailyFace by Trika Technologies`, used by the footer copyright line and the About text), DISCLAIMER; layout classes `CONTAINER_CLASS`, `PAGE_MAIN_CLASS`, `CARD_MAIN_CLASS`, `CARD_CLASS`; `SiteLink {label, href, testId, button?}`, NAV_LINKS (3), FOOTER_LINKS (6), HOW_IT_WORKS_STEPS (4 `{title, text}`), `copyrightLine(year)`.
 
 **Dependencies**: none
 
@@ -289,17 +303,37 @@
 
 **File**: `app/_components/ContentPage.tsx`
 **Type**: React server component
-**Responsibility**: Shared shell for faq, about, terms, disclaimer, privacy: `PAGE_MAIN_CLASS`, one h1, intro, sections in a `max-w-3xl` column, optional children. Text still uses zinc classes. Pinned by `__tests__/pages.test.ts` (pages must use `<ContentPage`).
+**Responsibility**: Shared shell for faq, about, terms, disclaimer, privacy: `PAGE_MAIN_CLASS`, one h1, intro, sections in a `max-w-3xl` column (h2 plus one `<p>` per body string), optional children after the sections. Props `page`, `testId`, `children?`. Uses brand tokens since PR #14, pinned by `__tests__/brand-colors.test.ts`. Cannot render a list or an inline link (see `architecture.md`, Content Pages). Pinned by `__tests__/pages.test.ts` (pages must use `<ContentPage`) and `layout.test.ts` (shell classes).
 
 **Dependencies**: `lib/pages.ts` types, `lib/site`
 
 ---
 
+## AboutPage
+
+**File**: `app/about/page.tsx` (9 lines)
+**Type**: React server component, route `/about`
+**Responsibility**: Sets the browser title `About Us | DailyFace` and renders `ContentPage` with `PAGES.about` (test id `page-about`). Holds no page text and passes no children.
+
+**Dependencies**: `ContentPage`, `lib/pages.ts`
+
+---
+
+## PrivacyPage
+
+**File**: `app/privacy/page.tsx` (24 lines)
+**Type**: React server component, route `/privacy`
+**Responsibility**: Sets the title `Privacy | DailyFace`, renders `ContentPage` with `PAGES.privacy` (the consent notice lines), plus one child paragraph linking to `/consent` (`privacy-consent-link`). `pages.test.ts` pins that link and that the page stays a server component.
+
+**Dependencies**: `ContentPage`, `lib/pages.ts`, `next/link`
+
+---
+
 ## pagesContent
 
-**File**: `lib/pages.ts`
+**File**: `lib/pages.ts` (141 lines)
 **Type**: Plain data module
-**Responsibility**: `PAGES: Record<PageKey, PageContent>` draft text for the five content pages. Tested by `__tests__/pages.test.ts`, which also reads each route's source text (`readFileSync` of `app/<name>/page.tsx`, `assert.match` on metadata, `<ContentPage`, no `'use client'`).
+**Responsibility**: `PAGES: Record<PageKey, PageContent>` draft text for the five content pages. The About entry (`:59-76`) has an intro and two sections, "What DailyFace is" and "Who makes it"; the last one promises contact details later. Tested by `__tests__/pages.test.ts`, which also reads each route's source text (`readFileSync` of `app/<name>/page.tsx`, `assert.match` on metadata, `<ContentPage`, no `'use client'`).
 
 **Dependencies**: `lib/consent.ts` (`CONSENT_NOTICE`), `lib/site.ts`
 
@@ -375,7 +409,7 @@ Also: body font Plus Jakarta Sans, `::selection` colours, and two keyframes (`sc
 
 **File**: `lib/catalogue.ts`
 **Type**: Pure types and constants module
-**Responsibility**: SPEC §9 catalogue contract: step, tier, skin-type and concern vocabularies (same as SPEC §8), `CatalogueProduct` with optional `image_url`, `tierForPrice`.
+**Responsibility**: SPEC §9 catalogue contract: step, tier, skin-type and concern vocabularies (same as SPEC §8), `CatalogueProduct` with optional `image_url`, optional `time_of_day` and optional `step_order`, `tierForPrice`.
 
 **Exports**: `PRODUCT_STEPS`, `PRICE_TIERS`, `SKIN_TYPES`, `CONCERN_TYPES`, `CatalogueProduct`, `Catalogue`, `tierForPrice`, union types
 **Dependencies**: none
@@ -385,8 +419,8 @@ Also: body font Plus Jakarta Sans, `::selection` colours, and two keyframes (`sc
 ## catalogueData
 
 **File**: `data/catalogue.json`
-**Type**: Static data (44 products) with `scripts/validateCatalogue.ts` as its validator
-**Responsibility**: Curated Indian-market catalogue. Per step: cleanser 10, treatment 19, moisturiser 8, sunscreen 7. Per tier: budget 22, mid 18, premium 4. Twelve brands. Details in `api-documentation.md`. Not re-read this run.
+**Type**: Static data (**63 products**) with `scripts/validateCatalogue.ts` as its validator
+**Responsibility**: Curated Indian-market catalogue. Per step: cleanser 12, treatment 32, moisturiser 10, sunscreen 9. Per tier: budget 22+, mid 18+, premium 4+. **26 products have `image_url` as absolute `https://` URLs.** New optional fields in updated entries: `time_of_day` and `step_order`. IDs run c001–c012, t001–t032, m001–m010, s001–s009.
 
 **Dependencies**: `lib/catalogue.ts` (validator only)
 

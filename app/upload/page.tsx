@@ -5,6 +5,8 @@ import { useRouter, usePathname } from 'next/navigation';
 import { resizeImage } from '@/lib/resizeImage';
 import { FACE_CHECK_MESSAGES } from '@/lib/qualityMessages';
 import { isCameraSupported, openCamera, captureFrame, stopStream } from '@/lib/cameraCapture';
+import { readReportSource } from '@/lib/reportRows';
+import { chooseAnalysisPath, type BrowserSkin } from '@/lib/browserAnalysis';
 import { decideAnalyzeOutcome, type AnalyzeResponseInput } from '@/lib/analyzeOutcome';
 import { clearConsent, hasConsent } from '@/lib/consent';
 import ConsentGuard from '@/app/_components/ConsentGuard';
@@ -14,6 +16,10 @@ import { CARD_CLASS, CARD_MAIN_CLASS } from '@/lib/site';
 // landmarker skin analysis imported lazily inside handleSubmit to avoid bundling MediaPipe Wasm upfront
 
 const MAX_BYTES = 10 * 1024 * 1024;
+
+// With NEXT_PUBLIC_REPORT_SOURCE=browser the browser-side analysis is used and the vision model
+// is not called at all (saves its usage). If the browser analysis failed, the model is the backup.
+const REPORT_SOURCE = readReportSource(process.env.NEXT_PUBLIC_REPORT_SOURCE);
 
 // The page gives up on /api/analyze after 22 s (the server's own deadline is 18 s).
 const ANALYZE_CLIENT_TIMEOUT_MS = 22000;
@@ -248,6 +254,24 @@ function UploadContent() {
     setStatus('submitting');
     setError(null);
     setErrorKind('general');
+
+    // Browser-only mode: store the analysis built from the face result and make no vision call.
+    const chosen = chooseAnalysisPath(REPORT_SOURCE, skinAnalysis as BrowserSkin | undefined);
+    if (chosen.path === 'browser') {
+      try {
+        sessionStorage.setItem('df_analysis', JSON.stringify(chosen.analysis));
+        sessionStorage.setItem('df_skin_analysis', JSON.stringify(skinAnalysis));
+        sessionStorage.removeItem('df_edits'); // edits belong to the previous result
+      } catch {
+        setError('Could not save your result in this browser. Please try again.');
+        setErrorKind('general');
+        setStatus('error');
+        return;
+      }
+      clearConsent(sessionStorage);
+      router.push('/report');
+      return;
+    }
 
     const controller = new AbortController();
     let timedOut = false;

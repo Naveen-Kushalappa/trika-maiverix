@@ -10,29 +10,73 @@ interface ContentPageProps {
   children?: ReactNode;
 }
 
-// Shows the first match of the link's words as a link; other text is unchanged.
-function BodyText({ text, link }: { text: string; link: PageSection['link'] }) {
-  const start = link ? text.indexOf(link.text) : -1;
-  if (!link || start === -1) return text;
+// A short leading label such as "Your face photo." or "Hosting:" at the start
+// of a list item is bolded for scannability; the stored text itself never
+// changes, only how this one word-for-word string is split and rendered.
+function boldLeadLabel(text: string) {
+  const match = text.match(/^([A-Z][^.:]{0,38}[.:])\s+([\s\S]*)$/);
+  if (!match) return text;
+  const [, label, rest] = match;
   return (
     <>
-      {text.slice(0, start)}
-      <Link
-        href={link.href}
-        className="font-medium text-foreground underline hover:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
-      >
-        {link.text}
-      </Link>
-      {text.slice(start + link.text.length)}
+      <strong className="font-semibold text-foreground">{label}</strong> {rest}
     </>
   );
 }
 
+// Shows the first match of the link's words as a link; otherwise bolds a
+// leading label when asked to; otherwise the text is unchanged.
+function BodyText({
+  text,
+  link,
+  boldLead,
+}: {
+  text: string;
+  link: PageSection['link'];
+  boldLead?: boolean;
+}) {
+  const start = link ? text.indexOf(link.text) : -1;
+  if (link && start !== -1) {
+    return (
+      <>
+        {text.slice(0, start)}
+        <Link
+          href={link.href}
+          className="font-medium text-foreground underline hover:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+        >
+          {link.text}
+        </Link>
+        {text.slice(start + link.text.length)}
+      </>
+    );
+  }
+  return boldLead ? boldLeadLabel(text) : text;
+}
+
 const BODY_CLASS = 'break-words leading-7 text-foreground/80';
 
-// A section's text: paragraphs, or a bulleted or numbered list.
+// A section's text: paragraphs, a bulleted or numbered list, or (highlight) a
+// checkmark callout list.
 function SectionBody({ section }: { section: PageSection }) {
-  const { body, link, list } = section;
+  const { body, link, list, boldLead, highlight } = section;
+
+  if (highlight) {
+    return (
+      <ul className="flex flex-col gap-2">
+        {body.map((text) => (
+          <li key={text} className="flex gap-2">
+            <span aria-hidden className="mt-0.5 text-brand">
+              ✓
+            </span>
+            <span className={BODY_CLASS}>
+              <BodyText text={text} link={link} />
+            </span>
+          </li>
+        ))}
+      </ul>
+    );
+  }
+
   if (!list) {
     return body.map((text) => (
       <p key={text} className={BODY_CLASS}>
@@ -40,6 +84,7 @@ function SectionBody({ section }: { section: PageSection }) {
       </p>
     ));
   }
+
   const List = list === 'numbers' ? 'ol' : 'ul';
   return (
     <List
@@ -47,7 +92,7 @@ function SectionBody({ section }: { section: PageSection }) {
     >
       {body.map((text) => (
         <li key={text} className={BODY_CLASS}>
-          <BodyText text={text} link={link} />
+          <BodyText text={text} link={link} boldLead={boldLead} />
         </li>
       ))}
     </List>
@@ -55,6 +100,17 @@ function SectionBody({ section }: { section: PageSection }) {
 }
 
 function Section({ section }: { section: PageSection }) {
+  if (section.highlight) {
+    return (
+      <section className="flex max-w-3xl flex-col gap-3 rounded-2xl border border-surface-border bg-surface px-5 py-4 shadow-sm">
+        <h2 className="text-xl font-semibold text-balance [word-spacing:0.12em] text-foreground">
+          {section.heading}
+        </h2>
+        <SectionBody section={section} />
+      </section>
+    );
+  }
+
   return (
     <section className="flex max-w-3xl flex-col gap-3 pt-2 sm:pt-4">
       <h2 className="text-xl font-semibold text-balance [word-spacing:0.12em] text-foreground">

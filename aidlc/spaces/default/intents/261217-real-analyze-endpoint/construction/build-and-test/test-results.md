@@ -51,3 +51,7 @@ From `code-summary.md`, "Live check", 2026-12-17: Gemini and Groq accept the ima
 ## Loop-Back Log
 
 No loop-back was run.
+
+## Addendum: report page change after approval
+
+After this stage was approved, two report page changes were made (code summary, "Report page change"; commits `f903d31` and `3f43e0d`). Re-run on the final tree: `npm test` 313 tests, 313 pass, 0 fail; `npm run lint` 0 errors (12 warnings, the same ones); `npm run build` compiled successfully; `npx tsc --noEmit` clean. The report page was checked by hand in the in-app browser (AI result with browser analysis stored; browser analysis only). The earlier 307-test figures above describe the tree at approval.

@@ -129,3 +129,8 @@ Type: new feature on an existing route, a small extension of the B4 provider lay
 - **OQ1** Does the Groq vision model accept images and keep the consent promises? Settled in the live check; until then Gemini is the only photo provider in practice.
 - **OQ2** The report page's missing dermatologist banner for `severe` concerns (US-5 AC4) needs an owner.
 - **OQ3** The stray `<<<<<<< HEAD` line at the top of `.gitignore` found by the scan should be removed by whoever owns that file.
+
+## Amendments after the live test
+
+- **FR5.6 (amended).** The report page was changed after the live test, at the person's request, because it showed the browser-side face analysis above the AI result and the two could disagree. The AI result is now the report; the browser-side analysis is shown only for skin color and swellness (which the AI contract cannot carry) or for everything when there is no AI result. The "Skin analysis" section always lists Skin color, Acne, Pores, Dark spots, Redness and Swellness; a concern the AI can report but did not find reads "None detected". Without an AI result the recommendations link is hidden. (US-5 AC1; code summary, "Report page change".)
+- **Out of scope (amended).** Reconciling the browser face analysis with §8 is still not done; only which result is shown first is settled. The report page's missing dermatologist banner for `severe` concerns (OQ2) is still open.

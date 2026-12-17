@@ -165,6 +165,14 @@ function UploadContent() {
 
   async function handleOpenCamera() {
     if (!requireConsent()) return;
+    // Opening the camera replaces any photo chosen before, so a cancelled or failed
+    // camera can never bring the earlier photo back.
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    resizedRef.current = null;
+    skinAnalysisRef.current = undefined;
+    setFile(null);
+    setPreviewUrl(null);
+    setErrorKind('general');
     try {
       // The <video> only mounts in 'camera' status, so render it before attaching the stream.
       setError(null);

@@ -85,7 +85,7 @@ export const PAGES: Record<PageKey, PageContent> = {
         list: 'bullets',
         body: [
           'Privacy first. Your photo is used for one analysis and then discarded. We do not store it, share it publicly or with other users, or use it to train AI models.',
-          'Honest guidance. DailyFace gives cosmetic guidance, not a medical diagnosis. We say this clearly, every time.',
+          'Honest guidance. Daily Face only gives cosmetic guidance, not medical diagnosis. We say this clearly, every time.',
           'Plain language. Your report should make sense without a dictionary.',
           'Free to use. No payment and no sign-up needed to get your result.',
         ],

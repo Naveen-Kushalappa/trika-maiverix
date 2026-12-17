@@ -12,6 +12,7 @@ import {
   buildStepSections,
   needsDermatologistBanner,
 } from '@/lib/recommendations';
+import { buildRoutine } from '@/lib/routine';
 import type { BudgetChoice, RecommendAnalysis, RecommendedProduct } from '@/lib/recommendations';
 
 // 'invalid_analysis' means the saved analysis was refused: trying again cannot help (FR8.2).
@@ -193,7 +194,54 @@ export default function RecommendationsPage() {
             ))}
           </ol>
         )}
+
+        {status === 'ready' && products.length > 0 && <RoutineSection products={products} />}
       </div>
     </main>
+  );
+}
+
+/** US-7: morning and night steps from the products shown above. */
+function RoutineSection({ products }: { products: RecommendedProduct[] }) {
+  const routine = buildRoutine(products);
+  const halves = [
+    { key: 'am', title: 'Morning', steps: routine.am },
+    { key: 'pm', title: 'Night', steps: routine.pm },
+  ] as const;
+  return (
+    <section className="flex flex-col gap-4" data-testid="routine">
+      <h2 className="text-lg font-semibold tracking-tight sm:text-xl">Your morning and night routine</h2>
+      <div className="grid gap-4 sm:grid-cols-2">
+        {halves.map((half) => (
+          <div
+            key={half.key}
+            data-testid={`routine-${half.key}`}
+            className="rounded-2xl border border-surface-border bg-surface p-4 shadow-sm"
+          >
+            <h3 className="text-sm font-semibold uppercase tracking-wide text-brand">{half.title}</h3>
+            <ol className="mt-3 flex flex-col gap-3">
+              {half.steps.map((step, i) => (
+                <li key={`${step.productId}-${half.key}`} className="flex gap-3 text-sm">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-soft text-xs font-semibold text-brand">
+                    {i + 1}
+                  </span>
+                  <span>
+                    <span className="font-medium">
+                      {step.brand} {step.name}
+                    </span>
+                    <span className="block text-xs leading-5 text-muted">{step.how}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        ))}
+      </div>
+      <ul className="list-disc space-y-1 pl-5 text-xs leading-5 text-muted">
+        {routine.notes.map((n) => (
+          <li key={n}>{n}</li>
+        ))}
+      </ul>
+    </section>
   );
 }

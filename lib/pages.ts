@@ -3,20 +3,24 @@
 // team to review; none of it is legal advice.
 
 import { CONSENT_NOTICE } from './consent.ts';
-import { COPYRIGHT_OWNER, DISCLAIMER } from './site.ts';
+import { DISCLAIMER } from './site.ts';
 
 export interface PageSection {
   heading: string;
   body: string[];
-  /** Render body as a bulleted list instead of plain paragraphs. */
-  list?: boolean;
+  /** Show `body` as a list instead of paragraphs. */
+  list?: 'bullets' | 'numbers';
+  /** Words in `body` to show as a link, and the page they open. */
+  link?: { text: string; href: string };
+  /** Bold each item's short leading label (e.g. "Hosting:"), bullets only. */
+  boldLead?: boolean;
   /** Render as a highlighted callout box with checkmark bullets (implies list). */
   highlight?: boolean;
 }
 
 export interface PageContent {
   title: string;
-  intro: string;
+  intro?: string;
   sections: PageSection[];
 }
 
@@ -62,19 +66,47 @@ export const PAGES: Record<PageKey, PageContent> = {
   },
   about: {
     title: 'About Us',
-    intro: `${COPYRIGHT_OWNER} makes DailyFace.`,
     sections: [
       {
-        heading: 'What DailyFace is',
+        heading: 'Know your skin before you buy for it',
         body: [
-          'DailyFace looks at a face photo and gives cosmetic skin guidance. It aims to help people understand their skin in plain language before they choose skincare products.',
+          'DailyFace helps you understand your skin in about a minute. Upload a clear photo of your face, and we give you a plain-language read on your skin type and any visible concerns. You can then choose skincare products with more confidence and less guesswork.',
+          'DailyFace is built by Trika Technologies.',
         ],
       },
       {
-        heading: 'Who makes it',
+        heading: 'Why we built DailyFace',
         body: [
-          `DailyFace is made by ${COPYRIGHT_OWNER}. Contact details will be added here later.`,
+          'Most people pick skincare by trial and error. They buy a product, wait weeks, and often find it was wrong for their skin. Professional skin consultations help, but they are not always easy to reach or afford. We wanted to give everyone a quick, free first step.',
         ],
+      },
+      {
+        heading: 'What we believe',
+        list: 'bullets',
+        body: [
+          'Privacy first. Your photo is used for one analysis and then discarded. We do not store it, share it publicly or with other users, or use it to train AI models.',
+          'Honest guidance. DailyFace gives cosmetic guidance, not a medical diagnosis. We say this clearly, every time.',
+          'Plain language. Your report should make sense without a dictionary.',
+          'Free to use. No payment and no sign-up needed to get your result.',
+        ],
+        link: { text: 'Privacy first', href: '/privacy' },
+      },
+      {
+        heading: 'How it works',
+        list: 'numbers',
+        body: [
+          'Read how your photo is used and agree.',
+          'Follow a few quick tips on lighting and framing.',
+          'Take a photo or upload one from your device.',
+          'Read your skin report.',
+        ],
+      },
+      {
+        heading: 'Contact us',
+        body: [
+          'Questions, feedback or partnership ideas? Write to us at support@dailyface.com.'
+        ],
+        link: { text: 'support@dailyface.com', href: 'mailto:support@dailyface.com' },
       },
     ],
   },
@@ -144,7 +176,8 @@ export const PAGES: Record<PageKey, PageContent> = {
       },
       {
         heading: 'Information we collect',
-        list: true,
+        list: 'bullets',
+        boldLead: true,
         body: [
           'Your face photo. You provide this when you take or upload a photo for analysis.',
           'Basic technical data. Like most websites, our hosting provider may automatically log your IP address, browser type, device type and the time of your visit. This helps us keep the service secure and working.',
@@ -154,7 +187,8 @@ export const PAGES: Record<PageKey, PageContent> = {
       },
       {
         heading: 'How we use your photo',
-        list: true,
+        list: 'bullets',
+        boldLead: true,
         body: [
           'We use your photo only to generate your skin report. Specifically:',
           'It is processed once, for the analysis you requested.',
@@ -173,7 +207,8 @@ export const PAGES: Record<PageKey, PageContent> = {
       },
       {
         heading: 'Service providers',
-        list: true,
+        list: 'bullets',
+        boldLead: true,
         body: [
           'We use trusted providers to run DailyFace:',
           'Hosting: Vercel, which hosts our website.',

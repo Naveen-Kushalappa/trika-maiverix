@@ -22,7 +22,46 @@ zod 4.6.7 is installed but only as a dev-only transitive dependency of `eslint-p
 
 ## Internal Cross-Module Dependencies
 
-Analyze and recommend area (verified this run, commit a80ea8f):
+Recommendations and catalogue area (verified this run, commit 16c84e5):
+
+```
+app/recommendations/page.tsx
+  → lib/recommendClient.ts   (getRecommendations, RecommendError)
+  → lib/recommendations.ts   (DEFAULT_BUDGET, EMPTY_STEP_NOTE, buildStepSections,
+                               needsDermatologistBanner, BudgetChoice, RecommendAnalysis,
+                               RecommendedProduct)
+  → lib/site.ts              (CARD_MAIN_CLASS)
+  → app/_components/BudgetSelector.tsx
+  → app/_components/ProductCard.tsx
+  → next/link
+
+app/_components/ProductCard.tsx
+  → app/_components/ProductImage.tsx
+  → lib/recommendations.ts   (formatPrice, outOfTierLabel, BudgetChoice, RecommendedProduct)
+
+app/_components/ProductImage.tsx
+  → lib/catalogue.ts         (ProductStep type)
+  → lib/recommendations.ts   (productImageSrc, RecommendedProduct)
+  → next/image
+
+lib/recommendations.ts
+  → lib/catalogue.ts         (PRODUCT_STEPS, CatalogueProduct, PriceTier, ProductStep)
+
+app/api/recommend/route.ts
+  → data/catalogue.json
+  → lib/catalogue.ts         (Catalogue type)
+  → lib/readLimited.ts
+  → lib/recommendService.ts
+
+lib/recommendService.ts
+  → lib/recommend.ts, lib/catalogue.ts, lib/recommendInput.ts, lib/recommendWhy.ts,
+    lib/readLimited.ts (type)
+  → lib/llm/budget.ts, cache.ts, config.ts, gemini.ts, groq.ts, types.ts
+
+lib/recommendInput.ts → lib/catalogue.ts, lib/recommend.ts (type)
+```
+
+Analyze and other server area (verified at real-analyze-endpoint scan, commit a80ea8f):
 
 ```
 app/upload/page.tsx
@@ -36,20 +75,12 @@ app/upload/page.tsx
 
 app/api/analyze/route.ts → next/server (NextRequest type only)
 
-app/api/recommend/route.ts → data/catalogue.json, lib/catalogue.ts (type), lib/readLimited.ts, lib/recommendService.ts
-
-lib/recommendService.ts
-  → lib/recommend.ts, lib/catalogue.ts, lib/recommendInput.ts, lib/recommendWhy.ts, lib/readLimited.ts (type)
-  → lib/llm/budget.ts, cache.ts, config.ts, gemini.ts, groq.ts, types.ts
-
-lib/recommendInput.ts → lib/catalogue.ts, lib/recommend.ts (type)
 lib/recommendWhy.ts   → lib/explanationGuard.ts, lib/catalogue.ts, lib/recommendInput.ts (type)
 lib/llm/gemini.ts, groq.ts → lib/llm/types.ts   (no other imports)
 lib/llm/cache.ts → node:crypto
 lib/llm/config.ts, budget.ts → none (config reads process.env)
 
 app/report/page.tsx → lib/site.ts, next/link; reads df_analysis, df_skin_analysis (own local types)
-app/recommendations/page.tsx → lib/recommendClient.ts, lib/recommendations.ts, lib/site.ts, BudgetSelector, ProductCard, next/link; reads df_analysis
 lib/recommendClient.ts → lib/recommendations.ts (types only)
 ```
 
@@ -87,7 +118,28 @@ No circular imports were found in the area read this run. `lib/recommendInput.ts
 
 Navigation links: `/` → `/consent`; consent → `/upload/guide`; guide → `/` ("Back"), `/upload`, `/consent`; report → `/recommendations`, `/consent`; recommendations (no analysis) → `/consent`; upload error "Try again" stays on `/upload`, but the next submit redirects to `/consent` once consent has been cleared.
 
+## Change Impact: content page text (About Us)
+
+| Change | Also affects |
+|---|---|
+| `PAGES.about` text in `lib/pages.ts` | Only the `/about` page; `__tests__/pages.test.ts:31-37` checks the text |
+| `COPYRIGHT_OWNER` in `lib/site.ts` | Footer copyright on every page, the About text, `pages.test.ts:34`, `site.test.ts:51-56` |
+| `PageSection` type or `ContentPage` markup (list or link support) | All five content pages; `pages.test.ts` joins `body` as strings; `layout.test.ts` and `brand-colors.test.ts` read the `ContentPage` source |
+| `CONSENT_NOTICE` in `lib/consent.ts` | The consent page and the Privacy page; `NOTICE_VERSION` exists so a changed notice can require fresh consent |
+
+Import graph of the area: `app/about/page.tsx` and `app/privacy/page.tsx` → `ContentPage`, `lib/pages.ts` (privacy also `next/link`); the rest is in the lists above. No circular imports.
+
+## Change Impact: product image fix (active intent)
+
+| Change | Also affects |
+|---|---|
+| Extend `productImageSrc` to accept `^https?://` URLs | `__tests__/recommendations.test.ts` may assert the exact return value for a URL with `?`; verify the test still passes |
+| Add `images.remotePatterns` to `next.config.ts` | Build only; no test covers it. Must list all 13 external hosts (or use a wildcard) |
+| No change to `data/catalogue.json`, `lib/catalogue.ts`, or the route/service layer | Image URLs already flow through; fix is display-layer only |
+
 ## Change Impact: analyze endpoint (PLAN A3-A5)
+
+Written before PR #13 delivered this change; kept as prior prose.
 
 | Change | Also affects |
 |---|---|
@@ -108,7 +160,7 @@ Navigation links: `/` → `/consent`; consent → `/upload/guide`; guide → `/`
 |---|---|
 | Page, `ProductCard`, `BudgetSelector` markup | `recommendationsPage.test.ts` scans the page for banned colour classes and inline `style` |
 | `image_url` values in the catalogue | Reach the card through the route unchanged; the validator accepts strings |
-| New catalogue field other than `image_url` | `CatalogueProduct`, the validator (otherwise unchecked) and SPEC §9 |
+| New catalogue field other than `image_url`, `time_of_day`, `step_order` | `CatalogueProduct`, the validator (otherwise unchecked) and SPEC §9 |
 | Remote image addresses | `next.config.ts` `images.remotePatterns`, plus a new runtime dependency on each host |
 | `CARD_CLASS` or `CARD_MAIN_CLASS` | Consent, guide, upload and report pages, and `layout.test.ts` |
 | Labels, bands or note text in `lib/recommendations.ts` | `recommendations.test.ts` asserts the exact text |
@@ -120,6 +172,7 @@ Navigation links: `/` → `/consent`; consent → `/upload/guide`; guide → `/`
 - FaceLandmarker: `storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task`
 - Google Fonts (Plus Jakarta Sans, Geist Mono) via `next/font/google` at build time
 - Gemini and Groq HTTPS APIs, called from the server only
+- **Product image CDNs (13 hosts, currently blocked)**: scdn.speedsize.com, www.cetaphil.in, www.ceraveindia.com, images.ctfassets.net, www.laroche-posay.co.in, theordinary.com, plumgoodness.com, www.dotandkey.com, www.paulaschoice.in, www.cosrx.com, onemg.gumlet.io, images-static.nykaa.com, www.reequil.com
 
 ## Planned Dependencies (not yet added)
 
@@ -132,3 +185,4 @@ Navigation links: `/` → `/consent`; consent → `/upload/guide`; guide → `/`
 - Photos must stay in memory on the server: no `fs` or database use exists for them today, and the analyze route must not add any.
 - CDN resources are loaded unpinned (`@latest`) and without SRI; network loss blocks face detection.
 - `/api/analyze` is unauthenticated, consent-unaware (consent is a browser-only check) and has no body size limit or rate limit; `/api/recommend` has a 32 KB body limit and a daily provider-call cap.
+- Product image URLs are external brand/retailer CDNs. They are user-visible in the browser network tab; no key or personal data is included in them.

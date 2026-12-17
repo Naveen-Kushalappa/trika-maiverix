@@ -12,11 +12,15 @@
 | `/recommendations` | `app/recommendations/page.tsx` | same empty state; not behind `ConsentGuard`; no URL parameters |
 | `/faq`, `/about`, `/terms`, `/disclaimer`, `/privacy` | `app/<name>/page.tsx` | Static server pages via `ContentPage`; `metadata.title` `<Name> | DailyFace`; test ids `page-faq` etc. |
 
+There is no `/privacy-policy` route; the privacy text is at `/privacy`, titled "Privacy".
+
 Header links (from `lib/site.ts`): About Us `/about`, Privacy `/privacy`, Get started `/consent` (button). Footer links: FAQ, Privacy, About Us, Terms & Conditions, Disclaimer, Get Started. Each link has a `testId` (`nav-*`, `footer-*`).
 
 ## Implemented Endpoints
 
 ### POST /api/analyze
+
+> Stale since PR #13: the route is now a wrapper over `lib/analyzeService.ts` and `lib/analyzeUpload.ts`. The stub description below is from a80ea8f.
 
 **File**: `app/api/analyze/route.ts`
 **Status**: Stub — ignores the request body and returns hardcoded JSON after an 800 ms delay (`:28-34`); real vision AI call not yet implemented (intent 261217-real-analyze-endpoint, PLAN A3-A5). No validation, no error envelope, no authentication, no consent check, no size limit, no test.
@@ -82,18 +86,20 @@ SPEC rules for the real route (§8, §11, US-3, US-4, US-5): JSON only, validate
 
 **Request**: JSON `{ "analysis": {...}, "budget_tier"?: "budget" | "mid" | "premium" | "all" }`. The body is read with `readLimited` (32 KB, abortable) inside a 4.5 s abort timer that starts when the handler starts. `lib/recommendInput.ts` requires `analysis.skin_type` in `SKIN_TYPES` and, if present, `concerns` to be an array; it drops unknown concern types, severities, zones and flags, sorts, and keeps at most 9 concerns and a 500-character `summary`. `budget_tier` absent or `"all"` means none.
 
-**Response**: `200 { "products": [{ ...catalogueItem, "why": string, "outside_budget": boolean }] }`. A provider failure, a slow provider, the daily cap or the kill switch never fails the request: template sentences fill in.
+**Response**: `200 { "products": [{ ...catalogueItem, "why": string, "outside_budget": boolean }] }`. The full `CatalogueProduct` entry is spread into each product, so `image_url` (when present in the catalogue) is included in the response. A provider failure, a slow provider, the daily cap or the kill switch never fails the request: template sentences fill in.
 
 **Errors** (fixed messages, `lib/recommendService.ts:89-95`): `400 invalid_json`, `400 invalid_analysis`, `400 invalid_budget_tier`, `413 payload_too_large`, `500 internal_error`, all as `{ "error": { "code", "message" } }`.
 
 **Behaviour limits**: providers tried in order Gemini (max 2500 ms) then Groq (max 1500 ms, only with 500 ms left), each at most once, each call counted by `budget.tryTake()`; a complete AI answer is cached 10 minutes (max 100 entries, HMAC key). One log line per call with only closed-union fields. Detail in `component-inventory.md` (recommendService, llmProviderLayer).
+
+**Image URL note**: `image_url` is optional in `CatalogueProduct`. When present in `data/catalogue.json`, it is an absolute `https://` URL pointing to a brand or CDN host. The route passes it through unchanged. `ProductImage` on the client currently does not display it because `productImageSrc` in `lib/recommendations.ts` rejects all non-in-app-path URLs (see `architecture.md`, Product Image Display).
 
 ### Analysis contract (SPEC §8) as typed in code
 
 - SPEC §8 fields: `photo_quality{usable, reason}`, `skin_type`, `concerns[{type, severity, zones}]`, `sensitivity_flags`, `referral_flag`, `confidence`; §11 adds `summary`. The stub emits all of them.
 - No shared type or validator exists (PLAN A1 open: no `lib/contract.ts`, no `mocks/`, no zod in `package.json`). Local versions: `Analysis` in `app/report/page.tsx` (loose strings), `RecommendAnalysis` in `lib/recommendations.ts`, `AnalysisInput` in `lib/recommend.ts` (typed skin type, severity and flags), and `CleanAnalysis` in `lib/recommendInput.ts` (typed concern types, severities, zones, flags; no `confidence`, `referral_flag` or `photo_quality`).
 - Reusable vocabularies: `SKIN_TYPES`, `CONCERN_TYPES` (`lib/catalogue.ts`), `ZONE_CODES` and `CleanSensitivityFlag` (`lib/recommendInput.ts`, server-only module), `SensitivityFlag` (`lib/ingredientMap.ts`), `Severity` (`lib/recommend.ts`), `PhotoQualityReason` (`lib/qualityMessages.ts`, isomorphic). Confidence and `referral_flag` are not typed in any shared module.
-- Dependency note: zod 4.6.7 is present in `node_modules` only as a dev-only transitive dependency of `eslint-plugin-react-hooks` (`package-lock.json:3548`, `:6667`). It is not in `package.json`; using it needs `npm install zod` (SPEC §15 records "zero new dependencies").
+- Dependency note: zod 4.6.7 is present in `node_modules` only as a dev-only transitive dependency of `eslint-plugin-react-hooks` (`package-lock.json:3548`, `:6667-6671`). It is not in `package.json`; using it needs `npm install zod`. SPEC §15 states a "zero new dependencies" posture; SPEC §8 asks for validation "with a schema library (e.g. zod / Pydantic)", so the two statements conflict for PLAN A1/A3 and the team has to decide.
 
 ---
 
@@ -141,19 +147,14 @@ SPEC rules for the real route (§8, §11, US-3, US-4, US-5): JSON only, validate
 - `buildStepSections(products)`: always four sections in step order, six products at most, each with `empty`.
 - `outOfTierLabel(product, choice)`: the product's real price band, or null.
 - `needsDermatologistBanner({ referral_flag, concerns })`: true for the flag or any `severe` concern.
-
-### lib/recommend (B3)
-
-- `candidates(analysis, catalogue, budgetTier?)`: skin type, tier, fragrance flag and avoid-list filter, in catalogue order.
-- `score(product, analysis)`: 3 x severity weight per targeted concern, plus 1 per distinct look-for key ingredient.
-- `pickByStep(candidates, analysis, { budgetTier }?)`: one product per step, a second treatment only for another concern; ties by price, then id; falls back to other tiers with `outside_budget: true`. Pass it candidates computed WITHOUT a tier. A step with no candidate is omitted.
-- Types: `AnalysisInput { skin_type: SkinType; concerns: ReadonlyArray<{ type: string; severity: Severity }>; sensitivity_flags: readonly SensitivityFlag[] }`, `Severity`, `PickedProduct = CatalogueProduct & { outside_budget: boolean }`.
+- **`productImageSrc(product)`**: returns the `image_url` if it matches `IN_APP_PATH = /^\/(?![/\\])[^\s?]*$/` (in-app path), else `null`. **This rejects all absolute `https://` URLs.** The fix is to also accept URLs matching `^https?://`.
 
 ### lib/catalogue
 
 - `PRODUCT_STEPS`, `PRICE_TIERS`, `SKIN_TYPES`, `CONCERN_TYPES` (as const) and their union types.
-- `CatalogueProduct { id, name, brand, step, price_inr, tier, skin_types, key_ingredients, all_ingredients, targets, fragrance_free, image_url? }`, `Catalogue`.
+- `CatalogueProduct { id, name, brand, step, price_inr, tier, skin_types, key_ingredients, all_ingredients, targets, fragrance_free, image_url?, time_of_day?, step_order? }`, `Catalogue`.
 - `tierForPrice(price_inr)` — under 500 budget, 500 to 1500 mid, above 1500 premium.
+- `image_url` is optional (`string | undefined`). No URL format validation is applied by the type.
 
 ### lib/ingredientMap (B2)
 
@@ -178,9 +179,24 @@ Read only in `lib/llm/config.ts`. `.env.example` (names only; values empty) docu
 
 `CONSENT_KEY`, `NOTICE_VERSION` ('v2'), `CONSENT_NOTICE`, `giveConsent`, `hasConsent`, `clearConsent` over a `ConsentStorage` interface (`getItem`, `setItem`, `removeItem`). The notice lines say the photo is not stored, is used for this one analysis and discarded, is never shared publicly, is never used to train AI models, and that results are cosmetic guidance that may be inaccurate.
 
-### data/catalogue.json
+### lib/pages
 
-Bare JSON array of 44 `CatalogueProduct` objects: ids c001 to c010, t001 to t019, m001 to m008, s001 to s007. Every entry has all required fields; none has `image_url` (as last checked), and there is no link, source or retailer field. `all_ingredients` entries are snake_case names, not guaranteed canonical IDs: 18 distinct entries (for example aqua, dimethicone, vitamin_e, titanium_dioxide) are not in `INGREDIENT_IDS`, and some of those resolve through synonyms. No product lists `fragrance`; 34 are `fragrance_free: true`. Not re-read this run.
+`PAGES: Record<PageKey, PageContent>`; `PageKey` is `'faq' | 'about' | 'terms' | 'disclaimer' | 'privacy'`; `PageContent { title: string; intro: string; sections: PageSection[] }`; `PageSection { heading: string; body: string[] }`. `PAGES.privacy` spreads `CONSENT_NOTICE` into its one section; `PAGES.about` builds its maker text from `COPYRIGHT_OWNER`.
+
+### data/catalogue.json (refreshed 2026-12-17)
+
+**63 products** (up from 44 in prior scan). Breakdown:
+
+| Step | Count |
+|---|---|
+| cleanser | 12 (c001–c012) |
+| treatment | 32 (t001–t032) |
+| moisturiser | 10 (m001–m010) |
+| sunscreen | 9 (s001–s009) |
+
+**26 products now have `image_url` values, all absolute `https://` URLs.** Products without `image_url`: the remaining 37 (the original mid-tier, premium and several budget entries still lack one). External hosts across the 26 URLs: `scdn.speedsize.com` (Minimalist), `www.cetaphil.in`, `www.ceraveindia.com`, `images.ctfassets.net` (Neutrogena/Contentful), `www.laroche-posay.co.in`, `theordinary.com`, `plumgoodness.com`, `www.dotandkey.com`, `www.paulaschoice.in`, `www.cosrx.com`, `onemg.gumlet.io`, `images-static.nykaa.com` (Bioderma), `www.reequil.com`.
+
+New fields added to some entries: `time_of_day?: ('AM' | 'PM')[]` and `step_order?: number`. `lib/catalogue.ts` already typed these as optional fields in `CatalogueProduct`. The validator `scripts/validateCatalogue.ts` ignores unknown fields.
 
 ### scripts/validateCatalogue
 

@@ -1,0 +1,719 @@
+{
+  "products": [
+    {
+      "id": "prod_01",
+      "brand": "Minimalist",
+      "name": "Minimalist 2% Salicylic Acid + LHA Face Cleanser",
+      "category": "Cleanser",
+      "step_order": 1,
+      "time_of_day": [
+        "AM",
+        "PM"
+      ],
+      "key_actives": [
+        "Salicylic Acid (BHA)",
+        "Zinc PCA",
+        "Panthenol (Vitamin B5)"
+      ],
+      "target_concerns": [
+        "acne",
+        "oily_pores"
+      ],
+      "suitable_skin_types": [
+        "oily",
+        "combination"
+      ],
+      "budget_tier": "budget",
+      "price_inr": 299,
+      "image_url": "https://scdn.speedsize.com/56385b25-4e17-4a9a-9bec-c421c18686fb/beminimalist.co/cdn/shop/files/SalicylicCleanserNew.jpg?crop=center&height=1260&v=1756796206&width=840"
+    },
+    {
+      "id": "prod_02",
+      "brand": "CeraVe",
+      "name": "CeraVe Hydrating Facial Cleanser",
+      "category": "Cleanser",
+      "step_order": 1,
+      "time_of_day": [
+        "AM",
+        "PM"
+      ],
+      "key_actives": [
+        "Ceramides",
+        "Hyaluronic Acid",
+        "Glycerin"
+      ],
+      "target_concerns": [
+        "dryness",
+        "redness_sensitive"
+      ],
+      "suitable_skin_types": [
+        "dry",
+        "normal",
+        "sensitive"
+      ],
+      "budget_tier": "budget",
+      "price_inr": 350,
+      "image_url": "https://www.ceraveindia.com/-/media/project/loreal/brand-sites/cerave/americas/in/scx/products/pdp/packshots/v2/hydrating-cleanser/in-hc-1-lg.webp?rev=-1?w=500&hash=B3C1284E6A4E460EE96C4B5A1713323E"
+    },
+    {
+      "id": "prod_03",
+      "brand": "CeraVe",
+      "name": "CeraVe Foaming Facial Cleanser",
+      "category": "Cleanser",
+      "step_order": 1,
+      "time_of_day": [
+        "AM",
+        "PM"
+      ],
+      "key_actives": [
+        "Ceramides",
+        "Niacinamide",
+        "Hyaluronic Acid"
+      ],
+      "target_concerns": [
+        "oily_pores",
+        "acne"
+      ],
+      "suitable_skin_types": [
+        "oily",
+        "combination",
+        "normal"
+      ],
+      "budget_tier": "mid",
+      "price_inr": 1119,
+      "image_url": "https://www.ceraveindia.com/-/media/project/loreal/brand-sites/cerave/americas/in/scx/products/pdp/packshots/v2/foaming-cleanser/in-fc-1-lg.webp?rev=-1?w=500&hash=56989560443ACA3A60084FCC47C7CC91"
+    },
+    {
+      "id": "prod_04",
+      "brand": "Cetaphil",
+      "name": "Cetaphil Gentle Skin Cleanser",
+      "category": "Cleanser",
+      "step_order": 1,
+      "time_of_day": [
+        "AM",
+        "PM"
+      ],
+      "key_actives": [
+        "Glycerin",
+        "Niacinamide",
+        "Panthenol (Vitamin B5)"
+      ],
+      "target_concerns": [
+        "redness_sensitive",
+        "dryness"
+      ],
+      "suitable_skin_types": [
+        "sensitive",
+        "dry",
+        "normal"
+      ],
+      "budget_tier": "budget",
+      "price_inr": 399,
+      "image_url": "https://www.cetaphil.in/dw/image/v2/bggn_prd/on/demandware.static/-/Sites-galderma-in-m-catalog/default/dw311450bb/GSC%20Revive%20A+/236%20ml/ATF/1.FoP-236.png?sw=900&sh=900&sm=fit&q=85"
+    },
+    {
+      "id": "prod_05",
+      "brand": "Bioderma",
+      "name": "Bioderma Sensibio H2O Micellar Water",
+      "category": "Cleanser",
+      "step_order": 1,
+      "time_of_day": [
+        "PM"
+      ],
+      "key_actives": [
+        "Glycerin"
+      ],
+      "target_concerns": [
+        "redness_sensitive",
+        "dryness"
+      ],
+      "suitable_skin_types": [
+        "sensitive",
+        "dry",
+        "normal",
+        "combination"
+      ],
+      "budget_tier": "mid",
+      "price_inr": 1099,
+      "image_url": "https://images-static.nykaa.com/media/catalog/product/7/c/7c9d1b23401345935571_1.jpg?tr=w-344,h-344,cm-pad_resize"
+    },
+    {
+      "id": "prod_06",
+      "brand": "Minimalist",
+      "name": "Minimalist 10% Vitamin C Face Serum",
+      "category": "Serum",
+      "step_order": 2,
+      "time_of_day": [
+        "AM"
+      ],
+      "key_actives": [
+        "Ethyl Ascorbic Acid (Vitamin C Derivative)",
+        "Centella Asiatica (Cica)"
+      ],
+      "target_concerns": [
+        "dark_spots",
+        "dullness_texture",
+        "fine_lines"
+      ],
+      "suitable_skin_types": [
+        "normal",
+        "combination",
+        "oily",
+        "dry",
+        "sensitive"
+      ],
+      "budget_tier": "mid",
+      "price_inr": 699,
+      "image_url": "https://scdn.speedsize.com/56385b25-4e17-4a9a-9bec-c421c18686fb/beminimalist.co/cdn/shop/products/VitaminC10_1200-1-min.png?crop=center&height=1260&v=1646543848&width=840"
+    },
+    {
+      "id": "prod_07",
+      "brand": "Plum",
+      "name": "Plum 15% Vitamin C Glow Face Serum with Mandarin",
+      "category": "Serum",
+      "step_order": 2,
+      "time_of_day": [
+        "AM"
+      ],
+      "key_actives": [
+        "Ethyl Ascorbic Acid (Vitamin C Derivative)"
+      ],
+      "target_concerns": [
+        "dark_spots",
+        "dullness_texture"
+      ],
+      "suitable_skin_types": [
+        "normal",
+        "combination",
+        "oily",
+        "dry"
+      ],
+      "budget_tier": "budget",
+      "price_inr": 550,
+      "image_url": "https://plumgoodness.com/cdn/shop/files/Listing_1st_Tile_Vit_C_15_Serum_30ml_1001x1001_px.webp?v=1776943410&width=800"
+    },
+    {
+      "id": "prod_08",
+      "brand": "Minimalist",
+      "name": "Minimalist 5% Niacinamide + Hyaluronic Acid Face Serum",
+      "category": "Serum",
+      "step_order": 2,
+      "time_of_day": [
+        "AM",
+        "PM"
+      ],
+      "key_actives": [
+        "Niacinamide",
+        "Hyaluronic Acid"
+      ],
+      "target_concerns": [
+        "oily_pores",
+        "dark_spots",
+        "acne"
+      ],
+      "suitable_skin_types": [
+        "oily",
+        "combination",
+        "normal",
+        "sensitive"
+      ],
+      "budget_tier": "mid",
+      "price_inr": 599,
+      "image_url": "https://scdn.speedsize.com/56385b25-4e17-4a9a-9bec-c421c18686fb/beminimalist.co/cdn/shop/files/Nia_05_10ml_1_1e27f2ef-09d0-4140-bf9e-05d62459489e.jpg?crop=center&height=1260&v=1756982138&width=840"
+    },
+    {
+      "id": "prod_09",
+      "brand": "The Ordinary",
+      "name": "The Ordinary Niacinamide 10% + Zinc 1%",
+      "category": "Serum",
+      "step_order": 2,
+      "time_of_day": [
+        "AM",
+        "PM"
+      ],
+      "key_actives": [
+        "Niacinamide",
+        "Zinc PCA"
+      ],
+      "target_concerns": [
+        "oily_pores",
+        "acne",
+        "dark_spots"
+      ],
+      "suitable_skin_types": [
+        "oily",
+        "combination"
+      ],
+      "budget_tier": "mid",
+      "price_inr": 600,
+      "image_url": "https://theordinary.com/dw/image/v2/BFKJ_PRD/on/demandware.static/-/Sites-deciem-master/default/dwce8a7cdf/Images/products/The%20Ordinary/rdn-niacinamide-10pct-zinc-1pct-30ml.png?sw=800&sh=800&sm=fit"
+    },
+    {
+      "id": "prod_10",
+      "brand": "Minimalist",
+      "name": "Minimalist 2% Hyaluronic Acid + PGA Face Serum",
+      "category": "Serum",
+      "step_order": 2,
+      "time_of_day": [
+        "AM",
+        "PM"
+      ],
+      "key_actives": [
+        "Hyaluronic Acid",
+        "Panthenol (Vitamin B5)"
+      ],
+      "target_concerns": [
+        "dryness",
+        "redness_sensitive"
+      ],
+      "suitable_skin_types": [
+        "dry",
+        "normal",
+        "sensitive",
+        "combination",
+        "oily"
+      ],
+      "budget_tier": "mid",
+      "price_inr": 599,
+      "image_url": "https://scdn.speedsize.com/56385b25-4e17-4a9a-9bec-c421c18686fb/beminimalist.co/cdn/shop/products/HAPGA2_1200-1-min.png?crop=center&height=1260&v=1646395962&width=840"
+    },
+    {
+      "id": "prod_11",
+      "brand": "The Ordinary",
+      "name": "The Ordinary Hyaluronic Acid 2% + B5",
+      "category": "Serum",
+      "step_order": 2,
+      "time_of_day": [
+        "AM",
+        "PM"
+      ],
+      "key_actives": [
+        "Hyaluronic Acid",
+        "Panthenol (Vitamin B5)",
+        "Ceramides"
+      ],
+      "target_concerns": [
+        "dryness",
+        "fine_lines",
+        "redness_sensitive"
+      ],
+      "suitable_skin_types": [
+        "dry",
+        "normal",
+        "sensitive",
+        "combination"
+      ],
+      "budget_tier": "mid",
+      "price_inr": 950,
+      "image_url": "https://theordinary.com/dw/image/v2/BFKJ_PRD/on/demandware.static/-/Sites-deciem-master/default/dw67286abd/Images/products/The%20Ordinary/ord-hyaluronic-acid-2pct-B5-30ml-Clr-Acu.png?sw=800&sh=800&sm=fit"
+    },
+    {
+      "id": "prod_12",
+      "brand": "The Ordinary",
+      "name": "The Ordinary Alpha Arbutin 2% + HA",
+      "category": "Serum",
+      "step_order": 2,
+      "time_of_day": [
+        "AM",
+        "PM"
+      ],
+      "key_actives": [
+        "Alpha Arbutin",
+        "Hyaluronic Acid"
+      ],
+      "target_concerns": [
+        "dark_spots"
+      ],
+      "suitable_skin_types": [
+        "normal",
+        "dry",
+        "combination",
+        "oily",
+        "sensitive"
+      ],
+      "budget_tier": "mid",
+      "price_inr": 1050,
+      "image_url": "https://theordinary.com/dw/image/v2/BFKJ_PRD/on/demandware.static/-/Sites-deciem-master/default/dwa689472f/Images/products/The%20Ordinary/FY25-D41247-ORD-Web-Alp-Arb-2pct-30ml-1x1-EN-1.jpg?sw=800&sh=800&sm=fit"
+    },
+    {
+      "id": "prod_13",
+      "brand": "Minimalist",
+      "name": "Minimalist 3% Tranexamic Acid Face Serum",
+      "category": "Serum",
+      "step_order": 2,
+      "time_of_day": [
+        "PM"
+      ],
+      "key_actives": [
+        "Tranexamic Acid",
+        "Hyaluronic Acid"
+      ],
+      "target_concerns": [
+        "dark_spots"
+      ],
+      "suitable_skin_types": [
+        "normal",
+        "dry",
+        "combination",
+        "oily",
+        "sensitive"
+      ],
+      "budget_tier": "mid",
+      "price_inr": 649,
+      "image_url": "https://scdn.speedsize.com/56385b25-4e17-4a9a-9bec-c421c18686fb/beminimalist.co/cdn/shop/files/TranNew.png?crop=center&height=1260&v=1721398127&width=840"
+    },
+    {
+      "id": "prod_14",
+      "brand": "The Ordinary",
+      "name": "The Ordinary Glycolic Acid 7% Exfoliating Toner",
+      "category": "Treatment",
+      "step_order": 2,
+      "time_of_day": [
+        "PM"
+      ],
+      "key_actives": [
+        "Glycolic Acid (AHA)"
+      ],
+      "target_concerns": [
+        "dullness_texture",
+        "dark_spots"
+      ],
+      "suitable_skin_types": [
+        "normal",
+        "oily",
+        "combination"
+      ],
+      "budget_tier": "premium",
+      "price_inr": 1250,
+      "image_url": "https://theordinary.com/dw/image/v2/BFKJ_PRD/on/demandware.static/-/Sites-deciem-master/default/dw8b57fa2b/Images/products/The%20Ordinary/ord-glyc-acid-7pct-100ml-Aug-UPC.png?sw=800&sh=800&sm=fit"
+    },
+    {
+      "id": "prod_15",
+      "brand": "The Ordinary",
+      "name": "The Ordinary Lactic Acid 5% + HA",
+      "category": "Treatment",
+      "step_order": 2,
+      "time_of_day": [
+        "PM"
+      ],
+      "key_actives": [
+        "Lactic Acid (AHA)",
+        "Hyaluronic Acid"
+      ],
+      "target_concerns": [
+        "dullness_texture",
+        "dryness"
+      ],
+      "suitable_skin_types": [
+        "dry",
+        "sensitive",
+        "normal"
+      ],
+      "budget_tier": "mid",
+      "price_inr": 850,
+      "image_url": "https://theordinary.com/dw/image/v2/BFKJ_PRD/on/demandware.static/-/Sites-deciem-master/default/dwff3b7bf8/Images/products/The%20Ordinary/rdn-lactic-acid-5pct-ha-30ml.png?sw=800&sh=800&sm=fit"
+    },
+    {
+      "id": "prod_16",
+      "brand": "Paula's Choice",
+      "name": "Paula's Choice Skin Perfecting 2% BHA Liquid Exfoliant",
+      "category": "Treatment",
+      "step_order": 2,
+      "time_of_day": [
+        "PM"
+      ],
+      "key_actives": [
+        "Salicylic Acid (BHA)"
+      ],
+      "target_concerns": [
+        "acne",
+        "oily_pores",
+        "dullness_texture"
+      ],
+      "suitable_skin_types": [
+        "oily",
+        "combination",
+        "normal"
+      ],
+      "budget_tier": "premium",
+      "price_inr": 1200,
+      "image_url": "https://www.paulaschoice.in/cdn/shop/files/655439020107_Cover_1800x1800.jpg?v=1756970986"
+    },
+    {
+      "id": "prod_17",
+      "brand": "COSRX",
+      "name": "COSRX Advanced Snail 96 Mucin Power Essence",
+      "category": "Treatment",
+      "step_order": 2,
+      "time_of_day": [
+        "AM",
+        "PM"
+      ],
+      "key_actives": [
+        "Hyaluronic Acid",
+        "Panthenol (Vitamin B5)"
+      ],
+      "target_concerns": [
+        "dryness",
+        "redness_sensitive",
+        "dullness_texture"
+      ],
+      "suitable_skin_types": [
+        "dry",
+        "sensitive",
+        "normal",
+        "combination"
+      ],
+      "budget_tier": "premium",
+      "price_inr": 1450,
+      "image_url": "https://www.cosrx.com/cdn/shop/files/james_800x1067_1_1_4e9750cc-2cd6-4817-ace5-be2305a85806_1080x.jpg?v=1763111577"
+    },
+    {
+      "id": "prod_18",
+      "brand": "Minimalist",
+      "name": "Minimalist 0.3% Retinol Face Serum with Q10",
+      "category": "Treatment",
+      "step_order": 3,
+      "time_of_day": [
+        "PM"
+      ],
+      "key_actives": [
+        "Retinol",
+        "Squalane",
+        "Bakuchiol"
+      ],
+      "target_concerns": [
+        "fine_lines",
+        "dullness_texture"
+      ],
+      "suitable_skin_types": [
+        "normal",
+        "combination",
+        "oily"
+      ],
+      "budget_tier": "mid",
+      "price_inr": 599,
+      "image_url": "https://scdn.speedsize.com/56385b25-4e17-4a9a-9bec-c421c18686fb/beminimalist.co/cdn/shop/files/Reti3New.png?crop=center&height=1260&v=1721398129&width=840"
+    },
+    {
+      "id": "prod_19",
+      "brand": "The Ordinary",
+      "name": "The Ordinary Azelaic Acid Suspension 10%",
+      "category": "Treatment",
+      "step_order": 3,
+      "time_of_day": [
+        "PM"
+      ],
+      "key_actives": [
+        "Azelaic Acid"
+      ],
+      "target_concerns": [
+        "redness_sensitive",
+        "acne",
+        "dark_spots",
+        "dullness_texture"
+      ],
+      "suitable_skin_types": [
+        "sensitive",
+        "combination",
+        "oily",
+        "normal"
+      ],
+      "budget_tier": "premium",
+      "price_inr": 1250,
+      "image_url": "https://theordinary.com/dw/image/v2/BFKJ_PRD/on/demandware.static/-/Sites-deciem-master/default/dwedfce090/Images/products/The%20Ordinary/rdn-azelaic-acid-suspension-10pct-100ml.png?sw=800&sh=800&sm=fit"
+    },
+    {
+      "id": "prod_20",
+      "brand": "La Roche-Posay",
+      "name": "La Roche-Posay Effaclar Duo+ Corrective Gel",
+      "category": "Treatment",
+      "step_order": 3,
+      "time_of_day": [
+        "AM",
+        "PM"
+      ],
+      "key_actives": [
+        "Salicylic Acid (BHA)",
+        "Niacinamide"
+      ],
+      "target_concerns": [
+        "acne",
+        "oily_pores",
+        "dark_spots"
+      ],
+      "suitable_skin_types": [
+        "oily",
+        "combination"
+      ],
+      "budget_tier": "premium",
+      "price_inr": 2450,
+      "image_url": "https://onemg.gumlet.io/l_watermark_346,w_480,h_480/a_ignore,w_480,h_480,c_fit,q_auto,f_auto/55d7acbb9cd24696913e5b6d28c4fb95.jpg"
+    },
+    {
+      "id": "prod_21",
+      "brand": "CeraVe",
+      "name": "CeraVe Moisturizing Cream",
+      "category": "Moisturizer",
+      "step_order": 4,
+      "time_of_day": [
+        "AM",
+        "PM"
+      ],
+      "key_actives": [
+        "Ceramides",
+        "Hyaluronic Acid",
+        "Glycerin"
+      ],
+      "target_concerns": [
+        "dryness",
+        "redness_sensitive"
+      ],
+      "suitable_skin_types": [
+        "dry",
+        "sensitive",
+        "normal"
+      ],
+      "budget_tier": "budget",
+      "price_inr": 449,
+      "image_url": "https://www.ceraveindia.com/-/media/project/loreal/brand-sites/cerave/americas/in/scx/products/new/new-packshots/moisturizing-cream/moisturizing-cream-in-1-lg.webp?rev=-1?w=500&hash=B38D98BBCD69EF583044E0FA916375D2"
+    },
+    {
+      "id": "prod_22",
+      "brand": "Neutrogena",
+      "name": "Neutrogena Hydro Boost Water Gel",
+      "category": "Moisturizer",
+      "step_order": 4,
+      "time_of_day": [
+        "AM",
+        "PM"
+      ],
+      "key_actives": [
+        "Hyaluronic Acid",
+        "Glycerin"
+      ],
+      "target_concerns": [
+        "dryness",
+        "oily_pores"
+      ],
+      "suitable_skin_types": [
+        "oily",
+        "combination",
+        "normal"
+      ],
+      "budget_tier": "mid",
+      "price_inr": 998,
+      "image_url": "https://images.ctfassets.net/3zfcttr0ztpr/2KI14YhORnDh2caKjEM5q0/65d83382e68678c8a116bc38262f0484/water_gel_50g_front-en-in?fm=avif&w=1080&q=80"
+    },
+    {
+      "id": "prod_23",
+      "brand": "Dot & Key",
+      "name": "Dot & Key Barrier Repair Moisturizer with Ceramides & Hyaluronic",
+      "category": "Moisturizer",
+      "step_order": 4,
+      "time_of_day": [
+        "AM",
+        "PM"
+      ],
+      "key_actives": [
+        "Ceramides",
+        "Hyaluronic Acid"
+      ],
+      "target_concerns": [
+        "dryness",
+        "redness_sensitive"
+      ],
+      "suitable_skin_types": [
+        "dry",
+        "sensitive",
+        "normal",
+        "combination"
+      ],
+      "budget_tier": "budget",
+      "price_inr": 395,
+      "image_url": "https://www.dotandkey.com/cdn/shop/files/1-175g.jpg?format=webp&quality=85&v=1789649901&width=480"
+    },
+    {
+      "id": "prod_24",
+      "brand": "La Roche-Posay",
+      "name": "La Roche-Posay Cicaplast Baume B5+",
+      "category": "Moisturizer",
+      "step_order": 4,
+      "time_of_day": [
+        "PM"
+      ],
+      "key_actives": [
+        "Panthenol (Vitamin B5)",
+        "Centella Asiatica (Cica)",
+        "Zinc PCA"
+      ],
+      "target_concerns": [
+        "redness_sensitive",
+        "dryness"
+      ],
+      "suitable_skin_types": [
+        "sensitive",
+        "dry"
+      ],
+      "budget_tier": "premium",
+      "price_inr": 1350,
+      "image_url": "https://www.laroche-posay.co.in/-/media/project/loreal/brand-sites/lrp/apac/in/products/cicaplast/cicaplast-baume-b5-plus/larocheposayproductcicaplastbaumeb5100ml3337875816847.png"
+    },
+    {
+      "id": "prod_25",
+      "brand": "Minimalist",
+      "name": "Minimalist SPF 50 PA++++ Multi-Vitamin Sunscreen",
+      "category": "Sunscreen",
+      "step_order": 5,
+      "time_of_day": [
+        "AM"
+      ],
+      "key_actives": [
+        "Niacinamide",
+        "Panthenol (Vitamin B5)"
+      ],
+      "target_concerns": [
+        "dark_spots",
+        "fine_lines",
+        "dullness_texture",
+        "dryness"
+      ],
+      "suitable_skin_types": [
+        "normal",
+        "dry",
+        "combination",
+        "sensitive"
+      ],
+      "budget_tier": "budget",
+      "price_inr": 399,
+      "image_url": "https://scdn.speedsize.com/56385b25-4e17-4a9a-9bec-c421c18686fb/beminimalist.co/cdn/shop/files/SPF50New.jpg?crop=center&height=1260&v=1756795782&width=840"
+    },
+    {
+      "id": "prod_26",
+      "brand": "Re'equil",
+      "name": "Re'equil Ultra Matte Dry Touch Sunscreen SPF 50 PA++++",
+      "category": "Sunscreen",
+      "step_order": 5,
+      "time_of_day": [
+        "AM"
+      ],
+      "key_actives": [
+        "Zinc Oxide (Mineral SPF)"
+      ],
+      "target_concerns": [
+        "oily_pores",
+        "acne",
+        "dark_spots",
+        "redness_sensitive"
+      ],
+      "suitable_skin_types": [
+        "oily",
+        "combination",
+        "sensitive"
+      ],
+      "budget_tier": "mid",
+      "price_inr": 645,
+      "image_url": "https://www.reequil.com/cdn/shop/files/Ultra_matte_6278aa7e-da43-4cf5-8456-daf2aaa6b6e5.webp?v=1788196293&width=810"
+    }
+  ]
+}

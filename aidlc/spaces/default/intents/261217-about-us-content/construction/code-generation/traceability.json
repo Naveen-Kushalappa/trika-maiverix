@@ -1,0 +1,14 @@
+{
+  "stage": "code-generation",
+  "upstream_ids": ["FR1.1", "FR1.2", "FR1.3", "FR1.4", "FR1.5", "FR2.1", "NFR1", "NFR2"],
+  "coverage": [
+    { "id": "FR1.1", "status": "OK", "target": "lib/pages.ts" },
+    { "id": "FR1.2", "status": "OK", "target": "lib/pages.ts" },
+    { "id": "FR1.3", "status": "OK", "target": "lib/pages.ts" },
+    { "id": "FR1.4", "status": "OK", "target": "lib/pages.ts" },
+    { "id": "FR1.5", "status": "OK", "target": "lib/pages.ts" },
+    { "id": "FR2.1", "status": "OK", "target": "__tests__/pages.test.ts" },
+    { "id": "NFR1", "status": "OK", "target": "lib/pages.ts" },
+    { "id": "NFR2", "status": "OK", "target": "__tests__/pages.test.ts" }
+  ]
+}

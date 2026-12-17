@@ -166,5 +166,21 @@
     "scope": "express",
     "status": "complete",
     "request": "c4475e83"
+  },
+  {
+    "uuid": "01a28385-ceac-7ae0-ae8f-dcffdaeb4ba8",
+    "slug": "consent-checkbox-logo",
+    "dirName": "261217-consent-checkbox-logo",
+    "scope": "bugfix",
+    "status": "complete",
+    "request": "e089f134"
+  },
+  {
+    "uuid": "01a28392-e62f-7a61-a9ae-d6dbeff15a84",
+    "slug": "skin-analysis-alignment",
+    "dirName": "261217-skin-analysis-alignment",
+    "scope": "bugfix",
+    "status": "complete",
+    "request": "d084f410"
   }
 ]

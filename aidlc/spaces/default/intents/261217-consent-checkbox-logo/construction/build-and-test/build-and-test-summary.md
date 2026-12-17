@@ -1,0 +1,1 @@
+Both requirements (FR1, FR2, NFR1) verified: build, lint, and type-check clean; new regression test passes; full suite stays green aside from 2 pre-existing unrelated failures; confirmed visually in the browser.

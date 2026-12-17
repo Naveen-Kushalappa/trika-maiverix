@@ -1,0 +1,4 @@
+- Full suite: 370 tests, 368 pass, 2 fail (pre-existing, unrelated: `recommendSecurity.test.ts`, `recommendationsPage.test.ts`).
+- New: `__tests__/consentCheckboxColorHeaderLogo.test.ts` (3/3 pass).
+- Lint: 0 errors. Type-check (`tsc --noEmit`): 0 errors. Build: succeeds, all routes compile.
+- Verified live in the browser: checkbox renders teal when checked (was blue), header logo visibly larger with no layout overlap/clipping.

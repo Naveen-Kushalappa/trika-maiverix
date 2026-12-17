@@ -1,0 +1,4 @@
+- Full suite: 373 tests, 371 pass, 2 fail (pre-existing, unrelated: `recommendSecurity.test.ts`, `recommendationsPage.test.ts`).
+- New: `__tests__/skinAnalysisAlignment.test.ts` (3/3 pass).
+- Lint: 0 errors. Type-check (`tsc --noEmit`): 0 errors. Build: succeeds, all routes compile.
+- Verified live in the browser at mobile width (375px) with a sessionStorage fixture matching the reported bug's data shape (severe acne/redness with long zone lists that wrap to 2 lines): all row labels now align to the top of their pill instead of floating centered against the wrapped block, confirmed by screenshot.

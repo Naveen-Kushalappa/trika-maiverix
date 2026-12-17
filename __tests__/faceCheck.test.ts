@@ -2,8 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   acneAndPores,
+  cheekAsymmetry,
   countMarks,
   darkSpotsAndRedness,
+  swellingOf,
   turnedAwayCheek,
   classifySkinColor,
   isMediapipeInfoLine,
@@ -16,6 +18,7 @@ import {
   DARK_SPOTS_MIN_MARKS,
   PORES_MIN_DENSITY,
   REDNESS_MIN_DENSITY,
+  SWELLING_MIN_ASYMMETRY,
 } from '../lib/faceCheck.ts';
 
 // Skin colour: brightness (luma) and warmth (red over the green/blue mean) of the sampled skin.
@@ -170,9 +173,9 @@ test('dark-spot and redness thresholds', () => {
   assert.equal(at(0, REDNESS_MIN_DENSITY).redness.present, true);
 });
 
-// ---- Head turn ----
+// ---- Swelling and head turn ----
 
-/** A flat, symmetric face mesh: only the landmarks the head-turn check reads. */
+/** A flat, symmetric face mesh: only the landmarks swelling and head-turn checks read. */
 function faceMesh(leftCheekReach = 0.2, rightCheekReach = 0.2, noseX = 0.5) {
   const lm = Array.from({ length: 478 }, () => ({ x: 0.5, y: 0.5, z: 0, visibility: 0 }));
   const set = (i: number, x: number, y: number) => { lm[i] = { x, y, z: 0, visibility: 0 }; };
@@ -183,6 +186,25 @@ function faceMesh(leftCheekReach = 0.2, rightCheekReach = 0.2, noseX = 0.5) {
   for (const i of [345, 352, 376, 411, 425]) set(i, 0.5 + rightCheekReach, 0.55);
   return lm;
 }
+
+test('an even face shows no swelling', () => {
+  const asym = cheekAsymmetry(faceMesh(), 1000, 1000);
+  assert.ok(asym !== null && Math.abs(asym) < 1e-9);
+  assert.equal(swellingOf(asym).present, false);
+});
+
+test('a clearly fuller cheek is reported on that side only', () => {
+  const asym = cheekAsymmetry(faceMesh(0.26, 0.2), 1000, 1000);
+  assert.ok(asym !== null && asym > SWELLING_MIN_ASYMMETRY);
+  assert.deepEqual(swellingOf(asym).zones, ['left_cheek']);
+  assert.deepEqual(swellingOf(-asym!).zones, ['right_cheek']);
+});
+
+test('normal face asymmetry (ten reference photos all measure under 2%) is not swelling', () => {
+  assert.equal(swellingOf(0.019).present, false);
+  assert.equal(swellingOf(-0.019).present, false);
+  assert.equal(swellingOf(null).present, false);
+});
 
 test('the cheek turned away from the camera is the one skipped', () => {
   assert.equal(turnedAwayCheek(faceMesh(), 1000, 1000), null);

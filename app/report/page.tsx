@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { CARD_CLASS, CARD_MAIN_CLASS } from '@/lib/site';
 import { buildSkinRows, readReportSource, reportConcerns } from '@/lib/reportRows';
+import { clearBrowserAnalysis } from '@/lib/startOver';
 import { SKIN_TYPES, type SkinType } from '@/lib/catalogue';
 import { needsDermatologistBanner } from '@/lib/recommendations';
 import {
@@ -490,9 +491,11 @@ export default function ReportPage() {
           </Link>
         )}
 
-        {/* Retake */}
+        {/* Retake: clear this analysis (results, edits, consent, photo) before the next photo. */}
         <Link
           href="/consent"
+          data-testid="analyse-again-link"
+          onClick={clearBrowserAnalysis}
           className="flex h-11 w-full items-center justify-center rounded-lg border border-sage/50 bg-surface text-sm text-brand hover:bg-brand-soft transition-colors"
         >
           Analyse a different photo

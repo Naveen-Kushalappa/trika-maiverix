@@ -791,6 +791,61 @@ export function darkSpotsAndRedness(texture: Record<string, { darkSpots: number;
   };
 }
 
+// ---- Swelling -------------------------------------------------------------------------------
+//
+// Swelling is a shape question, not a colour one, so it is read from the 3D face mesh: how far
+// each mid-cheek sits out from the nose line, divided by the width of the eye on the same side.
+// Dividing by the eye cancels most of a head turn (the far side shrinks in both). Only mid-cheek
+// points are used, never the lips, jaw or neck.
+
+/** Mid-cheek points on the cheekbone and below it, per side (same sides as TEXTURE_LANDMARKS). */
+const SWELLING_CHEEK = { left_cheek: [116, 123, 147, 187, 205], right_cheek: [345, 352, 376, 411, 425] };
+/** Eye corners per side (outer, inner). */
+const SWELLING_EYE = { left_cheek: [33, 133], right_cheek: [263, 362] };
+/** Nose bridge and tip: the face's centre line. */
+const SWELLING_MIDLINE = [6, 4];
+
+/** Relative fullness difference between the cheeks above which one counts as swollen. */
+export const SWELLING_MIN_ASYMMETRY = 0.15;
+
+/**
+ * How much fuller one cheek is than the other, 0 when even. Positive means the left cheek is
+ * fuller. Null when the landmarks are missing.
+ */
+export function cheekAsymmetry(lm: NormalizedLandmark[], width: number, height: number): number | null {
+  const at = (i: number) => {
+    const p = lm[i];
+    return p ? { x: p.x * width, y: p.y * height, z: p.z * width } : null;
+  };
+  const dist = (p: { x: number; y: number; z: number }, q: { x: number; y: number; z: number }) =>
+    Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z);
+  const mid = SWELLING_MIDLINE.map(at);
+  if (mid.some(p => !p)) return null;
+  const side = (key: 'left_cheek' | 'right_cheek') => {
+    const cheek = SWELLING_CHEEK[key].map(at);
+    const [outer, inner] = SWELLING_EYE[key].map(at);
+    if (cheek.some(p => !p) || !outer || !inner) return null;
+    const eye = dist(outer, inner);
+    if (eye === 0) return null;
+    // Distance of each cheek point from the nearer centre-line point.
+    const reach = cheek.reduce((s, p) => s + Math.min(...mid.map(m => dist(p!, m!))), 0) / cheek.length;
+    return reach / eye;
+  };
+  const l = side('left_cheek');
+  const rr = side('right_cheek');
+  if (l === null || rr === null) return null;
+  return (l - rr) / ((l + rr) / 2);
+}
+
+/** Swelling finding: the fuller cheek, when the difference is beyond normal face asymmetry. */
+export function swellingOf(asymmetry: number | null): Finding {
+  if (asymmetry === null) return { present: false, severity: 'mild', zones: [] };
+  const ratio = Math.abs(asymmetry) / SWELLING_MIN_ASYMMETRY;
+  if (ratio < 1) return { present: false, severity: 'mild', zones: [] };
+  const score = overThreshold(ratio);
+  return { present: present(score), severity: severity(score), zones: [asymmetry > 0 ? 'left_cheek' : 'right_cheek'] };
+}
+
 /** Severity from a 0-1 score. More conservative thresholds to avoid false positives on normal skin variations. */
 function severity(score: number): 'mild' | 'moderate' | 'severe' {
   if (score > 0.7) return 'severe';
@@ -895,7 +950,7 @@ export async function analyzeSkinFromLandmarks(
   // The person's skin tone in Lab: the reference for the spot and redness checks below.
   const tone = measureSkinTone(ctx, width, height, lm);
 
-  // ---- Brightness per zone (for skin type / swellness) ----
+  // ---- Brightness per zone (for skin type) ----
   const zoneBright: Record<string, number> = {};
   for (const zone of MAJOR_ZONES) {
     const c = zoneColour[zone];
@@ -939,17 +994,9 @@ export async function analyzeSkinFromLandmarks(
   const { dark_spots } = darkSpotsAndRedness(texture);
 
 
-  // ---- Swellness: left-right cheek brightness asymmetry ----
-  let swellnessScore = 0;
-  const swellnessZones: string[] = [];
-  if (zoneColour.left_cheek && zoneColour.right_cheek) {
-    const diff = Math.abs(cheekBrightL - cheekBrightR);
-    if (diff > 20) {
-      swellnessScore = Math.min(1, diff / 60);
-      swellnessZones.push(cheekBrightL < cheekBrightR ? 'left_cheek' : 'right_cheek');
-    }
-  }
-  const swellness = { present: present(swellnessScore), severity: severity(swellnessScore), zones: swellnessZones };
+  // ---- Swelling: mid-cheek fullness from the 3D face mesh (see cheekAsymmetry) ----
+  // Face shape, not brightness, so side lighting and shadow do not read as swelling.
+  const swellness = swellingOf(cheekAsymmetry(lm, width, height));
 
   // ---- Confidence ----
   let confidence: SkinAnalysis['confidence'] = 'low';

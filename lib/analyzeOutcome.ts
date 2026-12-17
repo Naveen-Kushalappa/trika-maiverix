@@ -47,6 +47,17 @@ function isErrorCode(value: unknown): value is AnalyzeErrorCode {
   return typeof value === 'string' && Object.hasOwn(ANALYZE_ERROR_MESSAGES, value);
 }
 
+/**
+ * Whether a failed analysis may be replaced by the browser-side analysis (the last backup).
+ * True for a provider or network failure: no answer at all, an unreadable one, a server error
+ * or rate limiting. False for the user's own photo problems (400, 413, an unusable photo) and
+ * for every 200, so the browser analysis never overrules the model's verdict on a photo.
+ */
+export function shouldUseBrowserFallback(input: AnalyzeResponseInput): boolean {
+  if (input.kind !== 'response') return true; // network, timeout, invalid_body
+  return input.status >= 500 || input.status === 429;
+}
+
 export function decideAnalyzeOutcome(input: AnalyzeResponseInput): AnalyzeDecision {
   if (input.kind === 'network') return failure(ANALYZE_FALLBACK_MESSAGES.network);
   if (input.kind === 'timeout') return failure(ANALYZE_FALLBACK_MESSAGES.timeout);

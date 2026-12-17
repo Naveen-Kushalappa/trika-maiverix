@@ -7,8 +7,8 @@ import { resizeImage } from '@/lib/resizeImage';
 import { FACE_CHECK_MESSAGES } from '@/lib/qualityMessages';
 import { isCameraSupported, openCamera, captureFrame, stopStream } from '@/lib/cameraCapture';
 import { readReportSource } from '@/lib/reportRows';
-import { chooseAnalysisPath, type BrowserSkin } from '@/lib/browserAnalysis';
-import { decideAnalyzeOutcome, type AnalyzeResponseInput } from '@/lib/analyzeOutcome';
+import { browserToAnalysis, chooseAnalysisPath, type BrowserSkin, type BuiltAnalysis } from '@/lib/browserAnalysis';
+import { decideAnalyzeOutcome, shouldUseBrowserFallback, type AnalyzeResponseInput } from '@/lib/analyzeOutcome';
 import { clearConsent, hasConsent } from '@/lib/consent';
 import ConsentGuard from '@/app/_components/ConsentGuard';
 import Loader from '@/app/_components/Loader';
@@ -317,6 +317,23 @@ function UploadContent() {
     await sendPhoto(blob, skinAnalysis);
   }
 
+  // Stores the analysis built from the browser-side result, ends the consent and opens the report.
+  // Used by the browser-only mode and by the fallback after a failed photo analysis.
+  function finishWithBrowserAnalysis(built: BuiltAnalysis, skinAnalysis: unknown) {
+    try {
+      sessionStorage.setItem('df_analysis', JSON.stringify(built));
+      sessionStorage.setItem('df_skin_analysis', JSON.stringify(skinAnalysis));
+      sessionStorage.removeItem('df_edits'); // edits belong to the previous result
+    } catch {
+      setError('Could not save your result in this browser. Please try again.');
+      setErrorKind('general');
+      setStatus('error');
+      return;
+    }
+    clearConsent(sessionStorage);
+    router.push('/report');
+  }
+
   // Sends the resized photo to /api/analyze and acts on the decision of lib/analyzeOutcome.
   async function sendPhoto(blob: Blob, skinAnalysis: unknown) {
     setStatus('submitting');
@@ -326,18 +343,7 @@ function UploadContent() {
     // Browser-only mode: store the analysis built from the face result and make no vision call.
     const chosen = chooseAnalysisPath(REPORT_SOURCE, skinAnalysis as BrowserSkin | undefined);
     if (chosen.path === 'browser') {
-      try {
-        sessionStorage.setItem('df_analysis', JSON.stringify(chosen.analysis));
-        sessionStorage.setItem('df_skin_analysis', JSON.stringify(skinAnalysis));
-        sessionStorage.removeItem('df_edits'); // edits belong to the previous result
-      } catch {
-        setError('Could not save your result in this browser. Please try again.');
-        setErrorKind('general');
-        setStatus('error');
-        return;
-      }
-      clearConsent(sessionStorage);
-      router.push('/report');
+      finishWithBrowserAnalysis(chosen.analysis, skinAnalysis);
       return;
     }
 
@@ -390,6 +396,16 @@ function UploadContent() {
       }
       router.push('/report');
       return;
+    }
+
+    // Last backup: the photo analysis failed (provider or network, not the photo), but the
+    // browser-side analysis exists, so the user gets a result instead of an error.
+    if (decision.action === 'error' && shouldUseBrowserFallback(input)) {
+      const built = browserToAnalysis(skinAnalysis as BrowserSkin | undefined);
+      if (built) {
+        finishWithBrowserAnalysis(built, skinAnalysis);
+        return;
+      }
     }
 
     setError(decision.message);

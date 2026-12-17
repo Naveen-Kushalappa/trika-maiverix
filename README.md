@@ -19,7 +19,7 @@ Secrets (AI provider keys) go in `.env.local` (gitignored), read only in server 
 
 **AI providers.** `POST /api/recommend` asks Gemini first, then Groq, and falls back to template sentences, so it always answers. It reads seven variables, listed with empty values in `.env.example`: `GEMINI_API_KEY`, `GROQ_API_KEY`, `GEMINI_MODEL`, `GROQ_MODEL`, `LLM_MAX_OUTPUT_TOKENS`, `LLM_DAILY_CALL_CAP` and `LLM_DISABLED`. The keys are server-only: never prefix them with `NEXT_PUBLIC_`. The daily cap and cache live in server memory, so they are a best-effort guard, not a hard limit. Before the demo, check that the Google spend cap and the prepaid balance are set; `LLM_DISABLED=1` is the kill switch and makes every answer use the template sentences. The route logs no request data, but the host's own logs may record caller IP addresses. Display flag: `NEXT_PUBLIC_REPORT_SOURCE=browser` makes the report page show the browser-side face analysis before the AI result, and the upload page skip the vision model altogether: the analysis is built from the browser-side result (no AI summary), and the model is only the backup when that result is missing or unusable; unset (or any other value) shows the AI result first. It is public and not a secret, and a change needs a rebuild.
 
-**Photo analysis.** `POST /api/analyze` sends the photo to Gemini first, then Groq (vision input), to be analysed; the app never stores the photo. It has its own daily cap, `LLM_ANALYZE_DAILY_CAP` (150 per UTC day, counted per provider call, held in server memory), separate from the recommendation cap, and `LLM_DISABLED=1` stops photo analysis too (the page then shows a friendly "try again later" message, since there is no template for a photo). The vision model names and Groq's image support are checked in the live check before the demo.
+**Photo analysis.** `POST /api/analyze` sends the photo to Gemini first, then Groq (vision input), to be analysed; the app never stores the photo. It has its own daily cap, `LLM_ANALYZE_DAILY_CAP` (400 per UTC day, counted per provider call, held in server memory), separate from the recommendation cap, and `LLM_DISABLED=1` stops photo analysis too (the page then shows a friendly "try again later" message, since there is no template for a photo). The vision model names and Groq's image support are checked in the live check before the demo.
 
 ## Where things live
 
@@ -64,6 +64,51 @@ Useful commands: `/aidlc --status` (progress), `/aidlc --doctor` (health check),
   - Reuse the shared layout classes in [lib/site.ts](lib/site.ts) (`PAGE_MAIN_CLASS`, `CARD_MAIN_CLASS`, `CARD_CLASS`) for new pages.
 - **Tests:** pure logic gets a `node:test` file in `__tests__/`. Photo-quality cases (T3) stay manual; see SPEC.md §13.
 - Conventional Commits (`feat(us-6): …`), small PRs.
+
+## Demo load and limits
+
+About 50 people use the demo at the same time, and a provider failure must degrade the answer, not break the page.
+
+**What runs when**
+
+- Recommendations (`POST /api/recommend`): Gemini gets up to 5.8 s; if it fails or is slower, Groq is the backup with the time left of the 6.5 s deadline; if both fail, the template sentences answer. The products are always chosen by our own code, so the page always gets a list.
+- Photo analysis (`POST /api/analyze`): Gemini, then Groq; if both fail and at least 6 s of the 18 s deadline remain, Gemini gets one more try (at most three provider calls per photo, each counted against the daily cap; an unusable-photo answer is never retried; with only one key the rule stays at two attempts). If all of that fails (a server error, rate limiting, a network failure or a timeout) the upload page falls back to the browser-side MediaPipe analysis and opens the report. A problem with the photo itself (unusable photo, wrong type, too large) is never replaced this way: the user is asked for another photo.
+
+**Limits and the variables that change them**
+
+| What | Default | Change with |
+|---|---|---|
+| Recommendation provider calls per UTC day | 1,000 | `LLM_DAILY_CALL_CAP` |
+| Photo-analysis provider calls per UTC day | 400 | `LLM_ANALYZE_DAILY_CAP` |
+| Most tokens per provider call | 600 | `LLM_MAX_OUTPUT_TOKENS` (200 to 1200) |
+| Kill switch (all provider calls off) | off | `LLM_DISABLED=1` |
+| Vercel time limit, `app/api/recommend/route.ts` | 10 s (`maxDuration`) | edit the route |
+| Vercel time limit, `app/api/analyze/route.ts` | 30 s (`maxDuration`) | edit the route |
+
+- The counters and the cache live in server memory, so on Vercel they are **per server instance**: several instances each count on their own. The Google spend cap is the hard backstop, not these counters.
+- Groq allows only about 10 requests a minute, so it is a backup only and is never relied on for load.
+- Changing a variable on Vercel needs a redeploy; so does any `NEXT_PUBLIC_` flag, because it is read at build time.
+
+**Run the load test** (50 people at once; exit code 1 on FAIL, 2 on wrong usage):
+
+```bash
+# local: build once, start the production server, then run the test from another terminal
+npm run build && npm start                      # http://localhost:3000
+node scripts/load-test.mjs http://localhost:3000 --route both --users 50
+
+# the deployed demo (the day before)
+node scripts/load-test.mjs https://<your-demo-url> --route both --users 50
+```
+
+Options: `--users <n>` (default 50), `--route recommend|analyze|both` (default both), `--photo <path>` (a real JPEG or PNG for the analysis; without it the script sends a built-in 1x1 PNG, which the model will probably call unusable, a valid 200 "retake" answer that still exercises the route). It prints the status counts and min, p50, p95 and max time per route, and fails on any 5xx, any network error, or a 95th percentile over 7 s (recommend, the route's 6.5 s deadline plus overhead) or 20 s (analyze). It needs no key and prints none; the server it targets uses its own keys, and every request is a real provider call.
+
+**Demo checklist**
+
+- The Google spend cap and the prepaid balance are set.
+- `GEMINI_API_KEY` and `GROQ_API_KEY` are set on Vercel for Production and Preview.
+- `LLM_DISABLED=1` is the kill switch: set it on Vercel and redeploy if the providers misbehave during the demo.
+- Run the load test against the deployed URL the day before.
+- Redeploy after changing any `NEXT_PUBLIC_` flag (for example `NEXT_PUBLIC_REPORT_SOURCE`).
 
 ## Deploy
 

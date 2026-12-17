@@ -469,22 +469,72 @@ test('the cap can run out between the two providers; only real calls are counted
 
 // ---- deadline (FR5.2, NFR1.x) ----
 
-test('both providers hanging: limits 2500 and 1500, aborted, and the answer comes within the deadline', async () => {
+test('both providers hanging: Gemini gets 5800, Groq the 700 left, both aborted, and the answer comes at the deadline', async () => {
   const s = setup({ hang: true }, { hang: true });
   const result = await run(s);
   assert.equal(result.status, 200);
-  assert.deepEqual(s.clock.timers, [2500, 1500]);
+  assert.deepEqual(s.clock.timers, [5800, 700]);
   assert.equal(s.gemini.calls.length, 1);
   assert.equal(s.groq.calls.length, 1);
   assert.equal(s.gemini.calls[0].signal.aborted, true);
   assert.equal(s.groq.calls[0].signal.aborted, true);
   assert.deepEqual(s.logs, [
-    { provider: 'gemini', outcome: 'timeout', ms: 2500 },
-    { provider: 'groq', outcome: 'timeout', ms: 1500 },
-    { source: 'template', outcome: 'error', ms: 4000 },
+    { provider: 'gemini', outcome: 'timeout', ms: 5800 },
+    { provider: 'groq', outcome: 'timeout', ms: 700 },
+    { source: 'template', outcome: 'error', ms: 6500 },
   ]);
-  assert.ok((s.logs[2].ms as number) <= 4500);
+  assert.ok((s.logs[2].ms as number) <= 6500);
   assert.equal(products(result).length, expectedProducts().length);
+});
+
+// FR1.1: Gemini gets up to 5.8 s
+test('a Gemini answer at 5.5 s is accepted and Groq is never called', async () => {
+  const s = setup({ writer }, { writer }, { geminiCost: 5500 });
+  const result = await run(s);
+  assert.equal(s.gemini.calls.length, 1);
+  assert.equal(s.groq.calls.length, 0);
+  assert.ok(Object.values(whys(result)).every(isAi));
+  assert.deepEqual(s.logs, [{ source: 'gemini', outcome: 'ok', ms: 5500 }]);
+  assert.deepEqual(s.clock.timers, [5800], 'the call limit is 5800 ms');
+});
+
+// FR1.1, FR1.4: a Gemini that takes longer than 5.8 s times out and Groq answers with the time left
+test('a Gemini slower than 5.8 s times out and Groq answers with the time left', async () => {
+  const s = setup({ hang: true }, { writer });
+  const result = await run(s);
+  // Groq is given the 700 ms left of the 6500 ms deadline (below its own 1500 ms limit).
+  assert.deepEqual(s.clock.timers, [5800, 700]);
+  assert.equal(s.gemini.calls[0].signal.aborted, true);
+  assert.equal(s.groq.calls[0].signal.aborted, false, 'Groq answered before its timer');
+  assert.equal(s.groq.calls.length, 1);
+  assert.ok(Object.values(whys(result)).every(isAi));
+  assert.deepEqual(s.logs, [
+    { provider: 'gemini', outcome: 'timeout', ms: 5800 },
+    { source: 'groq', outcome: 'ok', ms: 5800 },
+  ]);
+});
+
+// FR1.4: an instant failure does not wait for the Gemini limit
+test('an immediate Gemini failure reaches Groq without the clock advancing 5.8 s', async () => {
+  const s = setup({ fail: 'http_error' }, { writer });
+  const result = await run(s);
+  assert.equal(s.groq.calls.length, 1);
+  // Both timers were set (5800 for Gemini, 1500 for Groq) but cancelled: the clock never moved.
+  assert.deepEqual(s.clock.timers, [5800, 1500]);
+  assert.equal(s.clock.now() - Date.UTC(2026, 11, 16, 10, 0, 0), 0);
+  assert.ok(Object.values(whys(result)).every(isAi));
+  assert.deepEqual(s.logs, [
+    { provider: 'gemini', outcome: 'error', ms: 0 },
+    { source: 'groq', outcome: 'ok', ms: 0 },
+  ]);
+});
+
+// FR1.2: Groq is only a backup
+test('when Gemini answers, Groq is never called', async () => {
+  const s = setup({ writer }, { writer });
+  await run(s);
+  assert.equal(s.gemini.calls.length, 1);
+  assert.equal(s.groq.calls.length, 0);
 });
 
 function products(result: { body: Record<string, unknown> }) {
@@ -494,38 +544,40 @@ function products(result: { body: Record<string, unknown> }) {
 test('the deadline starts when the handler starts, not when the service does', async () => {
   const a = setup({ hang: true }, { hang: true });
   await run(a, { startedAt: a.clock.now() - 1000 });
-  assert.deepEqual(a.clock.timers, [2500, 1000]);
+  // 5500 ms were left: Gemini takes them all (under its 5800 limit), so Groq is skipped.
+  assert.deepEqual(a.clock.timers, [5500]);
+  assert.equal(a.groq.calls.length, 0);
 
   const b = setup({ hang: true }, { hang: true });
-  const result = await run(b, { startedAt: b.clock.now() - 3000 });
+  const result = await run(b, { startedAt: b.clock.now() - 5000 });
   assert.deepEqual(b.clock.timers, [1500]);
   assert.equal(b.groq.calls.length, 0, 'Groq is skipped with under 500 ms left');
   assert.deepEqual(b.logs, [
     { provider: 'gemini', outcome: 'timeout', ms: 1500 },
-    { source: 'template', outcome: 'error', ms: 4500 },
+    { source: 'template', outcome: 'error', ms: 6500 },
   ]);
   assert.equal(result.status, 200);
 
   const late = setup({ writer }, { writer });
-  const lateResult = await run(late, { startedAt: late.clock.now() - 4500 });
+  const lateResult = await run(late, { startedAt: late.clock.now() - 6500 });
   assert.equal(late.gemini.calls.length + late.groq.calls.length, 0, 'no time left means no call');
   assert.equal(lateResult.status, 200);
 });
 
 test('Groq is skipped under 500 ms left and gets at most the time left', async () => {
-  const skipped = setup({ fail: 'http_error' }, { writer }, { geminiCost: 4100 });
+  const skipped = setup({ fail: 'http_error' }, { writer }, { geminiCost: 6100 });
   const result = await run(skipped);
   assert.equal(skipped.groq.calls.length, 0);
   assert.deepEqual(skipped.logs, [
-    { provider: 'gemini', outcome: 'error', ms: 4100 },
-    { source: 'template', outcome: 'error', ms: 4100 },
+    { provider: 'gemini', outcome: 'error', ms: 6100 },
+    { source: 'template', outcome: 'error', ms: 6100 },
   ]);
   assert.equal(result.status, 200);
 
-  const exact = setup({ fail: 'http_error' }, { hang: true }, { geminiCost: 4000 });
+  const exact = setup({ fail: 'http_error' }, { hang: true }, { geminiCost: 6000 });
   await run(exact);
   assert.equal(exact.groq.calls.length, 1);
-  assert.deepEqual(exact.clock.timers, [2500, 500]);
+  assert.deepEqual(exact.clock.timers, [5800, 500]);
 });
 
 // ---- safety net, privacy and logging (NFR3.5, NFR3.8, NFR4.3, NFR2.3) ----

@@ -85,7 +85,7 @@ function assertLogShape(lines: Line[]): void {
       assert.deepEqual(Object.keys(line).sort(), ['attempts', 'ms', 'outcome', 'source']);
       assert.ok(SOURCES.includes(line.source as string));
       assert.ok(OUTCOMES.includes(line.outcome as string));
-      assert.ok([0, 1, 2].includes(line.attempts as number));
+      assert.ok([0, 1, 2, 3].includes(line.attempts as number));
     }
     assert.equal(typeof line.ms, 'number');
     assert.ok((line.ms as number) >= 0);
@@ -197,22 +197,128 @@ test('when Gemini has no key, Groq is the only provider and is retried once', as
   ]);
 });
 
-test('there are never more than two attempts in total, whatever fails', async () => {
-  const scenarios: Array<[string, Setup, number, number]> = [
-    ['both fail', setup({ fail: 'http_error' }, { fail: 'refused' }), 1, 1],
-    ['both invalid', setup(invalid, invalid), 1, 1],
-    ['groq has no image support (an HTTP error) after a failed Gemini', setup({ fail: 'timeout' }, { fail: 'http_error' }), 1, 1],
-    ['gemini only', setup({ fail: 'http_error' }, good, { groqEnabled: false }), 2, 0],
-    ['groq only', setup(good, { fail: 'http_error' }, { geminiEnabled: false }), 0, 2],
+test('there are never more than three attempts in total (two with one key), whatever fails', async () => {
+  // [label, setup, Gemini calls, Groq calls, attempts]
+  const scenarios: Array<[string, Setup, number, number, number]> = [
+    ['both fail', setup({ fail: 'http_error' }, { fail: 'refused' }), 2, 1, 3],
+    ['both invalid', setup(invalid, invalid), 2, 1, 3],
+    ['groq has no image support (an HTTP error) after a failed Gemini', setup({ fail: 'timeout' }, { fail: 'http_error' }), 2, 1, 3],
+    ['gemini only', setup({ fail: 'http_error' }, good, { groqEnabled: false }), 2, 0, 2],
+    ['groq only', setup(good, { fail: 'http_error' }, { geminiEnabled: false }), 0, 2, 2],
   ];
-  for (const [label, s, geminiCalls, groqCalls] of scenarios) {
+  for (const [label, s, geminiCalls, groqCalls, attempts] of scenarios) {
     const result = await run(s);
     assert.equal(result.status, 503, label);
     assert.equal(s.gemini.calls.length, geminiCalls, label);
     assert.equal(s.groq.calls.length, groqCalls, label);
-    assert.equal((s.logs.at(-1) as Line).attempts, 2, label);
+    assert.equal((s.logs.at(-1) as Line).attempts, attempts, label);
     assertLogShape(s.logs);
   }
+});
+
+// ---- the extra Gemini attempt (FR2.6) ----
+
+test('Gemini fails, Groq fails, then a third call to Gemini answers: 200 from Gemini with attempts 3', async () => {
+  const s = setup({ sequence: [{ fail: 'http_error' }, good] }, { fail: 'http_error' });
+  const result = await run(s);
+  assert.equal(result.status, 200);
+  assert.equal(result.body.skin_type, 'combination');
+  assert.equal(s.gemini.calls.length, 2);
+  assert.equal(s.groq.calls.length, 1);
+  assert.deepEqual(s.logs, [
+    { provider: 'gemini', outcome: 'error', ms: 0 },
+    { provider: 'groq', outcome: 'error', ms: 0 },
+    { source: 'gemini', outcome: 'ok', attempts: 3, ms: 0 },
+  ]);
+  assertLogShape(s.logs);
+});
+
+test('the third call gets the time left, at most 12 s, and is made with exactly 6 s left but not with less', async () => {
+  // Gemini 7 s, Groq 5 s: 12 s are gone and 6 s left, so the third call is made with a 6 s limit.
+  const exact = setup({ sequence: [{ fail: 'http_error' }, good] }, { fail: 'http_error' }, { geminiCost: 7000, groqCost: 5000 });
+  assert.equal((await run(exact)).status, 200);
+  assert.equal(exact.gemini.calls.length, 2);
+  assert.deepEqual(exact.clock.timers, [12000, 6000, 6000]);
+
+  // Plenty of time: the limit is the usual 12 s.
+  const plenty = setup({ sequence: [{ fail: 'http_error' }, good] }, { fail: 'http_error' });
+  await run(plenty);
+  assert.deepEqual(plenty.clock.timers, [12000, 6000, 12000]);
+
+  // One millisecond less than 6 s left: no third call.
+  const short = setup({ fail: 'http_error' }, { fail: 'http_error' }, { geminiCost: 7000, groqCost: 5001 });
+  const result = await run(short);
+  assert.equal(result.status, 503);
+  assert.equal(short.gemini.calls.length, 1);
+  assert.equal(short.groq.calls.length, 1);
+  assert.deepEqual(short.logs.at(-1), { source: 'none', outcome: 'error', attempts: 2, ms: 12001 });
+});
+
+test('no third call after an unusable-photo answer: it is an answer, whichever provider gives it', async () => {
+  const unusable: FakeBehaviour = {
+    text: JSON.stringify({ photo_quality: { usable: false, reason: 'blurry' }, skin_type: 'oily', concerns: [{ type: 'acne', severity: 'mild', zones: ['chin'] }], referral_flag: true, summary: 'Should not survive. Really.' }),
+  };
+  // Gemini answers at once.
+  const first = setup(unusable, { fail: 'http_error' });
+  assert.deepEqual((await run(first)).body, QUALITY_FAIL('blurry'));
+  assert.equal(first.gemini.calls.length + first.groq.calls.length, 1);
+  // Gemini fails, Groq says unusable.
+  const viaGroq = setup({ fail: 'http_error' }, unusable);
+  assert.equal((await run(viaGroq)).status, 200);
+  assert.equal(viaGroq.gemini.calls.length, 1);
+  assert.equal(viaGroq.groq.calls.length, 1);
+  // Gemini fails, Groq fails, the third call says unusable: that is the end.
+  const third = setup({ sequence: [{ fail: 'http_error' }, unusable] }, { fail: 'http_error' });
+  const result = await run(third);
+  assert.deepEqual(result.body, QUALITY_FAIL('blurry'));
+  assert.equal(third.gemini.calls.length, 2);
+  assert.deepEqual(third.logs.at(-1), { source: 'gemini', outcome: 'unusable_photo', attempts: 3, ms: 0 });
+});
+
+test('no third call when Groq answered, however it answered', async () => {
+  const s = setup({ fail: 'timeout' }, good);
+  assert.equal((await run(s)).status, 200);
+  assert.equal(s.gemini.calls.length, 1);
+  assert.equal(s.groq.calls.length, 1);
+});
+
+test('the cap is taken once per call: three calls take three, and a cap of two stops the third', async () => {
+  const three = setup({ sequence: [{ fail: 'http_error' }, good] }, { fail: 'http_error' }, { cap: 3 });
+  assert.equal((await run(three)).status, 200);
+  assert.equal(three.deps.budget.tryTake(), false, 'three calls used the whole cap of three');
+
+  const two = setup({ sequence: [{ fail: 'http_error' }, good] }, { fail: 'http_error' }, { cap: 2 });
+  const result = await run(two);
+  assert.equal(result.status, 503);
+  assert.equal((result.body.error as { code: string }).code, 'analysis_busy');
+  assert.equal(two.gemini.calls.length, 1);
+  assert.equal(two.groq.calls.length, 1);
+  assert.deepEqual(two.logs.at(-1), { source: 'none', outcome: 'capped', attempts: 2, ms: 0 });
+});
+
+test('with one provider key the rule is unchanged: at most two attempts, never three', async () => {
+  const geminiOnly = setup({ sequence: [{ fail: 'http_error' }, { fail: 'http_error' }, good] }, good, { groqEnabled: false });
+  assert.equal((await run(geminiOnly)).status, 503);
+  assert.equal(geminiOnly.gemini.calls.length, 2);
+  const groqOnly = setup(good, { sequence: [invalid, invalid, good] }, { geminiEnabled: false });
+  assert.equal((await run(groqOnly)).status, 503);
+  assert.equal(groqOnly.groq.calls.length, 2);
+});
+
+test('hanging providers still end the route at 18 s with three calls: 12 s limit left after a fast failure and a 6 s Groq timeout', async () => {
+  // Gemini fails at once, Groq hangs for 6 s, the third call (Gemini) hangs for the 12 s left.
+  const s = setup({ sequence: [{ fail: 'http_error' }, { hang: true }] }, { hang: true });
+  const result = await run(s);
+  assert.equal(result.status, 503);
+  assert.deepEqual(s.clock.timers, [12000, 6000, 12000]);
+  assert.deepEqual(s.logs, [
+    { provider: 'gemini', outcome: 'error', ms: 0 },
+    { provider: 'groq', outcome: 'timeout', ms: 6000 },
+    { provider: 'gemini', outcome: 'timeout', ms: 12000 },
+    { source: 'none', outcome: 'timeout', attempts: 3, ms: 18000 },
+  ]);
+  assert.ok(((s.logs.at(-1) as Line).ms as number) <= ANALYZE_DEADLINE_MS);
+  assert.ok(s.gemini.calls[1].signal.aborted);
 });
 
 test('both providers failing gives 503 analysis_unavailable with a fixed message and no invented analysis (NFR4.1)', async () => {
@@ -228,7 +334,8 @@ test('both providers failing gives 503 analysis_unavailable with a fixed message
   assert.deepEqual(s.logs, [
     { provider: 'gemini', outcome: 'error', ms: 0 },
     { provider: 'groq', outcome: 'invalid', ms: 0 },
-    { source: 'none', outcome: 'invalid', attempts: 2, ms: 0 },
+    { provider: 'gemini', outcome: 'error', ms: 0 },
+    { source: 'none', outcome: 'error', attempts: 3, ms: 0 },
   ]);
 });
 

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { decideAnalyzeOutcome } from '../lib/analyzeOutcome.ts';
+import { decideAnalyzeOutcome, shouldUseBrowserFallback } from '../lib/analyzeOutcome.ts';
 import { QUALITY_MESSAGES } from '../lib/qualityMessages.ts';
 import { SPEC_EXAMPLE, GOOD_SUMMARY } from './analyzeFakes.ts';
 
@@ -134,4 +134,38 @@ test('consent is cleared only for a successful response, usable or not', () => {
     inputs.map((input) => decideAnalyzeOutcome(input).clearConsent),
     [true, true, true, false, false, false, false, false, false],
   );
+});
+
+// FR2.1, FR2.2: provider and network failures use the browser analysis as the last backup
+test('server errors (500, 503), rate limiting (429), network, timeout and unreadable answers use the browser fallback', () => {
+  const inputs: Input[] = [
+    response(500, { error: { code: 'internal_error', message: '' } }),
+    response(503, { error: { code: 'analysis_busy', message: '' } }),
+    response(502, null),
+    response(429, { error: { code: 'analysis_busy', message: '' } }),
+    { kind: 'network' },
+    { kind: 'timeout' },
+    { kind: 'invalid_body' },
+  ];
+  for (const input of inputs) assert.equal(shouldUseBrowserFallback(input), true, JSON.stringify(input));
+});
+
+// FR2.4: the user's own photo problems never use the fallback
+test('a bad request (400), a too large photo (413), an unusable-photo 200 and a usable 200 do not use the fallback', () => {
+  const inputs: Input[] = [
+    response(400, { error: { code: 'invalid_photo', message: '' } }),
+    response(413, { error: { code: 'payload_too_large', message: '' } }),
+    response(404, null),
+    response(200, unusableBody('blurry')),
+    response(200, unusableBody(null)),
+    response(200, usableBody),
+  ];
+  for (const input of inputs) assert.equal(shouldUseBrowserFallback(input), false, JSON.stringify(input));
+});
+
+test('the fallback rule does not change what decideAnalyzeOutcome decides', () => {
+  const decision = decideAnalyzeOutcome(response(503, { error: { code: 'analysis_busy', message: '' } }));
+  assert.equal(decision.action, 'error');
+  assert.ok(decision.action === 'error' && decision.retry === true);
+  assert.equal(decision.clearConsent, false);
 });

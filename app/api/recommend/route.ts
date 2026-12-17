@@ -6,11 +6,14 @@ import type { Catalogue } from '@/lib/catalogue';
 import { readLimited } from '@/lib/readLimited';
 import { DEADLINE_MS, createRecommendDeps, handleRecommend } from '@/lib/recommendService';
 
+// Vercel time limit in seconds: above the 6.5 s deadline, so the route can still answer.
+export const maxDuration = 10;
+
 // One instance for the life of the process, so the cache and the daily cap persist between calls.
 const deps = createRecommendDeps({ catalogue: catalogueData as Catalogue });
 
 export async function POST(request: Request) {
-  const startedAt = Date.now(); // the 4.5 s deadline counts from here (FR5.2)
+  const startedAt = Date.now(); // the 6.5 s deadline counts from here (FR5.2)
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), DEADLINE_MS);
   try {

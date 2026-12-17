@@ -11,7 +11,7 @@ Daily Face is a hackathon prototype (Team Maverix, Trika Hackathon Dec 14–18 2
 1. A structured **skin report** — skin type, visible concerns with severity and affected face zones, and an AI-written summary.
 2. **Product recommendations** — a curated set of real Indian skincare products matched to the user's concerns, budget tier, and ingredient compatibility, each with an AI-written explanation.
 
-## Key Functionality (refreshed at commit d58b719 for the recommendations area)
+## Key Functionality (refreshed at commit a80ea8f for the analyze and recommend area)
 
 | Feature | Status |
 |---|---|
@@ -19,19 +19,19 @@ Daily Face is a hackathon prototype (Team Maverix, Trika Hackathon Dec 14–18 2
 | Camera capture alongside file upload (`lib/cameraCapture.ts`) | Done |
 | Client-side face detection (MediaPipe FaceDetector) | Done |
 | Client-side image resize to 1024 px max | Done |
-| POST /api/analyze (stub — hardcoded JSON) | Stub only |
-| Skin report page (type, severity badges, zones as text, derma banner, disclaimer) | Done against stub; also shows an optional browser-side "Skin analysis" block from `df_skin_analysis` |
+| POST /api/analyze (stub — hardcoded JSON) | Stub only; being replaced by intent 261217-real-analyze-endpoint (PLAN A3, A4, A5) |
+| Skin report page (type, severity badges, zones as text, derma banner, disclaimer) | Done; also shows an optional browser-side "Skin analysis" block from `df_skin_analysis` |
 | Consent page (US-1, PLAN task C1) | Done (`app/consent/page.tsx`, `lib/consent.ts`, `ConsentGuard`) |
 | Landing page (custom, task C2) | Done: hero, sample face illustration, How it works cards, header, footer, logo |
-| Recommendations page and budget selector (C3, C4) | Done against a mock (`lib/mockRecommend.ts`); text-only product cards, no product images |
-| POST /api/recommend | Not built at commit 765b18c; being built by intent 261216-provider-recommend-api (PLAN B4) |
-| Server-side LLM provider layer (Gemini primary, Groq fallback) | Not built at commit 765b18c; same intent. No LLM SDK installed, no `process.env` read anywhere in the code |
-| Product catalogue (B5) | Done: `data/catalogue.json`, 44 products (cleanser 10, treatment 19, moisturiser 8, sunscreen 7; budget 22, mid 18, premium 4), validated by `scripts/validateCatalogue.ts`; no images or source links |
+| Recommendations page and budget selector (C3, C4) | Done; calls the real route through `lib/recommendClient.ts` |
+| POST /api/recommend (B4) | Done (`app/api/recommend/route.ts`, `lib/recommendService.ts`) |
+| Server-side LLM provider layer (Gemini first, Groq second, template fallback) | Done (`lib/llm/`), text-only; no image input yet |
+| Product catalogue (B5) | Done: `data/catalogue.json`, 44 products (cleanser 10, treatment 19, moisturiser 8, sunscreen 7; budget 22, mid 18, premium 4), validated by `scripts/validateCatalogue.ts` |
 | Ingredient map and per-concern look-for/avoid lists (B2) | Done in `lib/ingredientMap.ts`; marked UNREVIEWED by the BA/HR/PM owners |
-| Matching functions `candidates`, `score`, `pickByStep` (B3, SPEC §10 steps 3-5) | Done in `lib/recommend.ts`, not called by any page yet; no `lib/contract.ts` yet (A1 not merged) |
+| Matching functions `candidates`, `score`, `pickByStep` (B3, SPEC §10 steps 3-5) | Done in `lib/recommend.ts`; called by the recommend service |
 | Explanation guard | `lib/explanationGuard.ts` (B6) |
-| Face-zone overlay (FaceLandmarker) | Not re-checked this run; `lib/faceCheck.ts` now references the FaceLandmarker model |
-| Zod contract validation | Not started |
+| Face-zone overlay (FaceLandmarker) | `lib/faceCheck.ts` already runs a FaceLandmarker for the browser-side skin read; no zone overlay drawn on the report |
+| Zod contract validation (PLAN A1: `lib/contract.ts`, `mocks/`) | Not started; zod is not a dependency |
 
 ## Business Rules
 
@@ -40,15 +40,24 @@ Daily Face is a hackathon prototype (Team Maverix, Trika Hackathon Dec 14–18 2
 - A medical disclaimer is always visible; a dermatologist referral banner appears when any concern is `severe` or `referral_flag` is true (the report page currently checks only `referral_flag`, see `code-quality-assessment.md`).
 - Analysis JSON follows a fixed schema (SPEC.md §8) frozen after Tue noon.
 - API keys live server-side only; never bundled into the frontend.
+- No analytics on the upload page; consent text promises the photo is not stored and not used to train AI models, which holds only if the chosen vision provider's terms allow it (SPEC §16 open decision).
 
-## Provider and Recommend API Intent (261216-provider-recommend-api)
+## Real Analyze Endpoint Intent (261217-real-analyze-endpoint)
 
-Request (PLAN B4): `POST /api/recommend` plus a reusable server-only LLM provider layer, Gemini first and Groq as fallback, and replace the mock on the recommendations page with the real route.
+Request: PLAN A3 + A4 + A5 in one PR. Replace the stub `POST /api/analyze` with a real vision-model call (multipart parse of the photo, JSON-only prompt at temperature 0, validation against the frozen SPEC §8 contract, one retry, friendly `{error:{code,message}}`), add the 2 to 4 sentence `summary` written from the structured result only, and wire `photo_quality.usable=false` to the retake UI and API error states on the upload page.
 
-- Business rule it must keep: the code picks products (SPEC §10 steps 1 to 5, already built as `lib/recommend.ts`); the LLM only writes the "why this suits you" sentence for products already chosen; `guardExplanation` post-checks that text (SPEC §13 T5); a fixed fallback `why` is used when the LLM fails (PLAN B4).
-- Targets: recommendations in under 5 s (SPEC §12); keys server-side only and not visible in the browser (SPEC §12, T8); errors as `{ "error": { "code", "message" } }` (SPEC §11).
-- Closes the open point from the earlier intent: US-6 AC4 (no avoid-list ingredient) and AC5 (LLM text) were not met by the mock, which ignored the analysis.
-- Provider choice for recommendations is an implementation decision of this intent; SPEC §16 open decision #2 concerns the vision provider.
+- Acceptance sources: US-3 AC2 (show the returned reason and retake guidance), US-4 AC1-AC3 (always valid output, retry once then friendly error, under 20 s), US-5 AC3 (summary from the structured result only).
+- Facts found: the retake branch and reason messages already exist on the upload page, but any API failure shows one generic message, the consent is cleared before the request so a retry sends the user back to `/consent`, and `df_analysis` is saved before the `usable` check. The vision provider and its data-retention terms are still an open decision (SPEC §16). Details in `api-documentation.md` and `architecture.md`.
+- PLAN A3 lists A1 (contract and mocks) and A2 (env and keys) as dependencies; A2 landed with B4 (`.env.example`), A1 has not.
+
+## Provider and Recommend API Intent (261216-provider-recommend-api, delivered)
+
+Request (PLAN B4): `POST /api/recommend` plus a reusable server-only LLM provider layer, Gemini first and Groq as fallback, and replace the mock on the recommendations page with the real route. Since delivered (commits 163fd18, a80ea8f).
+
+- Business rule it keeps: the code picks products (SPEC §10 steps 1 to 5, `lib/recommend.ts`); the LLM only writes the "why this suits you" sentence for products already chosen; `guardExplanation` post-checks that text (SPEC §13 T5); a template sentence is used when the LLM fails.
+- Targets: recommendations in under 5 s (SPEC §12; the service deadline is 4.5 s); keys server-side only (SPEC §12, T8); errors as `{ "error": { "code", "message" } }` (SPEC §11).
+- Closed the earlier gap: US-6 AC4 (no avoid-list ingredient) and AC5 (LLM text) were not met by the mock, which ignored the analysis.
+- Provider choice for recommendations was an implementation decision of that intent; SPEC §16 open decision #2 concerns the vision provider and is still open.
 
 ## Recommendations Redesign Intent (261216-recommendations-redesign)
 
@@ -57,11 +66,11 @@ Request: redesign the recommendation page with a better UI, add product images i
 - SPEC US-6 AC5 lists what a card shows (name, brand, price, key ingredients, why). An image is not in that list, so adding one is a spec change.
 - SPEC §9 already allows an optional `image_url` per product. No product has one, and the repository holds no product pictures or source addresses, so images must be supplied from outside.
 - Real e-commerce links are out of scope (SPEC §3).
-- The official brand palette is teal with an amber accent (`app/globals.css`); the recommendations page still uses the older grey and red classes.
+- The official brand palette is teal with an amber accent (`app/globals.css`); the recommendations page still used the older grey and red classes at the time of that scan. (`app/_components/ProductImage.tsx` now exists; not re-read this run.)
 
 ## Product Recommendations Intent (261216-product-recommendations)
 
-Delivered the page described above. Acceptance (SPEC US-6): tier choice Budget under 500, Mid 500 to 1,500, Premium above 1,500, default all tiers (AC1); 3 to 6 products grouped by step cleanser, treatment, moisturiser, sunscreen (AC2); only catalogue products, the LLM never adds any (AC3); nothing containing an avoid-list ingredient (AC4); each shows name, brand, price, key ingredients and a 1 to 2 sentence LLM "why" (AC5); sunscreen always recommended (AC6). AC4 and the LLM text depend on the missing route; the mock returns fixed picks whatever the analysis says.
+Delivered the page described above. Acceptance (SPEC US-6): tier choice Budget under 500, Mid 500 to 1,500, Premium above 1,500, default all tiers (AC1); 3 to 6 products grouped by step cleanser, treatment, moisturiser, sunscreen (AC2); only catalogue products, the LLM never adds any (AC3); nothing containing an avoid-list ingredient (AC4); each shows name, brand, price, key ingredients and a 1 to 2 sentence LLM "why" (AC5); sunscreen always recommended (AC6). AC4 and the LLM text were met only once B4 replaced the mock.
 
 ## Matching Rules (SPEC §10)
 

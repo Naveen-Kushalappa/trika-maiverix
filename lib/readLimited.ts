@@ -1,7 +1,8 @@
 // Reads a request body up to a byte limit (FR2.1, NFR3.6). The size is counted on the bytes
 // actually read, chunk by chunk; any Content-Length header is ignored, and reading stops as
 // soon as the limit is passed. An optional abort signal (the route's deadline) ends a read
-// that would otherwise hang.
+// that would otherwise hang. `readBytesLimited` is the byte-level reader (also used for the
+// photo upload, A3); `readLimited` decodes its bytes as text.
 
 /** The request body limit: 32 KB. */
 export const MAX_BODY_BYTES = 32768;
@@ -10,16 +11,20 @@ export type ReadResult =
   | { ok: true; text: string }
   | { ok: false; error: 'too_large' | 'aborted' };
 
+export type ReadBytesResult =
+  | { ok: true; bytes: Uint8Array }
+  | { ok: false; error: 'too_large' | 'aborted' };
+
 export interface ReadLimitedOptions {
   maxBytes?: number;
   signal?: AbortSignal;
 }
 
-export async function readLimited(
+export async function readBytesLimited(
   body: ReadableStream<Uint8Array> | null,
   options: ReadLimitedOptions = {},
-): Promise<ReadResult> {
-  if (body === null) return { ok: true, text: '' };
+): Promise<ReadBytesResult> {
+  if (body === null) return { ok: true, bytes: new Uint8Array(0) };
   const maxBytes = options.maxBytes ?? MAX_BODY_BYTES;
   const signal = options.signal;
   if (signal?.aborted) {
@@ -60,5 +65,13 @@ export async function readLimited(
     bytes.set(chunk, offset);
     offset += chunk.byteLength;
   }
-  return { ok: true, text: new TextDecoder().decode(bytes) };
+  return { ok: true, bytes };
+}
+
+export async function readLimited(
+  body: ReadableStream<Uint8Array> | null,
+  options: ReadLimitedOptions = {},
+): Promise<ReadResult> {
+  const read = await readBytesLimited(body, options);
+  return read.ok ? { ok: true, text: new TextDecoder().decode(read.bytes) } : read;
 }

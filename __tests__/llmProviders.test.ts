@@ -143,6 +143,58 @@ test('gemini: the text of a failing fetch, which may echo the key, never comes b
   assert.equal(JSON.stringify(result).includes(GEMINI_KEY), false);
 });
 
+// ---- image, temperature and token limit (A3, FR6.1, NFR2.6) ----
+
+const IMAGE = { mimeType: 'image/jpeg' as const, base64: 'QUJD' };
+
+test('gemini sends the image as an inlineData part and the given temperature only when they are given', async () => {
+  const f = fakeFetch(() => jsonResponse(geminiAnswer('{}')));
+  const provider = createGeminiProvider({ apiKey: GEMINI_KEY, model: 'm', fetchImpl: f.fetch });
+  await provider.generateJson({ ...request(), image: IMAGE, temperature: 0, maxOutputTokens: 1500 });
+  const sent = f.calls[0].body as {
+    contents: Array<{ role: string; parts: unknown[] }>;
+    generationConfig: Record<string, unknown>;
+  };
+  assert.deepEqual(sent.contents, [
+    { role: 'user', parts: [{ inlineData: { mimeType: 'image/jpeg', data: 'QUJD' } }, { text: 'USER TEXT' }] },
+  ]);
+  assert.equal(sent.generationConfig.temperature, 0);
+  assert.equal(sent.generationConfig.maxOutputTokens, 1500);
+  assert.equal(JSON.stringify(f.calls[0].body).includes(GEMINI_KEY), false);
+
+  // Without them the request is exactly the B4 request.
+  await provider.generateJson(request());
+  const plain = f.calls[1].body as { contents: unknown; generationConfig: Record<string, unknown> };
+  assert.deepEqual(plain.contents, [{ role: 'user', parts: [{ text: 'USER TEXT' }] }]);
+  assert.equal(plain.generationConfig.temperature, 0.2);
+  assert.equal(JSON.stringify(plain).includes('inlineData'), false);
+});
+
+test('groq sends the image as an image_url part with a data URL and the given temperature only when they are given', async () => {
+  const f = fakeFetch(() => jsonResponse(groqAnswer('{}')));
+  const provider = createGroqProvider({ apiKey: GROQ_KEY, model: 'm', fetchImpl: f.fetch });
+  await provider.generateJson({ ...request(), image: IMAGE, temperature: 0, maxOutputTokens: 1500 });
+  const sent = f.calls[0].body as { messages: unknown[]; temperature: number; max_completion_tokens: number };
+  assert.deepEqual(sent.messages, [
+    { role: 'system', content: 'SYSTEM TEXT with JSON' },
+    {
+      role: 'user',
+      content: [
+        { type: 'text', text: 'USER TEXT' },
+        { type: 'image_url', image_url: { url: 'data:image/jpeg;base64,QUJD' } },
+      ],
+    },
+  ]);
+  assert.equal(sent.temperature, 0);
+  assert.equal(sent.max_completion_tokens, 1500);
+
+  await provider.generateJson(request());
+  const plain = f.calls[1].body as { messages: Array<{ content: unknown }>; temperature: number };
+  assert.equal(plain.messages[1].content, 'USER TEXT');
+  assert.equal(plain.temperature, 0.2);
+  assert.equal(JSON.stringify(plain).includes('image_url'), false);
+});
+
 // ---- Groq ----
 
 test('groq sends the documented request with the key only in the Authorization header', async () => {

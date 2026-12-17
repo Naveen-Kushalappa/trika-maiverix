@@ -19,15 +19,15 @@ Header links (from `lib/site.ts`): About Us `/about`, Privacy `/privacy`, Get st
 ### POST /api/analyze
 
 **File**: `app/api/analyze/route.ts`
-**Status**: Stub — ignores the request body and returns hardcoded JSON after an 800 ms delay; real vision AI call not yet implemented. No validation, no error envelope, no authentication, and no consent check.
+**Status**: Stub — ignores the request body and returns hardcoded JSON after an 800 ms delay (`:28-34`); real vision AI call not yet implemented (intent 261217-real-analyze-endpoint, PLAN A3-A5). No validation, no error envelope, no authentication, no consent check, no size limit, no test.
 
-**Request**
+**Request** (as the upload page sends it, `app/upload/page.tsx:199-203`)
 - Content-Type: `multipart/form-data`
-- Field `front` (required by contract): image file (JPEG, resized to ≤1024 px by client before upload)
-- Fields `left`, `right` (optional): side photos — ignored in the stub
+- Field `front` (required by SPEC §11): the resized JPEG blob, file name `front.jpg` (longest edge ≤ 1024 px, quality 0.92)
+- Fields `left`, `right` (optional in SPEC §11): never sent by the page; ignored by the stub
 
 **Query Parameters**
-- `?fail=quality`: triggers the quality-fail response (dev/QA testing only)
+- `?fail=quality`: triggers the quality-fail response (dev/QA testing only; nothing in the app uses it)
 
 **Response (success)**
 ```json
@@ -58,7 +58,9 @@ Header links (from `lib/site.ts`): About Us `/about`, Privacy `/privacy`, Get st
 }
 ```
 
-**Allowed field values** (from SPEC.md §8)
+Note: the quality-fail object has `skin_type: null` and `confidence: "low"`, which SPEC §8's allowed values do not list for `skin_type` (a validator has to allow null there when `usable` is false). SPEC §8's JSON example omits `summary`; §11 adds it.
+
+**Allowed field values** (from SPEC.md §8, frozen)
 
 | Field | Allowed values |
 |---|---|
@@ -70,40 +72,71 @@ Header links (from `lib/site.ts`): About Us `/about`, Privacy `/privacy`, Get st
 | `confidence` | `low`, `medium`, `high` |
 | `photo_quality.reason` | `null`, `too_dark`, `blurry`, `face_not_visible`, `multiple_faces`, `filter_detected` |
 
----
+SPEC rules for the real route (§8, §11, US-3, US-4, US-5): JSON only, validated with a schema library; temperature 0 or the lowest available; report only clearly visible signs; `referral_flag: true` for anything unusual; invalid output retried once, then a friendly error; under 20 s for a front photo; errors as `{ "error": { "code", "message" } }`; summary of 2 to 4 sentences from the structured result only.
 
-## Planned but Not Implemented
+**Client handling today** (`app/upload/page.tsx:203-224`): any non-ok status, network failure or JSON failure shows "Something went wrong. Check your connection and try again."; the error body is not read. An ok body is stored as `df_analysis` and, when `photo_quality.usable` is falsy, `QUALITY_MESSAGES[reason]` (or "Your photo could not be used. Please try again with a clearer photo.") shows in the inline error panel; otherwise `router.push('/report')`.
 
 ### POST /api/recommend
 
-Defined in SPEC.md §11 (task B4); the route is absent from `app/api/`. Planned request `{ "analysis": {...}, "budget_tier": "budget | mid | premium | null" }`; planned response `{ "products": [{ "...catalogueItem", "why": "string" }] }`; errors `{ "error": { "code", "message" } }`; target under 5 s (SPEC §12). Because the response carries the whole catalogue item, an `image_url` set in the catalogue is already part of this contract. Verified against code at commit 765b18c (provider-recommend-api scan):
+**File**: `app/api/recommend/route.ts` (B4, delivered); logic in `lib/recommendService.ts`.
 
-- The mock's `RecommendResponse` is exactly `{ products: RecommendedProduct[] }` where `RecommendedProduct = CatalogueProduct & { why: string }`, so SPEC §11 and the mock agree; the page needs no change besides its fetch wrapper.
-- The page sends `choice` (`'all' | 'budget' | 'mid' | 'premium'`); `budget_tier` is optional, so `'all'` maps to absent.
-- `pickByStep` adds `outside_budget: boolean` to each pick; SPEC §11 does not list it, the page ignores it.
-- `pickByStep` can omit a step, so a response may lack a sunscreen (US-6 AC6 wants one always); the page copes by showing "No product in this budget".
-- Input is not validated anywhere today. `df_analysis` may hold a quality-fail object (`skin_type: null`, empty concerns), because the upload page stores it before checking `photo_quality.usable`.
-- The page treats any rejected promise as the error view, so a client wrapper must throw on a non-2xx status.
-- `df_skin_analysis` (MediaPipe skin colour, acne, pores, dark spots, redness, swelling) is a different, browser-only shape and is never part of this request. Per SPEC §10 and PLAN B4 the handler validates input, runs the pure rules (steps 1 to 5), asks the LLM for `why` for the chosen products only, runs `guardExplanation` on each `why`, and falls back to a fixed `why` if the LLM fails.
+**Request**: JSON `{ "analysis": {...}, "budget_tier"?: "budget" | "mid" | "premium" | "all" }`. The body is read with `readLimited` (32 KB, abortable) inside a 4.5 s abort timer that starts when the handler starts. `lib/recommendInput.ts` requires `analysis.skin_type` in `SKIN_TYPES` and, if present, `concerns` to be an array; it drops unknown concern types, severities, zones and flags, sorts, and keeps at most 9 concerns and a 500-character `summary`. `budget_tier` absent or `"all"` means none.
+
+**Response**: `200 { "products": [{ ...catalogueItem, "why": string, "outside_budget": boolean }] }`. A provider failure, a slow provider, the daily cap or the kill switch never fails the request: template sentences fill in.
+
+**Errors** (fixed messages, `lib/recommendService.ts:89-95`): `400 invalid_json`, `400 invalid_analysis`, `400 invalid_budget_tier`, `413 payload_too_large`, `500 internal_error`, all as `{ "error": { "code", "message" } }`.
+
+**Behaviour limits**: providers tried in order Gemini (max 2500 ms) then Groq (max 1500 ms, only with 500 ms left), each at most once, each call counted by `budget.tryTake()`; a complete AI answer is cached 10 minutes (max 100 entries, HMAC key). One log line per call with only closed-union fields. Detail in `component-inventory.md` (recommendService, llmProviderLayer).
 
 ### Analysis contract (SPEC §8) as typed in code
 
 - SPEC §8 fields: `photo_quality{usable, reason}`, `skin_type`, `concerns[{type, severity, zones}]`, `sensitivity_flags`, `referral_flag`, `confidence`; §11 adds `summary`. The stub emits all of them.
-- No shared type or validator exists (PLAN A1 open, no zod). Three local versions: `Analysis` in `app/report/page.tsx`, `RecommendAnalysis` in `lib/mockRecommend.ts` (both loose strings), `AnalysisInput` in `lib/recommend.ts` (typed skin type, severity and flags).
-- Reusable vocabularies: `SKIN_TYPES`, `CONCERN_TYPES` (`lib/catalogue.ts`), `SensitivityFlag` (`lib/ingredientMap.ts`), `Severity` (`lib/recommend.ts`), `PhotoQualityReason` (`lib/qualityMessages.ts`). Zones and confidence are not typed anywhere shared.
+- No shared type or validator exists (PLAN A1 open: no `lib/contract.ts`, no `mocks/`, no zod in `package.json`). Local versions: `Analysis` in `app/report/page.tsx` (loose strings), `RecommendAnalysis` in `lib/recommendations.ts`, `AnalysisInput` in `lib/recommend.ts` (typed skin type, severity and flags), and `CleanAnalysis` in `lib/recommendInput.ts` (typed concern types, severities, zones, flags; no `confidence`, `referral_flag` or `photo_quality`).
+- Reusable vocabularies: `SKIN_TYPES`, `CONCERN_TYPES` (`lib/catalogue.ts`), `ZONE_CODES` and `CleanSensitivityFlag` (`lib/recommendInput.ts`, server-only module), `SensitivityFlag` (`lib/ingredientMap.ts`), `Severity` (`lib/recommend.ts`), `PhotoQualityReason` (`lib/qualityMessages.ts`, isomorphic). Confidence and `referral_flag` are not typed in any shared module.
+- Dependency note: zod 4.6.7 is present in `node_modules` only as a dev-only transitive dependency of `eslint-plugin-react-hooks` (`package-lock.json:3548`, `:6667`). It is not in `package.json`; using it needs `npm install zod` (SPEC §15 records "zero new dependencies").
+
+---
+
+## Internal Server APIs (lib)
+
+### lib/llm (provider layer, server-only)
+
+- `ProviderRequest { system: string; user: string; maxOutputTokens: number; signal: AbortSignal; jsonSchema?: Record<string, unknown> }`; `ProviderResult = { ok: true; text } | { ok: false; kind }`; `LlmProvider { name: 'gemini' | 'groq'; enabled: boolean; generateJson(request): Promise<ProviderResult> }`; `FetchLike`. No image field.
+- `PROVIDER_ERROR_KINDS`: `no_key`, `timeout`, `http_error`, `bad_json`, `truncated`, `refused`.
+- `readLlmConfig(env = process.env): LlmConfig { geminiKey, groqKey, geminiModel, groqModel, maxOutputTokens, dailyCallCap, disabled }`. Defaults: models `gemini-3.8-flash` and `qwen/qwen3.8-27b`, `maxOutputTokens` 600 (accepted 200 to 1200), `dailyCallCap` 300, kill switch `LLM_DISABLED === '1'`. The only module that reads the environment.
+- `createBudget({ cap, disabled, now })`: `isDisabled()`, `tryTake()`; in-memory counter reset at UTC midnight.
+- `createGeminiProvider({ apiKey, model, fetchImpl? })`: POST `https://generativelanguage.googleapis.com/v1beta/models/<model>:generateContent`, header `x-goog-api-key`; body `systemInstruction`, `contents[{role:'user', parts:[{text}]}]`, `generationConfig { responseMimeType: 'application/json', responseJsonSchema?, maxOutputTokens, temperature: 0.2, thinkingConfig { thinkingLevel: 'low' } }`. Reads `candidates[0]` text parts, skipping thought parts; `MAX_TOKENS` is `truncated`, other non-STOP finish reasons are `refused`.
+- `createGroqProvider({ apiKey, model, fetchImpl? })`: POST `https://api.groq.com/openai/v1/chat/completions`, `Authorization: Bearer`; body `messages` (string content), `temperature: 0.2`, `max_completion_tokens`, `response_format: json_object`, `reasoning_effort: 'none'`, `reasoning_format: 'hidden'`. Finish reason `length` is `truncated`; anything but `stop` is `refused`.
+- Both adapters: key only in a header, request and raw error text never returned, an abort is `timeout`, never throw.
+- `createWhyCache`, `makeCacheKey` (`lib/llm/cache.ts`): recommend-specific.
+
+### lib/readLimited
+
+`readLimited(body: ReadableStream<Uint8Array> | null, { maxBytes = 32768, signal? }): Promise<{ ok: true; text } | { ok: false; error: 'too_large' | 'aborted' }>`. Counts bytes actually read chunk by chunk, ignores `Content-Length`, stops at the limit, honours an abort signal, and DECODES the bytes as UTF-8 text, so it is not a binary reader.
+
+### lib/recommendInput
+
+`parseRecommendBody(text)` and `cleanRecommendBody(body)` return `{ ok: true, analysis: CleanAnalysis, budgetTier } | { ok: false, code }`; `ZONE_CODES`, `ZoneCode`, `CleanConcern`, `CleanAnalysis { skin_type, concerns, sensitivity_flags, summary }`, `InputErrorCode`. Lenient: drops, does not reject, unknown values.
+
+### lib/recommendService
+
+`handleRecommend({ body: ReadResult, startedAt }, deps): Promise<{ status, body }>`, `createRecommendDeps({ catalogue, env?, fetchImpl?, now?, setTimer?, log? })`, `DEADLINE_MS = 4500`, `consoleLog`, `timeoutTimer`, log-line types (`SummaryLogLine`, `AttemptLogLine`). `RecommendDeps` holds `providers`, `catalogue`, `cache`, `budget`, `maxOutputTokens`, `now`, `setTimer`, `log`.
+
+### lib/recommendWhy (not read in full this run)
+
+`buildPrompt`, `readWhyAnswer`, `templateSentence`, `WHY_JSON_SCHEMA`, `CLAIM_WORDS` (medical-claim word list). Prompt tells the model that text inside `<untrusted_summary>` tags is data.
 
 ---
 
 ## Internal Pure Library APIs
 
-### lib/mockRecommend
+### lib/recommendClient (browser-side)
 
-- `getRecommendations(analysis: RecommendAnalysis, budgetTier: BudgetChoice = 'all'): Promise<{ products: RecommendedProduct[] }>`. Each product is its catalogue entry unchanged plus `why`. The analysis is ignored. Throws if a fixed pick is missing from the catalogue.
-- Also exports `RecommendAnalysis { skin_type: string; concerns: { type: string; severity: string; zones: string[] }[]; sensitivity_flags: string[]; referral_flag: boolean; confidence: string; summary: string | null }` and `RecommendResponse`. The page and `mockRecommend.test.ts` import them from here.
+`getRecommendations(analysis, choice)` posts to `/api/recommend`, returns `{ products }`, and throws `RecommendError(message, status, code?)` (status 0 for a network failure; code only for a 4xx). Imports nothing server-only (pinned by `recommendSecurity.test.ts`). Only the header and error class were read this run.
 
 ### lib/recommendations
 
-- `BudgetChoice` (`'all' | PriceTier`), `RecommendedProduct` (`CatalogueProduct & { why }`), `DEFAULT_BUDGET` (`'all'`), `MAX_PRODUCTS` (6), `EMPTY_STEP_NOTE`, `BUDGET_OPTIONS` (value, label, band), `STEP_LABELS`, `StepSection`.
+- `BudgetChoice` (`'all' | PriceTier`), `RecommendedProduct` (`CatalogueProduct & { why }`), `RecommendAnalysis`, `DEFAULT_BUDGET` (`'all'`), `MAX_PRODUCTS` (6), `EMPTY_STEP_NOTE`, `BUDGET_OPTIONS` (value, label, band), `STEP_LABELS`, `StepSection`.
 - `formatPrice(price_inr)`: `₹` plus en-IN separators.
 - `buildStepSections(products)`: always four sections in step order, six products at most, each with `empty`.
 - `outOfTierLabel(product, choice)`: the product's real price band, or null.
@@ -135,19 +168,19 @@ Defined in SPEC.md §11 (task B4); the route is absent from `app/api/`. Planned 
 
 ### lib/explanationGuard — `guardExplanation(product, explanation, catalogue): GuardResult { ok: boolean; unverifiedMentions: string[] }`
 
-Pure post-check (B6, SPEC §13 T5): flags any catalogue-wide ingredient term in the text that is not in this product's `all_ingredients`. It makes no AI call, and its header names `/api/recommend` as its caller. It does not check product names, brands, numbers or sentence count.
+Pure post-check (B6, SPEC §13 T5): flags any catalogue-wide ingredient term in the text that is not in this product's `all_ingredients`. It makes no AI call. It does not check product names, brands, numbers or sentence count.
 
-### Environment variables (read in no code yet)
+### Environment variables
 
-`.env.local` (gitignored, untracked) defines `NEXT_PUBLIC_GROQ_API_KEY` and `NEXT_PUBLIC_GEMINI_API_KEY`. No `process.env` read exists in `app/`, `lib/`, `__tests__/` or `scripts/`, and there is no `.env.example` (PLAN A2). The `NEXT_PUBLIC_` prefix makes Next.js inline a referenced value into client bundles, against SPEC §12 and T8.
+Read only in `lib/llm/config.ts`. `.env.example` (names only; values empty) documents seven server-only variables: `GEMINI_API_KEY`, `GROQ_API_KEY`, `GEMINI_MODEL`, `GROQ_MODEL`, `LLM_MAX_OUTPUT_TOKENS`, `LLM_DAILY_CALL_CAP`, `LLM_DISABLED`. `recommendSecurity.test.ts` bans any `NEXT_PUBLIC_*KEY|SECRET|TOKEN` name in `app/`, `lib/` and `.env.example`. `.env.local` is gitignored and was not opened. An analyze route needs a vision-capable model name; `GEMINI_MODEL`/`GROQ_MODEL` currently configure the recommend call.
 
 ### lib/consent
 
-`CONSENT_KEY`, `NOTICE_VERSION` ('v2'), `CONSENT_NOTICE`, `giveConsent`, `hasConsent`, `clearConsent` over a `ConsentStorage` interface (`getItem`, `setItem`, `removeItem`).
+`CONSENT_KEY`, `NOTICE_VERSION` ('v2'), `CONSENT_NOTICE`, `giveConsent`, `hasConsent`, `clearConsent` over a `ConsentStorage` interface (`getItem`, `setItem`, `removeItem`). The notice lines say the photo is not stored, is used for this one analysis and discarded, is never shared publicly, is never used to train AI models, and that results are cosmetic guidance that may be inaccurate.
 
 ### data/catalogue.json
 
-Bare JSON array of 44 `CatalogueProduct` objects: ids c001 to c010, t001 to t019, m001 to m008, s001 to s007. Every entry has all required fields; none has `image_url`, and there is no link, source or retailer field and no URL anywhere in `data/`. `all_ingredients` entries are snake_case names, not guaranteed canonical IDs: 18 distinct entries (for example aqua, dimethicone, vitamin_e, titanium_dioxide) are not in `INGREDIENT_IDS`, and some of those resolve through synonyms. No product lists `fragrance`; 34 are `fragrance_free: true`.
+Bare JSON array of 44 `CatalogueProduct` objects: ids c001 to c010, t001 to t019, m001 to m008, s001 to s007. Every entry has all required fields; none has `image_url` (as last checked), and there is no link, source or retailer field. `all_ingredients` entries are snake_case names, not guaranteed canonical IDs: 18 distinct entries (for example aqua, dimethicone, vitamin_e, titanium_dioxide) are not in `INGREDIENT_IDS`, and some of those resolve through synonyms. No product lists `fragrance`; 34 are `fragrance_free: true`. Not re-read this run.
 
 ### scripts/validateCatalogue
 
@@ -155,17 +188,20 @@ Bare JSON array of 44 `CatalogueProduct` objects: ids c001 to c010, t001 to t019
 
 ## Internal Browser APIs and State
 
-### lib/faceCheck — `checkFace(file: File): Promise<FaceCheckResult>`
+### lib/faceCheck
 
-Client-side only, lazy-loaded. MediaPipe `FaceDetector` (BlazeFace Short Range) fetched at runtime from jsdelivr (WASM, `@latest`) and googleapis (model). Returns `{ ok: true }` or `{ ok: false; reason: 'no_face' | 'multiple_faces' }`. The file now also references the FaceLandmarker model (not read this run).
+Client-side only, lazy-loaded. Both models are fetched at runtime from jsdelivr (WASM, `@latest`) and googleapis.
+- `checkFace(file): Promise<FaceCheckResult>`: MediaPipe `FaceDetector` (BlazeFace Short Range, `lib/faceCheck.ts:64`); `{ ok: true }` for exactly one face, else `{ ok: false; reason: 'no_face' | 'multiple_faces' }`.
+- `analyzeSkinFromFile(file): Promise<{ analysis: SkinAnalysis; landmarks }>` (`:484`) and `analyzeSkinFromLandmarks`, `detectFaceLandmarks`: FaceLandmarker (`numFaces: 1`, VIDEO running mode) plus pixel sampling over zone landmark ranges (`ZONE_LANDMARKS`).
+- `SkinAnalysis` (`:74-83`): `skin_type` (oily/dry/combination/normal), `skin_color` string, `acne`, `pores`, `dark_spots`, `redness`, `swellness` each `{ present, severity, zones: string[] }`, `confidence`. Not the SPEC §8 shape: no `photo_quality`, `concerns[]`, `sensitivity_flags`, `referral_flag`, `summary`; `pores` and `swellness` are not §8 concern types.
 
 ### lib/resizeImage — `resizeImage(file: File, maxPx?: number): Promise<Blob>`
 
-Client-side only. `createImageBitmap` + `OffscreenCanvas`, default `maxPx = 1024`, JPEG at 0.92. Pure `calcScale(width, height, maxPx)` exported for unit tests.
+Client-side only. `createImageBitmap` + `OffscreenCanvas`, default `maxPx = 1024`, JPEG at 0.92 (`lib/resizeImage.ts:6-14`); always JPEG output. Pure `calcScale(width, height, maxPx)` exported for unit tests (never scales up).
 
 ### lib/qualityMessages — constants
 
-`QUALITY_MESSAGES: Record<PhotoQualityReason, string>`, `FACE_CHECK_MESSAGES: Record<FaceCheckError, string>`.
+`PhotoQualityReason` (`too_dark`, `blurry`, `face_not_visible`, `multiple_faces`, `filter_detected`), `QUALITY_MESSAGES: Record<PhotoQualityReason, string>`, `FaceCheckError` (`no_face`, `multiple_faces`), `FACE_CHECK_MESSAGES: Record<FaceCheckError, string>`. No import; usable on the server. There is no message for an API error code and none for the SPEC §8 `null` reason.
 
 ### lib/cameraCapture
 
@@ -173,11 +209,11 @@ Browser-only camera-capture helper used by the upload page's camera path; covere
 
 ### sessionStorage contract
 
-- `df_analysis`: the analysis JSON. Written at `app/upload/page.tsx:206`, read by the report and recommendations pages without validation.
-- `df_skin_analysis`: optional browser-side result (skin colour, acne, pores, dark spots, redness, swelling). Written at `app/upload/page.tsx:208`, read by the report page only.
-- `df_consent`: the consent entry (`lib/consent.ts`).
+- `df_analysis`: the analysis JSON. Written at `app/upload/page.tsx:206` before the `usable` check, read by the report page (`app/report/page.tsx:49`, unguarded `JSON.parse`) and the recommendations page (`app/recommendations/page.tsx:28`) without validation.
+- `df_skin_analysis`: optional browser-side result. Written at `app/upload/page.tsx:208`, read by the report page only (`:56`).
+- `df_consent`: the consent entry (`lib/consent.ts`); cleared at `app/upload/page.tsx:202` as the request goes out.
 - The chosen budget is page state only; it is not stored.
 
 ## Error Format
 
-SPEC.md §11 defines `{ "error": { "code": "...", "message": "..." } }` (not enforced by the stub). The upload page shows a generic "Something went wrong" on any non-ok response and does not parse structured error codes. The recommendations page shows "We could not load products. Please try again." for any rejected request.
+SPEC.md §11 defines `{ "error": { "code": "...", "message": "..." } }`. `/api/recommend` implements it with a fixed code table; `/api/analyze` does not. The upload page shows a generic "Something went wrong" on any non-ok response and does not parse structured error codes. The recommendations page distinguishes `RecommendError` status and code (not re-read in detail this run).

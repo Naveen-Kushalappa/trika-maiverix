@@ -21,6 +21,21 @@ const NEW_MODULES = [
   'lib/llm/cache.ts',
   'lib/llm/gemini.ts',
   'lib/llm/groq.ts',
+  // A3 to A5: the photo analysis. contract.ts and analyzeOutcome.ts are shared with the page.
+  'lib/contract.ts',
+  'lib/analyzePrompt.ts',
+  'lib/analyzeSummary.ts',
+  'lib/analyzeUpload.ts',
+  'lib/analyzeService.ts',
+  'lib/analyzeOutcome.ts',
+];
+
+/** The analysis modules that read the photo or call a provider: never part of a browser bundle. */
+const ANALYZE_SERVER_MODULES = [
+  'lib/analyzePrompt.ts',
+  'lib/analyzeSummary.ts',
+  'lib/analyzeUpload.ts',
+  'lib/analyzeService.ts',
 ];
 
 /** Files a browser bundle must never reach (NFR2.2, security design). */
@@ -28,6 +43,7 @@ function isServerOnly(path: string): boolean {
   return (
     path.startsWith('lib/llm/') ||
     path.startsWith('app/api/') ||
+    ANALYZE_SERVER_MODULES.includes(path) ||
     ['lib/recommendService.ts', 'lib/recommendWhy.ts', 'lib/recommendInput.ts', 'lib/readLimited.ts'].includes(path)
   );
 }
@@ -141,6 +157,19 @@ test('no client component reaches the provider layer or the server-only logic (N
   }
 });
 
+test('the upload page and the browser-side decision module reach no analysis server module (NFR2.2, NFR2.3)', () => {
+  assert.ok(existsSync('lib/analyzeOutcome.ts'), 'lib/analyzeOutcome.ts is missing');
+  for (const entry of ['app/upload/page.tsx', 'lib/analyzeOutcome.ts']) {
+    for (const reached of importGraph(entry)) {
+      assert.equal(ANALYZE_SERVER_MODULES.includes(reached), false, `${entry} reaches ${reached}`);
+      assert.equal(isServerOnly(reached), false, `${entry} reaches ${reached}`);
+    }
+  }
+  // The decision module is really shared with the browser: it needs the validator and the messages.
+  const graph = importGraph('lib/analyzeOutcome.ts');
+  assert.ok(graph.has('lib/contract.ts') && graph.has('lib/qualityMessages.ts'));
+});
+
 test('the graph walker really follows relative, @/ and dynamic imports (guards against a vacuous check)', () => {
   const graph = importGraph('app/recommendations/page.tsx');
   assert.ok(graph.has('lib/recommendations.ts'));
@@ -169,7 +198,9 @@ test(
         assert.ok(at > 0, `not NAME=value: ${line}`);
         return [line.slice(0, at).trim(), line.slice(at + 1).trim()] as const;
       });
-    assert.deepEqual(entries.map(([name]) => name).sort(), [
+    // The seven B4 names, plus LLM_ANALYZE_DAILY_CAP once pass 2 of A3 documents it (FR7.1).
+    const names = entries.map(([name]) => name).filter((name) => name !== 'LLM_ANALYZE_DAILY_CAP');
+    assert.deepEqual(names.sort(), [
       'GEMINI_API_KEY',
       'GEMINI_MODEL',
       'GROQ_API_KEY',

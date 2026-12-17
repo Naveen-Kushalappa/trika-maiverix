@@ -1,6 +1,6 @@
 // Types of the provider layer (B4): the provider interface, its result and the fixed error
-// kinds. Server only; no React or Next.js imports. Text only for now: the analysis routes
-// add image input when they need it.
+// kinds. Server only; no React or Next.js imports. Text, plus one optional image for the
+// photo analysis (A3).
 
 /** The six fixed failure kinds. Adapters return only these, never raw error text. */
 export const PROVIDER_ERROR_KINDS = [
@@ -24,6 +24,16 @@ export interface ProviderRequest {
   signal: AbortSignal;
   /** JSON schema of the answer, for providers that can enforce one. */
   jsonSchema?: Record<string, unknown>;
+  /** One inline picture sent with the prompt (A3). Absent for the text-only B4 calls. */
+  image?: ProviderImage;
+  /** Sampling temperature. Absent: the adapter's own default (0.2), exactly as in B4. */
+  temperature?: number;
+}
+
+export interface ProviderImage {
+  mimeType: 'image/jpeg' | 'image/png';
+  /** The picture's bytes as base64, without a `data:` prefix. */
+  base64: string;
 }
 
 export type ProviderResult = { ok: true; text: string } | { ok: false; kind: ProviderErrorKind };

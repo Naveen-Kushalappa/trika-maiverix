@@ -16,6 +16,35 @@ export const QUALITY_MESSAGES: Record<PhotoQualityReason, string> = {
   filter_detected: 'Your photo appears to have a filter applied. Please use an unfiltered photo.',
 };
 
+/** Shown when the server calls the photo unusable but gives no known reason (A5). */
+export const GENERIC_RETAKE_MESSAGE =
+  "We couldn't use that photo. Please take a clear, well-lit photo of your face and try again.";
+
+/** The error codes of POST /api/analyze (FR1.4). */
+export type AnalyzeErrorCode =
+  | 'invalid_photo'
+  | 'payload_too_large'
+  | 'analysis_unavailable'
+  | 'analysis_busy'
+  | 'internal_error';
+
+// Friendly, fixed words for each code: the server sends these and the page shows its own copy of
+// them, so a provider's text can never reach the person (FR1.4, FR5.2).
+export const ANALYZE_ERROR_MESSAGES: Record<AnalyzeErrorCode, string> = {
+  invalid_photo: "We couldn't read that photo. Please choose a JPEG or PNG photo and try again.",
+  payload_too_large: 'That photo is too large. Please choose a smaller photo and try again.',
+  analysis_unavailable: "We couldn't analyse your photo right now. Please try again in a moment.",
+  analysis_busy: "We're very busy right now. Please try again in a few minutes.",
+  internal_error: 'Something went wrong on our side. Please try again.',
+};
+
+/** Shown when no error code applies: the server could not be reached, was too slow or sent nonsense. */
+export const ANALYZE_FALLBACK_MESSAGES = {
+  network: "We couldn't reach the server. Check your connection and try again.",
+  timeout: 'This is taking longer than expected. Please try again.',
+  invalid_body: 'We got an answer we could not read. Please try again.',
+} as const;
+
 export const FACE_CHECK_MESSAGES: Record<FaceCheckError, string> = {
   no_face: "We couldn't detect a face. Make sure your face is centred and well-lit.",
   multiple_faces: 'More than one face is in the frame. Please take a solo photo.',

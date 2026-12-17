@@ -8,7 +8,7 @@ const focus =
 
 export default function SiteFooter() {
   return (
-    <footer className="w-full border-t border-zinc-200 bg-background text-sm dark:border-zinc-800">
+    <footer className="w-full border-t border-surface-border bg-background text-sm">
       <div className={`${CONTAINER_CLASS} flex flex-col items-center gap-3 py-6 text-center sm:gap-4 sm:py-8`}>
         <nav aria-label="Footer">
           <ul className="flex flex-wrap justify-center gap-x-6 sm:gap-y-2">

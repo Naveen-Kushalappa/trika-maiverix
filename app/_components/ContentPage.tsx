@@ -14,18 +14,18 @@ export default function ContentPage({ page, testId, children }: ContentPageProps
   return (
     <main data-testid={testId} className={`${PAGE_MAIN_CLASS} font-sans`}>
       <header className="flex max-w-3xl flex-col gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight text-black dark:text-zinc-50 sm:text-3xl">
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
           {page.title}
         </h1>
-        <p className="text-lg leading-8 text-zinc-600 dark:text-zinc-400">{page.intro}</p>
+        <p className="text-lg leading-8 text-muted">{page.intro}</p>
       </header>
       {page.sections.map((section) => (
         <section key={section.heading} className="flex max-w-3xl flex-col gap-2">
-          <h2 className="text-xl font-semibold tracking-tight text-black dark:text-zinc-50">
+          <h2 className="text-xl font-semibold tracking-tight text-foreground">
             {section.heading}
           </h2>
           {section.body.map((text) => (
-            <p key={text} className="break-words leading-7 text-zinc-700 dark:text-zinc-300">
+            <p key={text} className="break-words leading-7 text-foreground/80">
               {text}
             </p>
           ))}

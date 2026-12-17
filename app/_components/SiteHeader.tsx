@@ -7,7 +7,7 @@ const focus =
 
 export default function SiteHeader() {
   return (
-    <header className="w-full border-b border-zinc-200 bg-background/80 backdrop-blur-sm dark:border-zinc-800 sticky top-0 z-10">
+    <header className="w-full border-b border-surface-border bg-background/80 backdrop-blur-sm sticky top-0 z-10">
       <div className={`${CONTAINER_CLASS} flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2`}>
         <div className="flex items-center">
           <Link

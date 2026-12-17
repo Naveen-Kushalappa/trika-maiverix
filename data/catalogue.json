@@ -6,14 +6,34 @@
     "step": "cleanser",
     "price_inr": 399,
     "tier": "budget",
-    "skin_types": ["dry", "normal"],
-    "key_ingredients": ["glycerin", "niacinamide", "panthenol"],
-    "all_ingredients": ["aqua", "glycerin", "panthenol", "dimethicone", "niacinamide"],
-    "targets": ["redness", "dryness"],
+    "skin_types": [
+      "dry",
+      "normal"
+    ],
+    "key_ingredients": [
+      "glycerin",
+      "niacinamide",
+      "panthenol"
+    ],
+    "all_ingredients": [
+      "aqua",
+      "glycerin",
+      "panthenol",
+      "dimethicone",
+      "niacinamide"
+    ],
+    "targets": [
+      "redness",
+      "dryness"
+    ],
     "fragrance_free": true,
     "image_url": "https://www.cetaphil.in/dw/image/v2/bggn_prd/on/demandware.static/-/Sites-galderma-in-m-catalog/default/dw311450bb/GSC%20Revive%20A+/236%20ml/ATF/1.FoP-236.png?sw=900&sh=900&sm=fit&q=85",
-    "time_of_day": ["AM", "PM"],
-    "step_order": 1
+    "time_of_day": [
+      "AM",
+      "PM"
+    ],
+    "step_order": 1,
+    "product_url": "https://www.cetaphil.in/products/cleansers/gentle-skin-cleanser/8906005274105.html"
   },
   {
     "id": "c002",
@@ -22,11 +42,25 @@
     "step": "cleanser",
     "price_inr": 245,
     "tier": "budget",
-    "skin_types": ["dry", "normal", "combination"],
-    "key_ingredients": ["glycerin"],
-    "all_ingredients": ["aqua", "glycerin", "chamomile_extract"],
-    "targets": ["redness", "dryness"],
-    "fragrance_free": true
+    "skin_types": [
+      "dry",
+      "normal",
+      "combination"
+    ],
+    "key_ingredients": [
+      "glycerin"
+    ],
+    "all_ingredients": [
+      "aqua",
+      "glycerin",
+      "chamomile_extract"
+    ],
+    "targets": [
+      "redness",
+      "dryness"
+    ],
+    "fragrance_free": true,
+    "product_url": "https://www.simpleskincare.in/collections/face-cleanser"
   },
   {
     "id": "c003",
@@ -35,11 +69,26 @@
     "step": "cleanser",
     "price_inr": 349,
     "tier": "budget",
-    "skin_types": ["oily", "combination"],
-    "key_ingredients": ["salicylic_acid"],
-    "all_ingredients": ["aqua", "salicylic_acid", "glycerin", "zinc_pca"],
-    "targets": ["acne", "oiliness", "enlarged_pores"],
-    "fragrance_free": true
+    "skin_types": [
+      "oily",
+      "combination"
+    ],
+    "key_ingredients": [
+      "salicylic_acid"
+    ],
+    "all_ingredients": [
+      "aqua",
+      "salicylic_acid",
+      "glycerin",
+      "zinc_pca"
+    ],
+    "targets": [
+      "acne",
+      "oiliness",
+      "enlarged_pores"
+    ],
+    "fragrance_free": true,
+    "product_url": "https://beminimalist.co/products/salicylic-lha-2-cleanser"
   },
   {
     "id": "c004",
@@ -48,11 +97,26 @@
     "step": "cleanser",
     "price_inr": 299,
     "tier": "budget",
-    "skin_types": ["oily", "combination"],
-    "key_ingredients": ["salicylic_acid", "zinc_pca"],
-    "all_ingredients": ["aqua", "salicylic_acid", "zinc_pca", "glycerin"],
-    "targets": ["acne", "oiliness"],
-    "fragrance_free": true
+    "skin_types": [
+      "oily",
+      "combination"
+    ],
+    "key_ingredients": [
+      "salicylic_acid",
+      "zinc_pca"
+    ],
+    "all_ingredients": [
+      "aqua",
+      "salicylic_acid",
+      "zinc_pca",
+      "glycerin"
+    ],
+    "targets": [
+      "acne",
+      "oiliness"
+    ],
+    "fragrance_free": true,
+    "product_url": "https://thedermaco.com/products/1-salicylic-acid-gel-face-wash-with-salicylic-acid-witch-hazel-100ml-pack-of-3"
   },
   {
     "id": "c005",
@@ -61,11 +125,27 @@
     "step": "cleanser",
     "price_inr": 345,
     "tier": "budget",
-    "skin_types": ["oily", "combination"],
-    "key_ingredients": ["green_tea_extract", "salicylic_acid"],
-    "all_ingredients": ["aqua", "green_tea_extract", "salicylic_acid", "glycerin"],
-    "targets": ["enlarged_pores", "oiliness", "acne"],
-    "fragrance_free": false
+    "skin_types": [
+      "oily",
+      "combination"
+    ],
+    "key_ingredients": [
+      "green_tea_extract",
+      "salicylic_acid"
+    ],
+    "all_ingredients": [
+      "aqua",
+      "green_tea_extract",
+      "salicylic_acid",
+      "glycerin"
+    ],
+    "targets": [
+      "enlarged_pores",
+      "oiliness",
+      "acne"
+    ],
+    "fragrance_free": false,
+    "product_url": "https://plumgoodness.com/products/green-tea-pore-cleansing-face-wash"
   },
   {
     "id": "c006",
@@ -74,14 +154,36 @@
     "step": "cleanser",
     "price_inr": 1119,
     "tier": "mid",
-    "skin_types": ["oily", "combination", "normal"],
-    "key_ingredients": ["ceramides", "niacinamide", "hyaluronic_acid"],
-    "all_ingredients": ["aqua", "ceramide_np", "niacinamide", "glycerin", "ceramides", "hyaluronic_acid"],
-    "targets": ["enlarged_pores", "acne"],
+    "skin_types": [
+      "oily",
+      "combination",
+      "normal"
+    ],
+    "key_ingredients": [
+      "ceramides",
+      "niacinamide",
+      "hyaluronic_acid"
+    ],
+    "all_ingredients": [
+      "aqua",
+      "ceramide_np",
+      "niacinamide",
+      "glycerin",
+      "ceramides",
+      "hyaluronic_acid"
+    ],
+    "targets": [
+      "enlarged_pores",
+      "acne"
+    ],
     "fragrance_free": true,
     "image_url": "https://www.ceraveindia.com/-/media/project/loreal/brand-sites/cerave/americas/in/scx/products/pdp/packshots/v2/foaming-cleanser/in-fc-1-lg.webp?rev=-1?w=500&hash=56989560443ACA3A60084FCC47C7CC91",
-    "time_of_day": ["AM", "PM"],
-    "step_order": 1
+    "time_of_day": [
+      "AM",
+      "PM"
+    ],
+    "step_order": 1,
+    "product_url": "https://www.ceraveindia.com/ceramides-skin-care/cleansers/foaming-oil-free-cleanser"
   },
   {
     "id": "c007",
@@ -90,14 +192,34 @@
     "step": "cleanser",
     "price_inr": 350,
     "tier": "budget",
-    "skin_types": ["dry", "normal"],
-    "key_ingredients": ["ceramides", "hyaluronic_acid", "glycerin"],
-    "all_ingredients": ["aqua", "ceramide_np", "hyaluronic_acid", "glycerin", "ceramides"],
-    "targets": ["dryness", "redness"],
+    "skin_types": [
+      "dry",
+      "normal"
+    ],
+    "key_ingredients": [
+      "ceramides",
+      "hyaluronic_acid",
+      "glycerin"
+    ],
+    "all_ingredients": [
+      "aqua",
+      "ceramide_np",
+      "hyaluronic_acid",
+      "glycerin",
+      "ceramides"
+    ],
+    "targets": [
+      "dryness",
+      "redness"
+    ],
     "fragrance_free": true,
     "image_url": "https://www.ceraveindia.com/-/media/project/loreal/brand-sites/cerave/americas/in/scx/products/pdp/packshots/v2/hydrating-cleanser/in-hc-1-lg.webp?rev=-1?w=500&hash=B3C1284E6A4E460EE96C4B5A1713323E",
-    "time_of_day": ["AM", "PM"],
-    "step_order": 1
+    "time_of_day": [
+      "AM",
+      "PM"
+    ],
+    "step_order": 1,
+    "product_url": "https://www.ceraveindia.com/ceramides-skin-care/cleansers/hydrating-cleanser"
   },
   {
     "id": "c008",
@@ -106,11 +228,28 @@
     "step": "cleanser",
     "price_inr": 1550,
     "tier": "premium",
-    "skin_types": ["dry", "normal", "combination"],
-    "key_ingredients": ["ceramide_3", "niacinamide"],
-    "all_ingredients": ["aqua", "ceramide_3", "niacinamide", "glycerin", "panthenol"],
-    "targets": ["dryness", "redness"],
-    "fragrance_free": true
+    "skin_types": [
+      "dry",
+      "normal",
+      "combination"
+    ],
+    "key_ingredients": [
+      "ceramide_3",
+      "niacinamide"
+    ],
+    "all_ingredients": [
+      "aqua",
+      "ceramide_3",
+      "niacinamide",
+      "glycerin",
+      "panthenol"
+    ],
+    "targets": [
+      "dryness",
+      "redness"
+    ],
+    "fragrance_free": true,
+    "product_url": "https://www.laroche-posay.us/our-products/face/face-wash/toleriane-hydrating-gentle-facial-cleanser-tolerianehydratinggentlefacialcleanser.html"
   },
   {
     "id": "c009",
@@ -119,11 +258,24 @@
     "step": "cleanser",
     "price_inr": 350,
     "tier": "budget",
-    "skin_types": ["oily", "combination"],
-    "key_ingredients": ["salicylic_acid"],
-    "all_ingredients": ["aqua", "salicylic_acid", "glycerin"],
-    "targets": ["acne", "oiliness"],
-    "fragrance_free": false
+    "skin_types": [
+      "oily",
+      "combination"
+    ],
+    "key_ingredients": [
+      "salicylic_acid"
+    ],
+    "all_ingredients": [
+      "aqua",
+      "salicylic_acid",
+      "glycerin"
+    ],
+    "targets": [
+      "acne",
+      "oiliness"
+    ],
+    "fragrance_free": false,
+    "product_url": "https://www.neutrogena.in/face/facial-cleansers-and-scrubs/oil-free-acne-wash-175ml"
   },
   {
     "id": "c010",
@@ -132,11 +284,28 @@
     "step": "cleanser",
     "price_inr": 425,
     "tier": "budget",
-    "skin_types": ["combination", "normal", "oily"],
-    "key_ingredients": ["hyaluronic_acid", "niacinamide"],
-    "all_ingredients": ["aqua", "hyaluronic_acid", "niacinamide", "watermelon_extract", "glycerin"],
-    "targets": ["dryness", "oiliness"],
-    "fragrance_free": false
+    "skin_types": [
+      "combination",
+      "normal",
+      "oily"
+    ],
+    "key_ingredients": [
+      "hyaluronic_acid",
+      "niacinamide"
+    ],
+    "all_ingredients": [
+      "aqua",
+      "hyaluronic_acid",
+      "niacinamide",
+      "watermelon_extract",
+      "glycerin"
+    ],
+    "targets": [
+      "dryness",
+      "oiliness"
+    ],
+    "fragrance_free": false,
+    "product_url": "https://www.amazon.in/Watermelon-Cucumber-Pigmentation-Reduction-Combination/dp/B0CTQ9YH4J"
   },
   {
     "id": "t001",
@@ -145,11 +314,29 @@
     "step": "treatment",
     "price_inr": 599,
     "tier": "mid",
-    "skin_types": ["oily", "combination", "normal"],
-    "key_ingredients": ["niacinamide", "zinc_pca"],
-    "all_ingredients": ["aqua", "niacinamide", "zinc_pca", "glycerin"],
-    "targets": ["acne", "oiliness", "enlarged_pores", "dark_spots"],
-    "fragrance_free": true
+    "skin_types": [
+      "oily",
+      "combination",
+      "normal"
+    ],
+    "key_ingredients": [
+      "niacinamide",
+      "zinc_pca"
+    ],
+    "all_ingredients": [
+      "aqua",
+      "niacinamide",
+      "zinc_pca",
+      "glycerin"
+    ],
+    "targets": [
+      "acne",
+      "oiliness",
+      "enlarged_pores",
+      "dark_spots"
+    ],
+    "fragrance_free": true,
+    "product_url": "https://thedermaco.com/products/10-percent-niacinamide-serum"
   },
   {
     "id": "t002",
@@ -158,11 +345,28 @@
     "step": "treatment",
     "price_inr": 589,
     "tier": "mid",
-    "skin_types": ["oily", "combination", "normal"],
-    "key_ingredients": ["niacinamide", "zinc_pca"],
-    "all_ingredients": ["aqua", "niacinamide", "zinc_pca", "glycerin"],
-    "targets": ["acne", "oiliness", "enlarged_pores"],
-    "fragrance_free": true
+    "skin_types": [
+      "oily",
+      "combination",
+      "normal"
+    ],
+    "key_ingredients": [
+      "niacinamide",
+      "zinc_pca"
+    ],
+    "all_ingredients": [
+      "aqua",
+      "niacinamide",
+      "zinc_pca",
+      "glycerin"
+    ],
+    "targets": [
+      "acne",
+      "oiliness",
+      "enlarged_pores"
+    ],
+    "fragrance_free": true,
+    "product_url": "https://beminimalist.co/products/niacinamide-10-with-matmarine"
   },
   {
     "id": "t003",
@@ -171,11 +375,26 @@
     "step": "treatment",
     "price_inr": 549,
     "tier": "mid",
-    "skin_types": ["oily", "combination"],
-    "key_ingredients": ["salicylic_acid"],
-    "all_ingredients": ["aqua", "salicylic_acid", "niacinamide", "glycerin"],
-    "targets": ["acne", "enlarged_pores", "oiliness"],
-    "fragrance_free": true
+    "skin_types": [
+      "oily",
+      "combination"
+    ],
+    "key_ingredients": [
+      "salicylic_acid"
+    ],
+    "all_ingredients": [
+      "aqua",
+      "salicylic_acid",
+      "niacinamide",
+      "glycerin"
+    ],
+    "targets": [
+      "acne",
+      "enlarged_pores",
+      "oiliness"
+    ],
+    "fragrance_free": true,
+    "product_url": "https://thedermaco.com/products/2-salicylic-acid-serum"
   },
   {
     "id": "t004",
@@ -184,11 +403,24 @@
     "step": "treatment",
     "price_inr": 349,
     "tier": "budget",
-    "skin_types": ["oily", "combination"],
-    "key_ingredients": ["salicylic_acid"],
-    "all_ingredients": ["aqua", "salicylic_acid", "glycerin"],
-    "targets": ["acne", "enlarged_pores"],
-    "fragrance_free": true
+    "skin_types": [
+      "oily",
+      "combination"
+    ],
+    "key_ingredients": [
+      "salicylic_acid"
+    ],
+    "all_ingredients": [
+      "aqua",
+      "salicylic_acid",
+      "glycerin"
+    ],
+    "targets": [
+      "acne",
+      "enlarged_pores"
+    ],
+    "fragrance_free": true,
+    "product_url": "https://beminimalist.co/products/salicylic-acid-2"
   },
   {
     "id": "t005",
@@ -197,11 +429,30 @@
     "step": "treatment",
     "price_inr": 629,
     "tier": "mid",
-    "skin_types": ["oily", "dry", "combination", "normal"],
-    "key_ingredients": ["vitamin_c", "niacinamide", "hyaluronic_acid"],
-    "all_ingredients": ["aqua", "vitamin_c", "niacinamide", "hyaluronic_acid", "glycerin"],
-    "targets": ["dark_spots", "pigmentation"],
-    "fragrance_free": true
+    "skin_types": [
+      "oily",
+      "dry",
+      "combination",
+      "normal"
+    ],
+    "key_ingredients": [
+      "vitamin_c",
+      "niacinamide",
+      "hyaluronic_acid"
+    ],
+    "all_ingredients": [
+      "aqua",
+      "vitamin_c",
+      "niacinamide",
+      "hyaluronic_acid",
+      "glycerin"
+    ],
+    "targets": [
+      "dark_spots",
+      "pigmentation"
+    ],
+    "fragrance_free": true,
+    "product_url": "https://thedermaco.com/products/10-vitamin-c-face-serum-with-niacinamide-hyaluronic-acid-for-skin-radiance-30ml"
   },
   {
     "id": "t006",
@@ -210,14 +461,35 @@
     "step": "treatment",
     "price_inr": 699,
     "tier": "mid",
-    "skin_types": ["normal", "combination", "oily", "dry"],
-    "key_ingredients": ["vitamin_c", "centella_asiatica"],
-    "all_ingredients": ["aqua", "vitamin_c", "niacinamide", "hyaluronic_acid", "glycerin", "centella_asiatica"],
-    "targets": ["dark_spots", "fine_lines"],
+    "skin_types": [
+      "normal",
+      "combination",
+      "oily",
+      "dry"
+    ],
+    "key_ingredients": [
+      "vitamin_c",
+      "centella_asiatica"
+    ],
+    "all_ingredients": [
+      "aqua",
+      "vitamin_c",
+      "niacinamide",
+      "hyaluronic_acid",
+      "glycerin",
+      "centella_asiatica"
+    ],
+    "targets": [
+      "dark_spots",
+      "fine_lines"
+    ],
     "fragrance_free": true,
     "image_url": "https://scdn.speedsize.com/56385b25-4e17-4a9a-9bec-c421c18686fb/beminimalist.co/cdn/shop/products/VitaminC10_1200-1-min.png?crop=center&height=1260&v=1646543848&width=840",
-    "time_of_day": ["AM"],
-    "step_order": 2
+    "time_of_day": [
+      "AM"
+    ],
+    "step_order": 2,
+    "product_url": "https://beminimalist.co/products/vitamin-c-ethyl-ascorbic-acid-10-acetyl-glucosamine-1"
   },
   {
     "id": "t007",
@@ -226,11 +498,29 @@
     "step": "treatment",
     "price_inr": 695,
     "tier": "mid",
-    "skin_types": ["oily", "dry", "combination", "normal"],
-    "key_ingredients": ["vitamin_c", "vitamin_e"],
-    "all_ingredients": ["aqua", "vitamin_c", "vitamin_e", "ferulic_acid", "glycerin"],
-    "targets": ["dark_spots", "pigmentation"],
-    "fragrance_free": false
+    "skin_types": [
+      "oily",
+      "dry",
+      "combination",
+      "normal"
+    ],
+    "key_ingredients": [
+      "vitamin_c",
+      "vitamin_e"
+    ],
+    "all_ingredients": [
+      "aqua",
+      "vitamin_c",
+      "vitamin_e",
+      "ferulic_acid",
+      "glycerin"
+    ],
+    "targets": [
+      "dark_spots",
+      "pigmentation"
+    ],
+    "fragrance_free": false,
+    "product_url": "https://www.amazon.in/Vitamin-Niacinamide-Glowing-Fights-Pigmentation/dp/B0BCQ5RJH1?th=1"
   },
   {
     "id": "t008",
@@ -239,11 +529,28 @@
     "step": "treatment",
     "price_inr": 499,
     "tier": "budget",
-    "skin_types": ["oily", "dry", "combination", "normal"],
-    "key_ingredients": ["alpha_arbutin", "niacinamide"],
-    "all_ingredients": ["aqua", "alpha_arbutin", "niacinamide", "glycerin"],
-    "targets": ["pigmentation", "dark_spots"],
-    "fragrance_free": true
+    "skin_types": [
+      "oily",
+      "dry",
+      "combination",
+      "normal"
+    ],
+    "key_ingredients": [
+      "alpha_arbutin",
+      "niacinamide"
+    ],
+    "all_ingredients": [
+      "aqua",
+      "alpha_arbutin",
+      "niacinamide",
+      "glycerin"
+    ],
+    "targets": [
+      "pigmentation",
+      "dark_spots"
+    ],
+    "fragrance_free": true,
+    "product_url": "https://beminimalist.co/products/alpha-arbutin-2"
   },
   {
     "id": "t009",
@@ -252,11 +559,29 @@
     "step": "treatment",
     "price_inr": 479,
     "tier": "budget",
-    "skin_types": ["oily", "dry", "combination", "normal"],
-    "key_ingredients": ["alpha_arbutin", "kojic_acid"],
-    "all_ingredients": ["aqua", "alpha_arbutin", "kojic_acid", "niacinamide", "glycerin"],
-    "targets": ["pigmentation", "dark_spots"],
-    "fragrance_free": true
+    "skin_types": [
+      "oily",
+      "dry",
+      "combination",
+      "normal"
+    ],
+    "key_ingredients": [
+      "alpha_arbutin",
+      "kojic_acid"
+    ],
+    "all_ingredients": [
+      "aqua",
+      "alpha_arbutin",
+      "kojic_acid",
+      "niacinamide",
+      "glycerin"
+    ],
+    "targets": [
+      "pigmentation",
+      "dark_spots"
+    ],
+    "fragrance_free": true,
+    "product_url": "https://thedermaco.com/products/2-kojic-acid-face-serum-with-1-alpha-arbutin-niacinamide-30-ml"
   },
   {
     "id": "t010",
@@ -265,11 +590,27 @@
     "step": "treatment",
     "price_inr": 549,
     "tier": "mid",
-    "skin_types": ["oily", "combination", "normal"],
-    "key_ingredients": ["azelaic_acid"],
-    "all_ingredients": ["aqua", "azelaic_acid", "glycerin", "squalane"],
-    "targets": ["acne", "redness", "pigmentation"],
-    "fragrance_free": true
+    "skin_types": [
+      "oily",
+      "combination",
+      "normal"
+    ],
+    "key_ingredients": [
+      "azelaic_acid"
+    ],
+    "all_ingredients": [
+      "aqua",
+      "azelaic_acid",
+      "glycerin",
+      "squalane"
+    ],
+    "targets": [
+      "acne",
+      "redness",
+      "pigmentation"
+    ],
+    "fragrance_free": true,
+    "product_url": "https://beminimalist.co/blogs/skin-care/azelaic-acid-for-skin-uses-benefits-risks"
   },
   {
     "id": "t011",
@@ -278,11 +619,27 @@
     "step": "treatment",
     "price_inr": 499,
     "tier": "budget",
-    "skin_types": ["oily", "combination", "normal"],
-    "key_ingredients": ["azelaic_acid"],
-    "all_ingredients": ["aqua", "azelaic_acid", "glycerin", "squalane"],
-    "targets": ["acne", "redness", "pigmentation"],
-    "fragrance_free": true
+    "skin_types": [
+      "oily",
+      "combination",
+      "normal"
+    ],
+    "key_ingredients": [
+      "azelaic_acid"
+    ],
+    "all_ingredients": [
+      "aqua",
+      "azelaic_acid",
+      "glycerin",
+      "squalane"
+    ],
+    "targets": [
+      "acne",
+      "redness",
+      "pigmentation"
+    ],
+    "fragrance_free": true,
+    "product_url": "https://thedermaco.com/products/tran-zelaic-pigmentation-corrector-serum-with-tranexamic-acid-azelaic-acid-30-g"
   },
   {
     "id": "t012",
@@ -291,14 +648,33 @@
     "step": "treatment",
     "price_inr": 599,
     "tier": "mid",
-    "skin_types": ["normal", "combination", "oily"],
-    "key_ingredients": ["retinol", "squalane", "bakuchiol"],
-    "all_ingredients": ["aqua", "retinol", "squalane", "glycerin", "bakuchiol"],
-    "targets": ["fine_lines"],
+    "skin_types": [
+      "normal",
+      "combination",
+      "oily"
+    ],
+    "key_ingredients": [
+      "retinol",
+      "squalane",
+      "bakuchiol"
+    ],
+    "all_ingredients": [
+      "aqua",
+      "retinol",
+      "squalane",
+      "glycerin",
+      "bakuchiol"
+    ],
+    "targets": [
+      "fine_lines"
+    ],
     "fragrance_free": true,
     "image_url": "https://scdn.speedsize.com/56385b25-4e17-4a9a-9bec-c421c18686fb/beminimalist.co/cdn/shop/files/Reti3New.png?crop=center&height=1260&v=1721398129&width=840",
-    "time_of_day": ["PM"],
-    "step_order": 3
+    "time_of_day": [
+      "PM"
+    ],
+    "step_order": 3,
+    "product_url": "https://beminimalist.co/products/retinol-0-3-q10"
   },
   {
     "id": "t013",
@@ -307,11 +683,25 @@
     "step": "treatment",
     "price_inr": 727,
     "tier": "mid",
-    "skin_types": ["normal", "dry", "combination"],
-    "key_ingredients": ["retinol"],
-    "all_ingredients": ["aqua", "retinol", "squalane", "glycerin"],
-    "targets": ["fine_lines"],
-    "fragrance_free": true
+    "skin_types": [
+      "normal",
+      "dry",
+      "combination"
+    ],
+    "key_ingredients": [
+      "retinol"
+    ],
+    "all_ingredients": [
+      "aqua",
+      "retinol",
+      "squalane",
+      "glycerin"
+    ],
+    "targets": [
+      "fine_lines"
+    ],
+    "fragrance_free": true,
+    "product_url": "https://thedermaco.com/products/0-3-retinol-serum"
   },
   {
     "id": "t014",
@@ -320,11 +710,25 @@
     "step": "treatment",
     "price_inr": 899,
     "tier": "mid",
-    "skin_types": ["normal", "dry", "combination"],
-    "key_ingredients": ["peptide_complex"],
-    "all_ingredients": ["aqua", "peptide_complex", "glycerin", "hyaluronic_acid"],
-    "targets": ["fine_lines"],
-    "fragrance_free": true
+    "skin_types": [
+      "normal",
+      "dry",
+      "combination"
+    ],
+    "key_ingredients": [
+      "peptide_complex"
+    ],
+    "all_ingredients": [
+      "aqua",
+      "peptide_complex",
+      "glycerin",
+      "hyaluronic_acid"
+    ],
+    "targets": [
+      "fine_lines"
+    ],
+    "fragrance_free": true,
+    "product_url": "https://beminimalist.co/products/multi-peptide-serum-7-matrixyl-3000-3-bio-placenta"
   },
   {
     "id": "t015",
@@ -333,11 +737,26 @@
     "step": "treatment",
     "price_inr": 1799,
     "tier": "premium",
-    "skin_types": ["normal", "dry", "combination"],
-    "key_ingredients": ["peptide_complex", "niacinamide"],
-    "all_ingredients": ["aqua", "peptide_complex", "niacinamide", "glycerin"],
-    "targets": ["fine_lines"],
-    "fragrance_free": false
+    "skin_types": [
+      "normal",
+      "dry",
+      "combination"
+    ],
+    "key_ingredients": [
+      "peptide_complex",
+      "niacinamide"
+    ],
+    "all_ingredients": [
+      "aqua",
+      "peptide_complex",
+      "niacinamide",
+      "glycerin"
+    ],
+    "targets": [
+      "fine_lines"
+    ],
+    "fragrance_free": false,
+    "product_url": "https://www.nykaa.com/olay-regenerist-micro-sculpting-serum-new-pack/p/245658"
   },
   {
     "id": "t016",
@@ -346,11 +765,25 @@
     "step": "treatment",
     "price_inr": 425,
     "tier": "budget",
-    "skin_types": ["normal", "dry", "combination"],
-    "key_ingredients": ["centella_asiatica"],
-    "all_ingredients": ["aqua", "centella_asiatica", "panthenol", "glycerin"],
-    "targets": ["redness"],
-    "fragrance_free": true
+    "skin_types": [
+      "normal",
+      "dry",
+      "combination"
+    ],
+    "key_ingredients": [
+      "centella_asiatica"
+    ],
+    "all_ingredients": [
+      "aqua",
+      "centella_asiatica",
+      "panthenol",
+      "glycerin"
+    ],
+    "targets": [
+      "redness"
+    ],
+    "fragrance_free": true,
+    "product_url": ""
   },
   {
     "id": "t017",
@@ -359,11 +792,25 @@
     "step": "treatment",
     "price_inr": 399,
     "tier": "budget",
-    "skin_types": ["normal", "dry", "combination"],
-    "key_ingredients": ["centella_asiatica"],
-    "all_ingredients": ["aqua", "centella_asiatica", "panthenol", "glycerin"],
-    "targets": ["redness"],
-    "fragrance_free": true
+    "skin_types": [
+      "normal",
+      "dry",
+      "combination"
+    ],
+    "key_ingredients": [
+      "centella_asiatica"
+    ],
+    "all_ingredients": [
+      "aqua",
+      "centella_asiatica",
+      "panthenol",
+      "glycerin"
+    ],
+    "targets": [
+      "redness"
+    ],
+    "fragrance_free": true,
+    "product_url": ""
   },
   {
     "id": "t018",
@@ -372,11 +819,27 @@
     "step": "treatment",
     "price_inr": 549,
     "tier": "mid",
-    "skin_types": ["normal", "dry", "combination", "oily"],
-    "key_ingredients": ["caffeine", "niacinamide"],
-    "all_ingredients": ["aqua", "caffeine", "niacinamide", "glycerin"],
-    "targets": ["dark_circles"],
-    "fragrance_free": true
+    "skin_types": [
+      "normal",
+      "dry",
+      "combination",
+      "oily"
+    ],
+    "key_ingredients": [
+      "caffeine",
+      "niacinamide"
+    ],
+    "all_ingredients": [
+      "aqua",
+      "caffeine",
+      "niacinamide",
+      "glycerin"
+    ],
+    "targets": [
+      "dark_circles"
+    ],
+    "fragrance_free": true,
+    "product_url": "https://beminimalist.co/products/vitamin-k-retinal-01-eye-cream"
   },
   {
     "id": "t019",
@@ -385,11 +848,28 @@
     "step": "treatment",
     "price_inr": 549,
     "tier": "mid",
-    "skin_types": ["normal", "dry", "combination", "oily"],
-    "key_ingredients": ["caffeine", "peptide_complex"],
-    "all_ingredients": ["aqua", "caffeine", "peptide_complex", "glycerin"],
-    "targets": ["dark_circles", "fine_lines"],
-    "fragrance_free": true
+    "skin_types": [
+      "normal",
+      "dry",
+      "combination",
+      "oily"
+    ],
+    "key_ingredients": [
+      "caffeine",
+      "peptide_complex"
+    ],
+    "all_ingredients": [
+      "aqua",
+      "caffeine",
+      "peptide_complex",
+      "glycerin"
+    ],
+    "targets": [
+      "dark_circles",
+      "fine_lines"
+    ],
+    "fragrance_free": true,
+    "product_url": ""
   },
   {
     "id": "m001",
@@ -398,11 +878,23 @@
     "step": "moisturiser",
     "price_inr": 450,
     "tier": "budget",
-    "skin_types": ["dry", "normal"],
-    "key_ingredients": ["glycerin"],
-    "all_ingredients": ["aqua", "glycerin", "dimethicone"],
-    "targets": ["dryness"],
-    "fragrance_free": true
+    "skin_types": [
+      "dry",
+      "normal"
+    ],
+    "key_ingredients": [
+      "glycerin"
+    ],
+    "all_ingredients": [
+      "aqua",
+      "glycerin",
+      "dimethicone"
+    ],
+    "targets": [
+      "dryness"
+    ],
+    "fragrance_free": true,
+    "product_url": "https://www.cetaphil.in/products-1/cetaphil-moisturising-lotion/8906005271623.html"
   },
   {
     "id": "m002",
@@ -411,11 +903,27 @@
     "step": "moisturiser",
     "price_inr": 750,
     "tier": "mid",
-    "skin_types": ["dry", "normal", "combination"],
-    "key_ingredients": ["ceramide_np", "hyaluronic_acid"],
-    "all_ingredients": ["aqua", "ceramide_np", "hyaluronic_acid", "glycerin", "dimethicone"],
-    "targets": ["dryness"],
-    "fragrance_free": true
+    "skin_types": [
+      "dry",
+      "normal",
+      "combination"
+    ],
+    "key_ingredients": [
+      "ceramide_np",
+      "hyaluronic_acid"
+    ],
+    "all_ingredients": [
+      "aqua",
+      "ceramide_np",
+      "hyaluronic_acid",
+      "glycerin",
+      "dimethicone"
+    ],
+    "targets": [
+      "dryness"
+    ],
+    "fragrance_free": true,
+    "product_url": "https://www.ceraveindia.com/"
   },
   {
     "id": "m003",
@@ -424,11 +932,29 @@
     "step": "moisturiser",
     "price_inr": 850,
     "tier": "mid",
-    "skin_types": ["normal", "dry", "combination", "oily"],
-    "key_ingredients": ["niacinamide", "ceramide_np"],
-    "all_ingredients": ["aqua", "niacinamide", "ceramide_np", "hyaluronic_acid", "glycerin"],
-    "targets": ["dryness", "oiliness"],
-    "fragrance_free": true
+    "skin_types": [
+      "normal",
+      "dry",
+      "combination",
+      "oily"
+    ],
+    "key_ingredients": [
+      "niacinamide",
+      "ceramide_np"
+    ],
+    "all_ingredients": [
+      "aqua",
+      "niacinamide",
+      "ceramide_np",
+      "hyaluronic_acid",
+      "glycerin"
+    ],
+    "targets": [
+      "dryness",
+      "oiliness"
+    ],
+    "fragrance_free": true,
+    "product_url": "https://www.ceraveindia.com/"
   },
   {
     "id": "m004",
@@ -437,11 +963,26 @@
     "step": "moisturiser",
     "price_inr": 475,
     "tier": "budget",
-    "skin_types": ["dry", "normal"],
-    "key_ingredients": ["ceramide_np", "oat_extract"],
-    "all_ingredients": ["aqua", "ceramide_np", "oat_extract", "glycerin"],
-    "targets": ["dryness", "redness"],
-    "fragrance_free": true
+    "skin_types": [
+      "dry",
+      "normal"
+    ],
+    "key_ingredients": [
+      "ceramide_np",
+      "oat_extract"
+    ],
+    "all_ingredients": [
+      "aqua",
+      "ceramide_np",
+      "oat_extract",
+      "glycerin"
+    ],
+    "targets": [
+      "dryness",
+      "redness"
+    ],
+    "fragrance_free": true,
+    "product_url": "https://beminimalist.co/products/ceramides-0-3-madecassoside"
   },
   {
     "id": "m005",
@@ -450,11 +991,26 @@
     "step": "moisturiser",
     "price_inr": 399,
     "tier": "budget",
-    "skin_types": ["oily", "combination"],
-    "key_ingredients": ["niacinamide", "hyaluronic_acid"],
-    "all_ingredients": ["aqua", "niacinamide", "hyaluronic_acid", "glycerin"],
-    "targets": ["oiliness", "acne"],
-    "fragrance_free": true
+    "skin_types": [
+      "oily",
+      "combination"
+    ],
+    "key_ingredients": [
+      "niacinamide",
+      "hyaluronic_acid"
+    ],
+    "all_ingredients": [
+      "aqua",
+      "niacinamide",
+      "hyaluronic_acid",
+      "glycerin"
+    ],
+    "targets": [
+      "oiliness",
+      "acne"
+    ],
+    "fragrance_free": true,
+    "product_url": "https://thedermaco.com/products/oil-free-daily-face-moisturizer-with-hyaluronic-acid-ceramides-multivitamins-for-non-greasy-hydrated-skin-100g"
   },
   {
     "id": "m006",
@@ -463,14 +1019,33 @@
     "step": "moisturiser",
     "price_inr": 998,
     "tier": "mid",
-    "skin_types": ["oily", "combination", "normal"],
-    "key_ingredients": ["hyaluronic_acid", "glycerin"],
-    "all_ingredients": ["aqua", "hyaluronic_acid", "glycerin", "dimethicone"],
-    "targets": ["dryness", "enlarged_pores"],
+    "skin_types": [
+      "oily",
+      "combination",
+      "normal"
+    ],
+    "key_ingredients": [
+      "hyaluronic_acid",
+      "glycerin"
+    ],
+    "all_ingredients": [
+      "aqua",
+      "hyaluronic_acid",
+      "glycerin",
+      "dimethicone"
+    ],
+    "targets": [
+      "dryness",
+      "enlarged_pores"
+    ],
     "fragrance_free": false,
     "image_url": "https://images.ctfassets.net/3zfcttr0ztpr/2KI14YhORnDh2caKjEM5q0/65d83382e68678c8a116bc38262f0484/water_gel_50g_front-en-in?fm=avif&w=1080&q=80",
-    "time_of_day": ["AM", "PM"],
-    "step_order": 4
+    "time_of_day": [
+      "AM",
+      "PM"
+    ],
+    "step_order": 4,
+    "product_url": "https://www.neutrogena.in/face/moisturizers/hydro-boost-hyaluronic-acid-water-gel"
   },
   {
     "id": "m007",
@@ -479,11 +1054,26 @@
     "step": "moisturiser",
     "price_inr": 345,
     "tier": "budget",
-    "skin_types": ["oily", "combination"],
-    "key_ingredients": ["green_tea_extract", "niacinamide"],
-    "all_ingredients": ["aqua", "green_tea_extract", "niacinamide", "glycerin"],
-    "targets": ["oiliness", "acne"],
-    "fragrance_free": false
+    "skin_types": [
+      "oily",
+      "combination"
+    ],
+    "key_ingredients": [
+      "green_tea_extract",
+      "niacinamide"
+    ],
+    "all_ingredients": [
+      "aqua",
+      "green_tea_extract",
+      "niacinamide",
+      "glycerin"
+    ],
+    "targets": [
+      "oiliness",
+      "acne"
+    ],
+    "fragrance_free": false,
+    "product_url": "https://plumgoodness.com/products/green-tea-oil-free-moisturizer-for-oily-skin"
   },
   {
     "id": "m008",
@@ -492,14 +1082,33 @@
     "step": "moisturiser",
     "price_inr": 1350,
     "tier": "mid",
-    "skin_types": ["dry"],
-    "key_ingredients": ["panthenol", "centella_asiatica", "zinc_pca"],
-    "all_ingredients": ["aqua", "centella_asiatica", "panthenol", "shea_butter", "glycerin", "zinc_pca"],
-    "targets": ["redness", "dryness"],
+    "skin_types": [
+      "dry"
+    ],
+    "key_ingredients": [
+      "panthenol",
+      "centella_asiatica",
+      "zinc_pca"
+    ],
+    "all_ingredients": [
+      "aqua",
+      "centella_asiatica",
+      "panthenol",
+      "shea_butter",
+      "glycerin",
+      "zinc_pca"
+    ],
+    "targets": [
+      "redness",
+      "dryness"
+    ],
     "fragrance_free": true,
     "image_url": "https://www.laroche-posay.co.in/-/media/project/loreal/brand-sites/lrp/apac/in/products/cicaplast/cicaplast-baume-b5-plus/larocheposayproductcicaplastbaumeb5100ml3337875816847.png",
-    "time_of_day": ["PM"],
-    "step_order": 4
+    "time_of_day": [
+      "PM"
+    ],
+    "step_order": 4,
+    "product_url": "https://www.laroche-posay.co.in/cicaplast/cicaplast-baume-b5-plus"
   },
   {
     "id": "s001",
@@ -508,11 +1117,27 @@
     "step": "sunscreen",
     "price_inr": 399,
     "tier": "budget",
-    "skin_types": ["oily", "dry", "combination", "normal"],
-    "key_ingredients": ["avobenzone"],
-    "all_ingredients": ["aqua", "avobenzone", "octocrylene", "glycerin"],
-    "targets": ["dark_spots", "pigmentation"],
-    "fragrance_free": false
+    "skin_types": [
+      "oily",
+      "dry",
+      "combination",
+      "normal"
+    ],
+    "key_ingredients": [
+      "avobenzone"
+    ],
+    "all_ingredients": [
+      "aqua",
+      "avobenzone",
+      "octocrylene",
+      "glycerin"
+    ],
+    "targets": [
+      "dark_spots",
+      "pigmentation"
+    ],
+    "fragrance_free": false,
+    "product_url": "https://www.neutrogena.in/sun/ultra-sheer-sunscreen"
   },
   {
     "id": "s002",
@@ -521,11 +1146,28 @@
     "step": "sunscreen",
     "price_inr": 349,
     "tier": "budget",
-    "skin_types": ["oily", "dry", "combination", "normal"],
-    "key_ingredients": ["zinc_oxide", "titanium_dioxide"],
-    "all_ingredients": ["aqua", "zinc_oxide", "titanium_dioxide", "glycerin"],
-    "targets": ["dark_spots", "pigmentation"],
-    "fragrance_free": true
+    "skin_types": [
+      "oily",
+      "dry",
+      "combination",
+      "normal"
+    ],
+    "key_ingredients": [
+      "zinc_oxide",
+      "titanium_dioxide"
+    ],
+    "all_ingredients": [
+      "aqua",
+      "zinc_oxide",
+      "titanium_dioxide",
+      "glycerin"
+    ],
+    "targets": [
+      "dark_spots",
+      "pigmentation"
+    ],
+    "fragrance_free": true,
+    "product_url": "https://beminimalist.co/products/multi-vitamin-spf-50"
   },
   {
     "id": "s003",
@@ -534,11 +1176,28 @@
     "step": "sunscreen",
     "price_inr": 399,
     "tier": "budget",
-    "skin_types": ["dry", "normal", "combination"],
-    "key_ingredients": ["vitamin_c", "zinc_oxide"],
-    "all_ingredients": ["aqua", "vitamin_c", "zinc_oxide", "niacinamide", "glycerin"],
-    "targets": ["dark_spots", "pigmentation"],
-    "fragrance_free": false
+    "skin_types": [
+      "dry",
+      "normal",
+      "combination"
+    ],
+    "key_ingredients": [
+      "vitamin_c",
+      "zinc_oxide"
+    ],
+    "all_ingredients": [
+      "aqua",
+      "vitamin_c",
+      "zinc_oxide",
+      "niacinamide",
+      "glycerin"
+    ],
+    "targets": [
+      "dark_spots",
+      "pigmentation"
+    ],
+    "fragrance_free": false,
+    "product_url": "https://aqualogica.in/products/glow-dewy-sunscreen-50g"
   },
   {
     "id": "s004",
@@ -547,11 +1206,28 @@
     "step": "sunscreen",
     "price_inr": 595,
     "tier": "mid",
-    "skin_types": ["oily", "combination", "normal"],
-    "key_ingredients": ["vitamin_c", "vitamin_e"],
-    "all_ingredients": ["aqua", "vitamin_c", "vitamin_e", "zinc_oxide", "glycerin"],
-    "targets": ["dark_spots", "pigmentation"],
-    "fragrance_free": false
+    "skin_types": [
+      "oily",
+      "combination",
+      "normal"
+    ],
+    "key_ingredients": [
+      "vitamin_c",
+      "vitamin_e"
+    ],
+    "all_ingredients": [
+      "aqua",
+      "vitamin_c",
+      "vitamin_e",
+      "zinc_oxide",
+      "glycerin"
+    ],
+    "targets": [
+      "dark_spots",
+      "pigmentation"
+    ],
+    "fragrance_free": false,
+    "product_url": ""
   },
   {
     "id": "s005",
@@ -560,11 +1236,28 @@
     "step": "sunscreen",
     "price_inr": 499,
     "tier": "budget",
-    "skin_types": ["dry", "normal", "combination", "oily"],
-    "key_ingredients": ["hyaluronic_acid", "zinc_oxide"],
-    "all_ingredients": ["aqua", "hyaluronic_acid", "zinc_oxide", "glycerin"],
-    "targets": ["dark_spots", "dryness"],
-    "fragrance_free": true
+    "skin_types": [
+      "dry",
+      "normal",
+      "combination",
+      "oily"
+    ],
+    "key_ingredients": [
+      "hyaluronic_acid",
+      "zinc_oxide"
+    ],
+    "all_ingredients": [
+      "aqua",
+      "hyaluronic_acid",
+      "zinc_oxide",
+      "glycerin"
+    ],
+    "targets": [
+      "dark_spots",
+      "dryness"
+    ],
+    "fragrance_free": true,
+    "product_url": "https://thedermaco.com/products/1-hyaluronic-sunscreen-aqua-gel"
   },
   {
     "id": "s006",
@@ -573,11 +1266,28 @@
     "step": "sunscreen",
     "price_inr": 1900,
     "tier": "premium",
-    "skin_types": ["oily", "dry", "combination", "normal"],
-    "key_ingredients": ["mexoryl_400", "titanium_dioxide"],
-    "all_ingredients": ["aqua", "mexoryl_400", "titanium_dioxide", "glycerin"],
-    "targets": ["dark_spots", "pigmentation"],
-    "fragrance_free": true
+    "skin_types": [
+      "oily",
+      "dry",
+      "combination",
+      "normal"
+    ],
+    "key_ingredients": [
+      "mexoryl_400",
+      "titanium_dioxide"
+    ],
+    "all_ingredients": [
+      "aqua",
+      "mexoryl_400",
+      "titanium_dioxide",
+      "glycerin"
+    ],
+    "targets": [
+      "dark_spots",
+      "pigmentation"
+    ],
+    "fragrance_free": true,
+    "product_url": "https://www.nykaa.com/la-roche-posay-anthelios-uvmune-400-invisible-fluid-spf-50-ultra-light-sunscreen/p/23326361"
   },
   {
     "id": "s007",
@@ -586,11 +1296,27 @@
     "step": "sunscreen",
     "price_inr": 425,
     "tier": "budget",
-    "skin_types": ["oily", "combination"],
-    "key_ingredients": ["zinc_oxide", "niacinamide"],
-    "all_ingredients": ["aqua", "zinc_oxide", "niacinamide", "glycerin"],
-    "targets": ["oiliness", "acne", "dark_spots"],
-    "fragrance_free": true
+    "skin_types": [
+      "oily",
+      "combination"
+    ],
+    "key_ingredients": [
+      "zinc_oxide",
+      "niacinamide"
+    ],
+    "all_ingredients": [
+      "aqua",
+      "zinc_oxide",
+      "niacinamide",
+      "glycerin"
+    ],
+    "targets": [
+      "oiliness",
+      "acne",
+      "dark_spots"
+    ],
+    "fragrance_free": true,
+    "product_url": "https://www.reequil.com/products/ultra-matte-dry-touch-sunscreen-gel-spf-50-pa"
   },
   {
     "id": "c011",
@@ -599,14 +1325,32 @@
     "step": "cleanser",
     "price_inr": 299,
     "tier": "budget",
-    "skin_types": ["oily", "combination"],
-    "key_ingredients": ["salicylic_acid", "zinc_pca", "panthenol"],
-    "all_ingredients": ["salicylic_acid", "zinc_pca", "panthenol"],
-    "targets": ["acne", "enlarged_pores"],
+    "skin_types": [
+      "oily",
+      "combination"
+    ],
+    "key_ingredients": [
+      "salicylic_acid",
+      "zinc_pca",
+      "panthenol"
+    ],
+    "all_ingredients": [
+      "salicylic_acid",
+      "zinc_pca",
+      "panthenol"
+    ],
+    "targets": [
+      "acne",
+      "enlarged_pores"
+    ],
     "fragrance_free": false,
     "image_url": "https://scdn.speedsize.com/56385b25-4e17-4a9a-9bec-c421c18686fb/beminimalist.co/cdn/shop/files/SalicylicCleanserNew.jpg?crop=center&height=1260&v=1756796206&width=840",
-    "time_of_day": ["AM", "PM"],
-    "step_order": 1
+    "time_of_day": [
+      "AM",
+      "PM"
+    ],
+    "step_order": 1,
+    "product_url": "https://beminimalist.co/products/salicylic-lha-2-cleanser"
   },
   {
     "id": "c012",
@@ -615,14 +1359,28 @@
     "step": "cleanser",
     "price_inr": 1099,
     "tier": "mid",
-    "skin_types": ["dry", "normal", "combination"],
-    "key_ingredients": ["glycerin"],
-    "all_ingredients": ["glycerin"],
-    "targets": ["redness", "dryness"],
+    "skin_types": [
+      "dry",
+      "normal",
+      "combination"
+    ],
+    "key_ingredients": [
+      "glycerin"
+    ],
+    "all_ingredients": [
+      "glycerin"
+    ],
+    "targets": [
+      "redness",
+      "dryness"
+    ],
     "fragrance_free": false,
     "image_url": "https://images-static.nykaa.com/media/catalog/product/7/c/7c9d1b23401345935571_1.jpg?tr=w-344,h-344,cm-pad_resize",
-    "time_of_day": ["PM"],
-    "step_order": 1
+    "time_of_day": [
+      "PM"
+    ],
+    "step_order": 1,
+    "product_url": "https://www.nykaa.com/bioderma-sensibio-h2o/p/9739"
   },
   {
     "id": "t020",
@@ -631,14 +1389,28 @@
     "step": "treatment",
     "price_inr": 550,
     "tier": "mid",
-    "skin_types": ["normal", "combination", "oily", "dry"],
-    "key_ingredients": ["vitamin_c"],
-    "all_ingredients": ["vitamin_c"],
-    "targets": ["dark_spots"],
+    "skin_types": [
+      "normal",
+      "combination",
+      "oily",
+      "dry"
+    ],
+    "key_ingredients": [
+      "vitamin_c"
+    ],
+    "all_ingredients": [
+      "vitamin_c"
+    ],
+    "targets": [
+      "dark_spots"
+    ],
     "fragrance_free": false,
     "image_url": "https://plumgoodness.com/cdn/shop/files/Listing_1st_Tile_Vit_C_15_Serum_30ml_1001x1001_px.webp?v=1776943410&width=800",
-    "time_of_day": ["AM"],
-    "step_order": 2
+    "time_of_day": [
+      "AM"
+    ],
+    "step_order": 2,
+    "product_url": "https://plumgoodness.com/products/vitamin-c-face-serum"
   },
   {
     "id": "t021",
@@ -647,14 +1419,32 @@
     "step": "treatment",
     "price_inr": 599,
     "tier": "mid",
-    "skin_types": ["oily", "combination", "normal"],
-    "key_ingredients": ["niacinamide", "hyaluronic_acid"],
-    "all_ingredients": ["niacinamide", "hyaluronic_acid"],
-    "targets": ["enlarged_pores", "dark_spots", "acne"],
+    "skin_types": [
+      "oily",
+      "combination",
+      "normal"
+    ],
+    "key_ingredients": [
+      "niacinamide",
+      "hyaluronic_acid"
+    ],
+    "all_ingredients": [
+      "niacinamide",
+      "hyaluronic_acid"
+    ],
+    "targets": [
+      "enlarged_pores",
+      "dark_spots",
+      "acne"
+    ],
     "fragrance_free": false,
     "image_url": "https://scdn.speedsize.com/56385b25-4e17-4a9a-9bec-c421c18686fb/beminimalist.co/cdn/shop/files/Nia_05_10ml_1_1e27f2ef-09d0-4140-bf9e-05d62459489e.jpg?crop=center&height=1260&v=1756982138&width=840",
-    "time_of_day": ["AM", "PM"],
-    "step_order": 2
+    "time_of_day": [
+      "AM",
+      "PM"
+    ],
+    "step_order": 2,
+    "product_url": "https://beminimalist.co/products/niacinamide-5-hyaluronic-acid-1"
   },
   {
     "id": "t022",
@@ -663,14 +1453,31 @@
     "step": "treatment",
     "price_inr": 600,
     "tier": "mid",
-    "skin_types": ["oily", "combination"],
-    "key_ingredients": ["niacinamide", "zinc_pca"],
-    "all_ingredients": ["niacinamide", "zinc_pca"],
-    "targets": ["enlarged_pores", "acne", "dark_spots"],
+    "skin_types": [
+      "oily",
+      "combination"
+    ],
+    "key_ingredients": [
+      "niacinamide",
+      "zinc_pca"
+    ],
+    "all_ingredients": [
+      "niacinamide",
+      "zinc_pca"
+    ],
+    "targets": [
+      "enlarged_pores",
+      "acne",
+      "dark_spots"
+    ],
     "fragrance_free": false,
     "image_url": "https://theordinary.com/dw/image/v2/BFKJ_PRD/on/demandware.static/-/Sites-deciem-master/default/dwce8a7cdf/Images/products/The%20Ordinary/rdn-niacinamide-10pct-zinc-1pct-30ml.png?sw=800&sh=800&sm=fit",
-    "time_of_day": ["AM", "PM"],
-    "step_order": 2
+    "time_of_day": [
+      "AM",
+      "PM"
+    ],
+    "step_order": 2,
+    "product_url": "https://theordinary.com/en-us/niacinamide-10-zinc-1-serum-100436.html"
   },
   {
     "id": "t023",
@@ -679,14 +1486,32 @@
     "step": "treatment",
     "price_inr": 599,
     "tier": "mid",
-    "skin_types": ["dry", "normal", "combination", "oily"],
-    "key_ingredients": ["hyaluronic_acid", "panthenol"],
-    "all_ingredients": ["hyaluronic_acid", "panthenol"],
-    "targets": ["dryness", "redness"],
+    "skin_types": [
+      "dry",
+      "normal",
+      "combination",
+      "oily"
+    ],
+    "key_ingredients": [
+      "hyaluronic_acid",
+      "panthenol"
+    ],
+    "all_ingredients": [
+      "hyaluronic_acid",
+      "panthenol"
+    ],
+    "targets": [
+      "dryness",
+      "redness"
+    ],
     "fragrance_free": false,
     "image_url": "https://scdn.speedsize.com/56385b25-4e17-4a9a-9bec-c421c18686fb/beminimalist.co/cdn/shop/products/HAPGA2_1200-1-min.png?crop=center&height=1260&v=1646395962&width=840",
-    "time_of_day": ["AM", "PM"],
-    "step_order": 2
+    "time_of_day": [
+      "AM",
+      "PM"
+    ],
+    "step_order": 2,
+    "product_url": "https://beminimalist.co/products/2-hyaluronic-acid"
   },
   {
     "id": "t024",
@@ -695,14 +1520,34 @@
     "step": "treatment",
     "price_inr": 950,
     "tier": "mid",
-    "skin_types": ["dry", "normal", "combination"],
-    "key_ingredients": ["hyaluronic_acid", "panthenol", "ceramides"],
-    "all_ingredients": ["hyaluronic_acid", "panthenol", "ceramides"],
-    "targets": ["dryness", "fine_lines", "redness"],
+    "skin_types": [
+      "dry",
+      "normal",
+      "combination"
+    ],
+    "key_ingredients": [
+      "hyaluronic_acid",
+      "panthenol",
+      "ceramides"
+    ],
+    "all_ingredients": [
+      "hyaluronic_acid",
+      "panthenol",
+      "ceramides"
+    ],
+    "targets": [
+      "dryness",
+      "fine_lines",
+      "redness"
+    ],
     "fragrance_free": false,
     "image_url": "https://theordinary.com/dw/image/v2/BFKJ_PRD/on/demandware.static/-/Sites-deciem-master/default/dw67286abd/Images/products/The%20Ordinary/ord-hyaluronic-acid-2pct-B5-30ml-Clr-Acu.png?sw=800&sh=800&sm=fit",
-    "time_of_day": ["AM", "PM"],
-    "step_order": 2
+    "time_of_day": [
+      "AM",
+      "PM"
+    ],
+    "step_order": 2,
+    "product_url": "https://theordinary.com/en-us/hyaluronic-acid-2-b5-serum-with-ceramides-100637.html"
   },
   {
     "id": "t025",
@@ -711,14 +1556,31 @@
     "step": "treatment",
     "price_inr": 1050,
     "tier": "mid",
-    "skin_types": ["normal", "dry", "combination", "oily"],
-    "key_ingredients": ["alpha_arbutin", "hyaluronic_acid"],
-    "all_ingredients": ["alpha_arbutin", "hyaluronic_acid"],
-    "targets": ["dark_spots"],
+    "skin_types": [
+      "normal",
+      "dry",
+      "combination",
+      "oily"
+    ],
+    "key_ingredients": [
+      "alpha_arbutin",
+      "hyaluronic_acid"
+    ],
+    "all_ingredients": [
+      "alpha_arbutin",
+      "hyaluronic_acid"
+    ],
+    "targets": [
+      "dark_spots"
+    ],
     "fragrance_free": false,
     "image_url": "https://theordinary.com/dw/image/v2/BFKJ_PRD/on/demandware.static/-/Sites-deciem-master/default/dwa689472f/Images/products/The%20Ordinary/FY25-D41247-ORD-Web-Alp-Arb-2pct-30ml-1x1-EN-1.jpg?sw=800&sh=800&sm=fit",
-    "time_of_day": ["AM", "PM"],
-    "step_order": 2
+    "time_of_day": [
+      "AM",
+      "PM"
+    ],
+    "step_order": 2,
+    "product_url": "https://theordinary.com/en-us/alpha-arbutin-2-ha-serum-100401.html"
   },
   {
     "id": "t026",
@@ -727,14 +1589,30 @@
     "step": "treatment",
     "price_inr": 649,
     "tier": "mid",
-    "skin_types": ["normal", "dry", "combination", "oily"],
-    "key_ingredients": ["tranexamic_acid", "hyaluronic_acid"],
-    "all_ingredients": ["tranexamic_acid", "hyaluronic_acid"],
-    "targets": ["dark_spots"],
+    "skin_types": [
+      "normal",
+      "dry",
+      "combination",
+      "oily"
+    ],
+    "key_ingredients": [
+      "tranexamic_acid",
+      "hyaluronic_acid"
+    ],
+    "all_ingredients": [
+      "tranexamic_acid",
+      "hyaluronic_acid"
+    ],
+    "targets": [
+      "dark_spots"
+    ],
     "fragrance_free": false,
     "image_url": "https://scdn.speedsize.com/56385b25-4e17-4a9a-9bec-c421c18686fb/beminimalist.co/cdn/shop/files/TranNew.png?crop=center&height=1260&v=1721398127&width=840",
-    "time_of_day": ["PM"],
-    "step_order": 2
+    "time_of_day": [
+      "PM"
+    ],
+    "step_order": 2,
+    "product_url": "https://beminimalist.co/products/tranexamic-3-hpa"
   },
   {
     "id": "t027",
@@ -743,14 +1621,27 @@
     "step": "treatment",
     "price_inr": 1250,
     "tier": "mid",
-    "skin_types": ["normal", "oily", "combination"],
-    "key_ingredients": ["glycolic_acid"],
-    "all_ingredients": ["glycolic_acid"],
-    "targets": ["dark_spots"],
+    "skin_types": [
+      "normal",
+      "oily",
+      "combination"
+    ],
+    "key_ingredients": [
+      "glycolic_acid"
+    ],
+    "all_ingredients": [
+      "glycolic_acid"
+    ],
+    "targets": [
+      "dark_spots"
+    ],
     "fragrance_free": false,
     "image_url": "https://theordinary.com/dw/image/v2/BFKJ_PRD/on/demandware.static/-/Sites-deciem-master/default/dw8b57fa2b/Images/products/The%20Ordinary/ord-glyc-acid-7pct-100ml-Aug-UPC.png?sw=800&sh=800&sm=fit",
-    "time_of_day": ["PM"],
-    "step_order": 2
+    "time_of_day": [
+      "PM"
+    ],
+    "step_order": 2,
+    "product_url": "https://theordinary.com/en-us/glycolic-acid-7-exfoliating-toner-100418.html"
   },
   {
     "id": "t028",
@@ -759,14 +1650,28 @@
     "step": "treatment",
     "price_inr": 850,
     "tier": "mid",
-    "skin_types": ["dry", "normal"],
-    "key_ingredients": ["lactic_acid", "hyaluronic_acid"],
-    "all_ingredients": ["lactic_acid", "hyaluronic_acid"],
-    "targets": ["dryness"],
+    "skin_types": [
+      "dry",
+      "normal"
+    ],
+    "key_ingredients": [
+      "lactic_acid",
+      "hyaluronic_acid"
+    ],
+    "all_ingredients": [
+      "lactic_acid",
+      "hyaluronic_acid"
+    ],
+    "targets": [
+      "dryness"
+    ],
     "fragrance_free": false,
     "image_url": "https://theordinary.com/dw/image/v2/BFKJ_PRD/on/demandware.static/-/Sites-deciem-master/default/dwff3b7bf8/Images/products/The%20Ordinary/rdn-lactic-acid-5pct-ha-30ml.png?sw=800&sh=800&sm=fit",
-    "time_of_day": ["PM"],
-    "step_order": 2
+    "time_of_day": [
+      "PM"
+    ],
+    "step_order": 2,
+    "product_url": "https://theordinary.com/en-us/lactic-acid-5-ha-exfoliator-100427.html"
   },
   {
     "id": "t029",
@@ -775,14 +1680,28 @@
     "step": "treatment",
     "price_inr": 1200,
     "tier": "mid",
-    "skin_types": ["oily", "combination", "normal"],
-    "key_ingredients": ["salicylic_acid"],
-    "all_ingredients": ["salicylic_acid"],
-    "targets": ["acne", "enlarged_pores"],
+    "skin_types": [
+      "oily",
+      "combination",
+      "normal"
+    ],
+    "key_ingredients": [
+      "salicylic_acid"
+    ],
+    "all_ingredients": [
+      "salicylic_acid"
+    ],
+    "targets": [
+      "acne",
+      "enlarged_pores"
+    ],
     "fragrance_free": false,
     "image_url": "https://www.paulaschoice.in/cdn/shop/files/655439020107_Cover_1800x1800.jpg?v=1756970986",
-    "time_of_day": ["PM"],
-    "step_order": 2
+    "time_of_day": [
+      "PM"
+    ],
+    "step_order": 2,
+    "product_url": "https://www.paulaschoice.in/products/skin-perfecting-2-bha-liquid-exfoliant"
   },
   {
     "id": "t030",
@@ -791,14 +1710,31 @@
     "step": "treatment",
     "price_inr": 1450,
     "tier": "mid",
-    "skin_types": ["dry", "normal", "combination"],
-    "key_ingredients": ["hyaluronic_acid", "panthenol"],
-    "all_ingredients": ["hyaluronic_acid", "panthenol"],
-    "targets": ["dryness", "redness"],
+    "skin_types": [
+      "dry",
+      "normal",
+      "combination"
+    ],
+    "key_ingredients": [
+      "hyaluronic_acid",
+      "panthenol"
+    ],
+    "all_ingredients": [
+      "hyaluronic_acid",
+      "panthenol"
+    ],
+    "targets": [
+      "dryness",
+      "redness"
+    ],
     "fragrance_free": false,
     "image_url": "https://www.cosrx.com/cdn/shop/files/james_800x1067_1_1_4e9750cc-2cd6-4817-ace5-be2305a85806_1080x.jpg?v=1763111577",
-    "time_of_day": ["AM", "PM"],
-    "step_order": 2
+    "time_of_day": [
+      "AM",
+      "PM"
+    ],
+    "step_order": 2,
+    "product_url": "https://www.cosrx.com/products/advanced-snail-96-mucin-power-essence-new-original"
   },
   {
     "id": "t031",
@@ -807,14 +1743,29 @@
     "step": "treatment",
     "price_inr": 1250,
     "tier": "mid",
-    "skin_types": ["combination", "oily", "normal"],
-    "key_ingredients": ["azelaic_acid"],
-    "all_ingredients": ["azelaic_acid"],
-    "targets": ["redness", "acne", "dark_spots"],
+    "skin_types": [
+      "combination",
+      "oily",
+      "normal"
+    ],
+    "key_ingredients": [
+      "azelaic_acid"
+    ],
+    "all_ingredients": [
+      "azelaic_acid"
+    ],
+    "targets": [
+      "redness",
+      "acne",
+      "dark_spots"
+    ],
     "fragrance_free": false,
     "image_url": "https://theordinary.com/dw/image/v2/BFKJ_PRD/on/demandware.static/-/Sites-deciem-master/default/dwedfce090/Images/products/The%20Ordinary/rdn-azelaic-acid-suspension-10pct-100ml.png?sw=800&sh=800&sm=fit",
-    "time_of_day": ["PM"],
-    "step_order": 3
+    "time_of_day": [
+      "PM"
+    ],
+    "step_order": 3,
+    "product_url": "https://theordinary.com/en-us/azelaic-acid-suspension-10-exfoliator-100407.html"
   },
   {
     "id": "t032",
@@ -823,14 +1774,31 @@
     "step": "treatment",
     "price_inr": 2450,
     "tier": "premium",
-    "skin_types": ["oily", "combination"],
-    "key_ingredients": ["salicylic_acid", "niacinamide"],
-    "all_ingredients": ["salicylic_acid", "niacinamide"],
-    "targets": ["acne", "enlarged_pores", "dark_spots"],
+    "skin_types": [
+      "oily",
+      "combination"
+    ],
+    "key_ingredients": [
+      "salicylic_acid",
+      "niacinamide"
+    ],
+    "all_ingredients": [
+      "salicylic_acid",
+      "niacinamide"
+    ],
+    "targets": [
+      "acne",
+      "enlarged_pores",
+      "dark_spots"
+    ],
     "fragrance_free": false,
     "image_url": "https://onemg.gumlet.io/l_watermark_346,w_480,h_480/a_ignore,w_480,h_480,c_fit,q_auto,f_auto/55d7acbb9cd24696913e5b6d28c4fb95.jpg",
-    "time_of_day": ["AM", "PM"],
-    "step_order": 3
+    "time_of_day": [
+      "AM",
+      "PM"
+    ],
+    "step_order": 3,
+    "product_url": "https://www.nykaa.com/la-roche-posay-effaclar-duo-m-gel-anti-breakout-moisturiser/p/23570695"
   },
   {
     "id": "m009",
@@ -839,14 +1807,32 @@
     "step": "moisturiser",
     "price_inr": 449,
     "tier": "budget",
-    "skin_types": ["dry", "normal"],
-    "key_ingredients": ["ceramides", "hyaluronic_acid", "glycerin"],
-    "all_ingredients": ["ceramides", "hyaluronic_acid", "glycerin"],
-    "targets": ["dryness", "redness"],
+    "skin_types": [
+      "dry",
+      "normal"
+    ],
+    "key_ingredients": [
+      "ceramides",
+      "hyaluronic_acid",
+      "glycerin"
+    ],
+    "all_ingredients": [
+      "ceramides",
+      "hyaluronic_acid",
+      "glycerin"
+    ],
+    "targets": [
+      "dryness",
+      "redness"
+    ],
     "fragrance_free": false,
     "image_url": "https://www.ceraveindia.com/-/media/project/loreal/brand-sites/cerave/americas/in/scx/products/new/new-packshots/moisturizing-cream/moisturizing-cream-in-1-lg.webp?rev=-1?w=500&hash=B38D98BBCD69EF583044E0FA916375D2",
-    "time_of_day": ["AM", "PM"],
-    "step_order": 4
+    "time_of_day": [
+      "AM",
+      "PM"
+    ],
+    "step_order": 4,
+    "product_url": "https://www.ceraveindia.com/ceramides-skin-care/moisturisers/moisturising-cream"
   },
   {
     "id": "m010",
@@ -855,14 +1841,31 @@
     "step": "moisturiser",
     "price_inr": 395,
     "tier": "budget",
-    "skin_types": ["dry", "normal", "combination"],
-    "key_ingredients": ["ceramides", "hyaluronic_acid"],
-    "all_ingredients": ["ceramides", "hyaluronic_acid"],
-    "targets": ["dryness", "redness"],
+    "skin_types": [
+      "dry",
+      "normal",
+      "combination"
+    ],
+    "key_ingredients": [
+      "ceramides",
+      "hyaluronic_acid"
+    ],
+    "all_ingredients": [
+      "ceramides",
+      "hyaluronic_acid"
+    ],
+    "targets": [
+      "dryness",
+      "redness"
+    ],
     "fragrance_free": false,
     "image_url": "https://www.dotandkey.com/cdn/shop/files/1-175g.jpg?format=webp&quality=85&v=1789649901&width=480",
-    "time_of_day": ["AM", "PM"],
-    "step_order": 4
+    "time_of_day": [
+      "AM",
+      "PM"
+    ],
+    "step_order": 4,
+    "product_url": ""
   },
   {
     "id": "s008",
@@ -871,14 +1874,31 @@
     "step": "sunscreen",
     "price_inr": 399,
     "tier": "budget",
-    "skin_types": ["normal", "dry", "combination"],
-    "key_ingredients": ["niacinamide", "panthenol"],
-    "all_ingredients": ["niacinamide", "panthenol"],
-    "targets": ["dark_spots", "fine_lines", "dryness"],
+    "skin_types": [
+      "normal",
+      "dry",
+      "combination"
+    ],
+    "key_ingredients": [
+      "niacinamide",
+      "panthenol"
+    ],
+    "all_ingredients": [
+      "niacinamide",
+      "panthenol"
+    ],
+    "targets": [
+      "dark_spots",
+      "fine_lines",
+      "dryness"
+    ],
     "fragrance_free": false,
     "image_url": "https://scdn.speedsize.com/56385b25-4e17-4a9a-9bec-c421c18686fb/beminimalist.co/cdn/shop/files/SPF50New.jpg?crop=center&height=1260&v=1756795782&width=840",
-    "time_of_day": ["AM"],
-    "step_order": 5
+    "time_of_day": [
+      "AM"
+    ],
+    "step_order": 5,
+    "product_url": "https://beminimalist.co/products/multi-vitamin-spf-50"
   },
   {
     "id": "s009",
@@ -887,13 +1907,28 @@
     "step": "sunscreen",
     "price_inr": 645,
     "tier": "mid",
-    "skin_types": ["oily", "combination"],
-    "key_ingredients": ["zinc_oxide"],
-    "all_ingredients": ["zinc_oxide"],
-    "targets": ["enlarged_pores", "acne", "dark_spots", "redness"],
+    "skin_types": [
+      "oily",
+      "combination"
+    ],
+    "key_ingredients": [
+      "zinc_oxide"
+    ],
+    "all_ingredients": [
+      "zinc_oxide"
+    ],
+    "targets": [
+      "enlarged_pores",
+      "acne",
+      "dark_spots",
+      "redness"
+    ],
     "fragrance_free": false,
     "image_url": "https://www.reequil.com/cdn/shop/files/Ultra_matte_6278aa7e-da43-4cf5-8456-daf2aaa6b6e5.webp?v=1788196293&width=810",
-    "time_of_day": ["AM"],
-    "step_order": 5
+    "time_of_day": [
+      "AM"
+    ],
+    "step_order": 5,
+    "product_url": "https://www.reequil.com/products/ultra-matte-dry-touch-sunscreen-gel-spf-50-pa"
   }
 ]

@@ -106,6 +106,8 @@
 
 - ALWAYS read the relevant guide in `node_modules/next/dist/docs/` before writing Next.js code. (affirmed 2026-12-16)
 
+- ALWAYS run every change to the application code through the AI-DLC workflow (reverse-engineering through its completion gate, with its intent record and audit trail), however small the change looks — a one-line CSS tweak, a copy edit, or a merge-conflict resolution included. Never make a direct edit outside AI-DLC on the assumption that a change is "too small" to warrant it. (affirmed 2026-12-17)
+
 ## Corrections
 
 <!-- Project-specific corrections from human feedback. -->

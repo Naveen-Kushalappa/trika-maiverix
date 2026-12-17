@@ -1,0 +1,7 @@
+{
+  "requirements": [
+    { "id": "FR1", "source": "[desc]", "summary": "Full 11-section Privacy Policy content in PAGES.privacy" },
+    { "id": "FR2", "source": "[desc]", "summary": "ContentPage list/boldLead/highlight rendering, backward-compatible" },
+    { "id": "NFR1", "source": "[desc]", "summary": "No copy change beyond already-shipped content" }
+  ]
+}

@@ -1,0 +1,3 @@
+- `node --experimental-transform-types --test '__tests__/**/*.test.ts'`
+- `node node_modules/eslint/bin/eslint.js app/consent/page.tsx lib/pages.ts __tests__/consentPageContent.test.ts`
+- `node node_modules/next/dist/bin/next build`

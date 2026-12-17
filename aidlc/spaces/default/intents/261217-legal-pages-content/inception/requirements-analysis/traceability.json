@@ -1,0 +1,10 @@
+{
+  "requirements": [
+    { "id": "FR1", "source": "[desc]", "summary": "Full Terms & Conditions content in PAGES.terms" },
+    { "id": "FR2", "source": "[desc]", "summary": "Full Disclaimer content in PAGES.disclaimer" },
+    { "id": "FR3", "source": "[desc]", "summary": "Consent page: three checkboxes (18+, own photo, processing agreement)" },
+    { "id": "NFR1", "source": "[memory:reverse-engineering]", "summary": "CONSENT_NOTICE / FR3.5 privacy regression stays green" },
+    { "id": "NFR2", "source": "[memory:reverse-engineering]", "summary": "consent.test.ts banned-phrase assertions stay green" },
+    { "id": "NFR3", "source": "[memory:reverse-engineering]", "summary": "about/faq entries untouched" }
+  ]
+}

@@ -110,5 +110,29 @@
     "scope": "express",
     "status": "complete",
     "request": "70891209"
+  },
+  {
+    "uuid": "01a2832c-029d-74a4-a4e7-66cb114577c1",
+    "slug": "header-zindex-lightmode",
+    "dirName": "261217-header-zindex-lightmode",
+    "scope": "bugfix",
+    "status": "complete",
+    "request": "dfdb8212"
+  },
+  {
+    "uuid": "01a2832d-37ac-7fca-9ab9-5cd02f9251a6",
+    "slug": "legal-pages-content",
+    "dirName": "261217-legal-pages-content",
+    "scope": "express",
+    "status": "complete",
+    "request": "c6b39632"
+  },
+  {
+    "uuid": "01a2832f-5c7a-70a1-9d45-fb97d9a36032",
+    "slug": "privacy-content-docs",
+    "dirName": "261217-privacy-content-docs",
+    "scope": "express",
+    "status": "complete",
+    "request": "2ad70cb9"
   }
 ]

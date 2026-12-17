@@ -103,7 +103,9 @@ export default function ReportPage() {
   const skinRows = buildSkinRows(shown ? shown.concerns : null, skinAnalysis, REPORT_SOURCE);
   // The headline (skin type, confidence) follows the same order as the rows.
   const headline = REPORT_SOURCE === 'browser' && skinAnalysis ? skinAnalysis : (shown ?? skinAnalysis);
-  const skinTypeEdited = edits.skin_type !== undefined && !(REPORT_SOURCE === 'browser' && skinAnalysis);
+  // The user's chosen skin type wins over the found one, whichever result is the headline.
+  const skinTypeEdited = analysis !== null && edits.skin_type !== undefined;
+  const shownSkinType = skinTypeEdited ? edits.skin_type : headline?.skin_type;
 
   // The AI result is the report. The browser-side face analysis is only a fallback for when
   // there is no AI result, so the two can never disagree on screen.
@@ -139,7 +141,7 @@ export default function ReportPage() {
         <section className="rounded-xl border border-surface-border bg-surface px-5 py-4 space-y-1 shadow-sm">
           <p className="text-xs font-medium text-muted uppercase tracking-wide">Skin type</p>
           <p className="text-xl font-semibold capitalize" data-testid="skin-type">
-            {headline?.skin_type}
+            {shownSkinType}
             {skinTypeEdited && (
               <span className="ml-2 text-xs font-normal normal-case text-muted">(edited by you)</span>
             )}
@@ -151,42 +153,59 @@ export default function ReportPage() {
           )}
         </section>
 
-        {/* Edit and allergies: only with an AI result, because products are matched from it. */}
+        {/* Your details and allergies: its own card, only with an AI result (products are matched from it). */}
         {analysis && draft === null && (
-          <section className="space-y-3" data-testid="your-details">
-            <div className="flex items-center justify-between gap-3">
-              <p className="text-xs font-medium text-muted uppercase tracking-wide">Your details</p>
-              <button
-                type="button"
-                data-testid="edit-button"
-                onClick={() =>
-                  setDraft({
-                    ...edits,
-                    removed_concerns: [...edits.removed_concerns],
-                    allergies: [...edits.allergies],
-                  })
-                }
-                className="min-h-11 rounded-full border border-sage/50 px-4 text-sm font-medium text-brand hover:bg-brand-soft"
-              >
-                Edit details and allergies
-              </button>
-            </div>
-            {edits.allergies.length > 0 ? (
-              <div className="flex flex-wrap gap-2" data-testid="allergy-pills">
-                {edits.allergies.map((id) => (
-                  <span key={id} className="rounded-full bg-accent-soft px-2 py-1 text-xs text-accent">
-                    No {ALLERGENS.find((a) => a.id === id)?.label}
-                  </span>
-                ))}
-              </div>
-            ) : (
-              <p className="text-xs text-muted">No allergies flagged. Products are not filtered for allergies yet.</p>
-            )}
-            {edits.removed_concerns.length > 0 && (
-              <p className="text-xs text-muted">
-                Removed by you: {edits.removed_concerns.map((c) => c.replace(/_/g, ' ')).join(', ')}
+          <section
+            className="space-y-4 rounded-xl border border-surface-border bg-surface px-5 py-4 shadow-sm"
+            data-testid="your-details"
+          >
+            <div className="space-y-1">
+              <p className="text-xs font-medium text-muted uppercase tracking-wide">Your details and allergies</p>
+              <p className="text-sm leading-relaxed text-muted">
+                Skin type not right, or allergic to something? Change it here before we pick your products.
               </p>
+            </div>
+
+            {edits.allergies.length > 0 && (
+              <div className="space-y-2">
+                <p className="text-xs font-medium text-foreground">Allergies</p>
+                <div className="flex flex-wrap gap-2" data-testid="allergy-pills">
+                  {edits.allergies.map((id) => (
+                    <span key={id} className="rounded-full bg-accent-soft px-3 py-1 text-xs font-medium text-accent">
+                      No {ALLERGENS.find((a) => a.id === id)?.label}
+                    </span>
+                  ))}
+                </div>
+              </div>
             )}
+
+            {edits.removed_concerns.length > 0 && (
+              <div className="space-y-2">
+                <p className="text-xs font-medium text-foreground">Concerns you removed</p>
+                <div className="flex flex-wrap gap-2" data-testid="removed-pills">
+                  {edits.removed_concerns.map((c) => (
+                    <span key={c} className="rounded-full border border-sage/50 px-3 py-1 text-xs capitalize text-muted">
+                      {c.replace(/_/g, ' ')}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <button
+              type="button"
+              data-testid="edit-button"
+              onClick={() =>
+                setDraft({
+                  ...edits,
+                  removed_concerns: [...edits.removed_concerns],
+                  allergies: [...edits.allergies],
+                })
+              }
+              className="flex min-h-11 w-full items-center justify-center rounded-full border border-sage/50 px-4 text-sm font-medium text-brand transition-colors hover:bg-brand-soft"
+            >
+              Edit details and allergies
+            </button>
           </section>
         )}
 
@@ -246,7 +265,7 @@ export default function ReportPage() {
                             },
                         );
                       }}
-                      className="h-5 w-5 accent-brand"
+                      className="h-5 w-5 shrink-0 accent-brand"
                     />
                     {type.replace(/_/g, ' ')}
                   </label>
@@ -279,7 +298,7 @@ export default function ReportPage() {
                             },
                         );
                       }}
-                      className="h-5 w-5 accent-brand"
+                      className="h-5 w-5 shrink-0 accent-brand"
                     />
                     {a.label}
                   </label>
@@ -287,7 +306,7 @@ export default function ReportPage() {
               </div>
             </fieldset>
 
-            <div className="flex flex-col gap-2 sm:flex-row">
+            <div className="flex flex-col gap-3 border-t border-surface-border pt-5">
               <button
                 type="button"
                 data-testid="save-edits"
@@ -297,7 +316,7 @@ export default function ReportPage() {
                   if (next.skin_type === analysis.skin_type) delete next.skin_type;
                   saveEdits(next);
                 }}
-                className="flex min-h-11 items-center justify-center rounded-full bg-brand px-6 text-sm font-medium text-brand-foreground hover:opacity-90"
+                className="flex min-h-12 w-full items-center justify-center rounded-full bg-brand px-6 text-sm font-semibold text-brand-foreground shadow-sm transition-opacity hover:opacity-90"
               >
                 Save changes
               </button>
@@ -305,7 +324,7 @@ export default function ReportPage() {
                 type="button"
                 data-testid="cancel-edits"
                 onClick={() => setDraft(null)}
-                className="flex min-h-11 items-center justify-center rounded-full border border-sage/50 px-6 text-sm text-brand hover:bg-brand-soft"
+                className="flex min-h-12 w-full items-center justify-center rounded-full border border-sage/50 px-6 text-sm font-medium text-brand transition-colors hover:bg-brand-soft"
               >
                 Cancel
               </button>
@@ -313,7 +332,7 @@ export default function ReportPage() {
                 type="button"
                 data-testid="reset-edits"
                 onClick={() => saveEdits({ removed_concerns: [], allergies: [] })}
-                className="flex min-h-11 items-center justify-center px-4 text-sm text-muted underline"
+                className="mx-auto flex min-h-11 items-center justify-center px-4 text-sm text-muted underline underline-offset-4 hover:text-foreground"
               >
                 Reset to the found result
               </button>
@@ -396,7 +415,7 @@ export default function ReportPage() {
 
         {/* Disclaimer */}
         <p className="text-xs text-muted text-center pt-2">
-          Daily Face gives cosmetic guidance, not a medical diagnosis.
+          Daily Face only gives cosmetic guidance, not medical diagnosis.
         </p>
 
         {/* Recommendations: they need the AI result */}

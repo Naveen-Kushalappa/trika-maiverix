@@ -3,17 +3,35 @@
 ## Run Record
 
 - Date: 2026-12-17
-- Commit: a80ea8f1e212958be6ea1dfe5f21de7f875f0d20
-- Run type: focused scan merged into an UNVERIFIED store (last built by intent 261216-provider-recommend-api at 765b18c). This run (intent 261217-real-analyze-endpoint, PLAN A3, A4, A5) deeply analyzed the analyze route stub, the upload and report pages, the browser face check, the provider layer and recommend service that B4 added, the request-size helper, the quality messages and resize helper, package.json and two tests. Prior prose outside this area preserved; B4 facts that were stale (the route and provider layer now exist, `lib/mockRecommend.ts` is gone) were corrected where this run re-read the code. Prior analyzed paths not re-read were demoted to shallow.
+- Commit: 16c84e57b565aa5f7c3553e1be417a1ed5340355
+- Run type: focused scan merged into a STALE store (last built by intent real-analyze-endpoint at commit a80ea8f). This run (intent product-image-fix) deeply analyzed the recommendations page, the recommend API route, the ProductCard and ProductImage components, lib/catalogue.ts, lib/recommendService.ts, lib/recommendInput.ts, lib/recommendations.ts, and data/catalogue.json (full 63-product file). Prior prose outside this area preserved. Prior analyzed paths demoted to shallow.
+- Key finding: `productImageSrc` in `lib/recommendations.ts` enforces `IN_APP_PATH = /^\/(?![/\\])[^\s?]*$/`, which rejects all absolute `https://` URLs. The updated catalogue has 26 products with `https://` image URLs. `next.config.ts` also lacks `images.remotePatterns`. Both must be fixed to show product photos.
 
 ## Scope of Analysis
 
 ```yaml
 scope_version: 1
 kind: partial
-intent: real-analyze-endpoint
-fingerprint: f74bcb39dcf4adf83b12ff3fbeb05b0cb3184c90
+intent: product-image-fix
+fingerprint: b87483207b6e16153a045025a0e47d01c4062806
 analyzed:
+  paths:
+    - app/recommendations/
+    - app/api/recommend/
+    - lib/catalogue.ts
+    - lib/recommendService.ts
+    - lib/recommendInput.ts
+    - lib/recommendations.ts
+    - data/catalogue.json
+  components:
+    - RecommendationsPage
+    - RecommendAPIRoute
+    - recommendService
+    - recommendInput
+    - catalogue
+    - catalogueData
+    - recommendationsView
+shallow:
   paths:
     - app/api/
     - app/upload/page.tsx
@@ -22,31 +40,14 @@ analyzed:
     - lib/qualityMessages.ts
     - lib/resizeImage.ts
     - lib/readLimited.ts
-    - lib/recommendService.ts
-    - lib/recommendInput.ts
     - lib/faceCheck.ts
     - package.json
     - __tests__/recommendSecurity.test.ts
     - __tests__/qualityMessages.test.ts
-  components:
-    - AnalyzeAPIRoute
-    - RecommendAPIRoute
-    - UploadPage
-    - ReportPage
-    - faceCheck
-    - qualityMessages
-    - resizeImage
-    - readLimited
-    - recommendService
-    - recommendInput
-    - llmProviderLayer
-shallow:
-  paths:
     - lib/recommend.ts
     - lib/recommendations.ts
     - lib/recommendWhy.ts
     - lib/recommendClient.ts
-    - lib/catalogue.ts
     - lib/ingredientMap.ts
     - lib/explanationGuard.ts
     - lib/consent.ts
@@ -54,14 +55,11 @@ shallow:
     - lib/pages.ts
     - lib/cameraCapture.ts
     - lib/
-    - app/recommendations/
     - app/_components/BudgetSelector.tsx
-    - app/_components/ProductCard.tsx
     - app/_components/
     - app/globals.css
     - app/layout.tsx
     - app/
-    - data/
     - public/
     - __tests__/recommend.test.ts
     - __tests__/explanationGuard.test.ts

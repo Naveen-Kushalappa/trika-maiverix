@@ -32,6 +32,9 @@ flowchart TD
     QualityMessages["lib/qualityMessages\n(error strings)"]
     SessionStorage["sessionStorage\ndf_analysis, df_skin_analysis"]
     ExternalCDN["External CDN/GCS\nMediaPipe WASM + models"]
+    ProductImage["ProductImage\n(next/image or SVG drawing)"]
+    CatalogueJSON["data/catalogue.json\n63 products, 26 with https:// image_url"]
+    ImageHosts["External Image Hosts\n13 brand/CDN domains"]
 
     Browser --> Landing
     Layout --> SiteCfg
@@ -53,11 +56,14 @@ flowchart TD
     ReportPage --> RecPage
     RecPage --> RecommendAPI
     RecommendAPI --> Providers
+    RecommendAPI --> CatalogueJSON
+    RecPage --> ProductImage
+    ProductImage -.->|"image_url (https://) — blocked by IN_APP_PATH guard"| ImageHosts
     ReportPage -.-> Consent
     RecPage -.-> Consent
 ```
 
-Text fallback: RootLayout wraps every page with SiteHeader and SiteFooter; header, footer and the homepage How it works steps all read their links/text from `lib/site.ts`. Landing `/` links to `/consent` ("Get started"), Consent leads to Guide, Guide to Upload (Guide and Upload sit behind `ConsentGuard`, which redirects to `/consent`). Upload page offers camera capture (`lib/cameraCapture`) or file choice, calls lib/faceCheck (lazy-loads MediaPipe from CDN), then lib/resizeImage, then POSTs to /api/analyze. UploadPage writes the JSON response to sessionStorage. The report page reads it, links to the recommendations page, which reads the same key and posts it to /api/recommend; that route uses the provider layer (the analyze stub uses none). Dotted edges go back to consent.
+Text fallback: RootLayout wraps every page with SiteHeader and SiteFooter. Landing `/` links to `/consent`. Consent leads to Guide, Guide to Upload. Upload page offers camera capture or file choice, calls lib/faceCheck, then lib/resizeImage, then POSTs to /api/analyze. UploadPage writes the JSON response to sessionStorage. The report page reads it, links to the recommendations page. The recommendations page reads the same key, posts it to /api/recommend (which reads catalogue.json), and renders ProductCard. Each card renders ProductImage, which calls `productImageSrc` from `lib/recommendations.ts`. That function currently returns null for all absolute `https://` URLs, causing the generic SVG drawing to show instead of the product photo. The dashed edge to ImageHosts is currently blocked.
 
 ### Analyze Endpoint Integration Points (real-analyze-endpoint scan, 2026-12-17)
 
@@ -73,7 +79,7 @@ Verified at commit a80ea8f. Nothing of A1, A3, A4 or A5 exists yet.
 - **Provider unknowns**: SPEC §16 vision provider and retention terms are open; the default Groq model may not accept images.
 - **Test and security constraints**: `recommendSecurity.test.ts` enforces server-only keys and a client-reach rule through static lists (`NEW_MODULES`, `isServerOnly`); `llmProviders.test.ts` pins both adapters' exact request bodies; route handlers and pages are untested, so decision logic belongs in `lib/`.
 
-### Recommendations Wiring (delivered by B4; refreshed 2026-12-17)
+### Recommendations Wiring (delivered by B4; image display refreshed 2026-12-17)
 
 SPEC §7 and §10 design: rules pick, AI explains. The page posts the stored analysis and the budget choice to `POST /api/recommend`; the route cleans the body (`lib/recommendInput.ts`), picks with `lib/recommend.ts`, asks Gemini then Groq for the `why` sentences inside one 4.5 s deadline, checks them with the explanation guard, and falls back to template sentences. The earlier mock (`lib/mockRecommend.ts`) no longer exists.
 
@@ -89,7 +95,9 @@ flowchart TD
     Why["lib/recommendWhy.ts\nprompt, parse, template"]
     LLM["lib/llm/\nGemini then Groq"]
     Guard["lib/explanationGuard.ts"]
-    Data["data/catalogue.json"]
+    Data["data/catalogue.json\n63 products, 26 with image_url"]
+    Card["ProductCard"]
+    PImg["ProductImage\nproductImageSrc → null for https://"]
 
     SS --> RecPage
     RecPage --> Client
@@ -101,17 +109,30 @@ flowchart TD
     Service --> LLM
     Why --> Guard
     Rules --> Data
+    RecPage --> Card
+    Card --> PImg
 ```
 
-Text fallback: page -> client wrapper -> route -> service; the service validates, picks products with pure code, asks the providers in order for sentences about those products only, checks them, and answers with products plus `why`.
+Text fallback: page -> client wrapper -> route -> service; the service validates, picks products with pure code, asks the providers in order for sentences about those products only, checks them, and answers with products plus `why`. Each product card renders ProductImage, which calls `productImageSrc`. Because all 26 `image_url` values in the catalogue are absolute `https://` URLs and `productImageSrc` only accepts in-app paths, the function returns null and the generic SVG drawing is shown instead.
 
-Facts that shape a redesign (from the earlier scan, still accurate unless noted):
-- A product reaches `ProductCard` as the whole catalogue entry plus `why`, so an `image_url` in the catalogue arrives at the card unchanged (`app/_components/ProductImage.tsx` now exists; not re-read this run).
-- The page body is inside `CARD_CLASS` (`max-w-sm`, `sm:max-w-md`), one narrow column, shared by consent, guide, upload and report and pinned by `layout.test.ts`.
-- Images: `next/image` with local files in `public/` needs no configuration; remote files need `images.remotePatterns`.
-- Catalogue ingredient strings are not all canonical IDs, so rules compare through `toIngredientId`.
-- SPEC §10 step 5 gives at most 5 products, within US-6 AC2's 3 to 6.
-- There is no shared analysis type: the report page's `Analysis`, `RecommendAnalysis` (now in `lib/recommendations.ts`), `AnalysisInput` (rules) and `CleanAnalysis` (`lib/recommendInput.ts`) are separate versions.
+### Product Image Display (product-image-fix scan, 2026-12-17)
+
+**Current broken flow:**
+1. `data/catalogue.json` stores `image_url` as an absolute `https://` URL for 26 of 63 products.
+2. The route spreads the full `CatalogueProduct` into the response (`{ ...product, why }`), so `image_url` reaches the client unchanged.
+3. `RecommendationsPage` renders `ProductCard` for each product.
+4. `ProductCard` renders `ProductImage`, passing the full product.
+5. `ProductImage` calls `productImageSrc(product)` from `lib/recommendations.ts`.
+6. `productImageSrc` checks `IN_APP_PATH = /^\/(?![/\\])[^\s?]*$/`. All absolute `https://` URLs fail this test; `null` is returned.
+7. `ProductImage` renders the generic SVG drawing instead of the photo.
+
+**Secondary blocker:** `next.config.ts` has no `images.remotePatterns`. Even if step 6 is fixed, Next.js 16 will throw `Error: Invalid src prop` for any external hostname not listed in `remotePatterns`.
+
+**Fix scope (minimal):**
+- `lib/recommendations.ts` — `productImageSrc`: also return the url when it matches `^https?://` (absolute external URL).
+- `next.config.ts` — add `images.remotePatterns` entries for each of the 13 external hosts, or use a wildcard `{ protocol: 'https', hostname: '**' }` for the demo.
+
+No change required in `data/catalogue.json`, `lib/catalogue.ts`, the route or service layer.
 
 ### Recommend Route Integration Points (provider-recommend-api scan, 2026-12-16, historical)
 
@@ -127,6 +148,7 @@ Written at commit 765b18c, before B4; kept as prior prose. The seams it named we
 6. If `photo_quality.usable` is true, router pushes to /report; otherwise an inline error shows the reason message.
 7. /report reads both keys and renders skin type, concerns, severity badges, sensitivity flags, summary, disclaimer and an optional dermatologist banner (`referral_flag` only). With no `df_analysis` it shows "No analysis found".
 8. "See product recommendations" leads to /recommendations, which reads `df_analysis` again and requests products for the chosen budget from `/api/recommend`.
+9. The route spreads the full catalogue entry (including `image_url`) into each product in the response. `ProductCard` renders `ProductImage`, which currently shows the generic drawing for all 26 products with external URLs.
 
 ### Key Design Decisions
 
@@ -140,6 +162,7 @@ Written at commit 765b18c, before B4; kept as prior prose. The seams it named we
 | Singleton MediaPipe detector | Acceptable for single-user browser context; ponytail comment marks it |
 | Provider layer on plain `fetch`, fixed error kinds, injected deps | No SDK dependency (SPEC §15); adapters never throw or leak raw error text; tests need no key or network |
 | One service instance per process (`createRecommendDeps` in the route module) | Keeps the daily cap and cache across calls; in-memory only, best effort on serverless |
+| `productImageSrc` accepts only in-app paths | Original design assumed photos would live in `public/`; the updated catalogue uses external brand CDN URLs, which the guard rejects. Fix: extend to also accept `https://` URLs and add `images.remotePatterns`. |
 
 ### Consent Hook Points (historical, from photo-consent-page; since implemented)
 
@@ -182,6 +205,7 @@ Text fallback: header, stretching content wrapper and footer stack in a full-hei
 - Move the `df_analysis` write after the `usable` check so unusable photos do not persist analysis data.
 - Keep consent through a failed upload (clear it only after a successful analysis) so a retry does not bounce the user to `/consent`.
 - Use `needsDermatologistBanner` on the report page as well, so both pages follow the same safety rule.
+- Fix `productImageSrc` to accept absolute `https://` URLs and add `images.remotePatterns` to `next.config.ts` (product-image-fix intent).
 
 ## Interaction Diagrams
 
@@ -239,14 +263,13 @@ sequenceDiagram
     participant SS as sessionStorage
     participant CL as lib/recommendClient
     participant API as /api/recommend
-    participant V as lib/recommendations
+    participant PI as ProductImage
 
     U->>RC: opens /recommendations
     RC->>SS: getItem df_analysis
     alt no analysis
         RC->>U: No analysis found, link to /consent
     else analysis found
-        RC->>V: needsDermatologistBanner(analysis)
         RC->>CL: getRecommendations(analysis, choice)
         CL->>API: POST analysis and budget_tier
         alt request fails
@@ -254,16 +277,17 @@ sequenceDiagram
             CL-->>RC: RecommendError (status, code)
             RC->>U: error text and Try again
         else products returned
-            API-->>CL: products with why
-            RC->>V: buildStepSections(products)
-            RC->>U: cards grouped by step
+            API-->>RC: products with why (including image_url from catalogue)
+            RC->>PI: productImageSrc(product)
+            PI-->>RC: null (all https:// URLs rejected by IN_APP_PATH guard)
+            RC->>U: cards with generic SVG drawings (no photos)
         end
         U->>RC: picks another budget
         RC->>CL: getRecommendations(analysis, new choice)
     end
 ```
 
-Text fallback: the page reads the analysis, shows the banner if needed, asks the route (through the client wrapper) for products, and shows cards by step, or an error with a retry. A late answer to an older choice is ignored.
+Text fallback: the page reads the analysis, asks the route for products, renders cards. `ProductImage` calls `productImageSrc`, which returns null for all absolute `https://` URLs — so the generic SVG drawing renders instead of the product photo. This is the active bug.
 
 ### Recommendation Service Flow (delivered, B4)
 
@@ -322,4 +346,4 @@ sequenceDiagram
     end
 ```
 
-Text fallback: the route parses the photo, asks a vision model for contract JSON at temperature 0, validates it, retries once on invalid output, then either returns a friendly error envelope or the validated result with a 2 to 4 sentence summary. Whether the summary is a second call or the same call is not fixed by SPEC or PLAN.
+Text fallback: the route parses the photo, asks a vision model for contract JSON at temperature 0, validates it, retries once on invalid output, then either returns a friendly error envelope or the validated result with a 2 to 4 sentence summary.

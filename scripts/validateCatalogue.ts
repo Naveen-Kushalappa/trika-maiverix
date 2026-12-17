@@ -88,6 +88,10 @@ function validateProduct(p: unknown, index: number, errors: string[]): void {
 
   if (typeof o.fragrance_free !== 'boolean') errors.push(`${label}: "fragrance_free" must be a boolean`);
   if (o.image_url !== undefined && typeof o.image_url !== 'string') errors.push(`${label}: "image_url" must be a string when present`);
+  if (o.time_of_day !== undefined && !(isStringArray(o.time_of_day) && o.time_of_day.every((t) => t === 'AM' || t === 'PM'))) {
+    errors.push(`${label}: "time_of_day" must be an array of "AM"/"PM" when present`);
+  }
+  if (o.step_order !== undefined && !Number.isInteger(o.step_order)) errors.push(`${label}: "step_order" must be an integer when present`);
 }
 
 function main(): void {

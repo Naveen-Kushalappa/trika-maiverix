@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { concernsFromFindings, rankConcerns, topConcerns, type SkinFindings } from '../lib/topConcerns.ts';
+import { concernsFromFindings, highestSeverityOnly, rankConcerns, topConcerns, type SkinFindings } from '../lib/topConcerns.ts';
 
 const none = { present: false, severity: 'mild' as const, zones: [] };
 
@@ -51,4 +51,25 @@ test('falls back to the server concerns, ranked and capped, when there is no on-
   ];
   assert.deepEqual(topConcerns(null, server).map((c) => c.type), ['acne', 'dark_spots']);
   assert.deepEqual(rankConcerns([]), []);
+});
+
+const c = (type: string, severity: 'mild' | 'moderate' | 'severe') => ({ type, severity, zones: [] });
+
+test('shows only the severe concerns when there are any', () => {
+  const got = highestSeverityOnly([c('wrinkles', 'mild'), c('dryness', 'severe'), c('oiliness', 'moderate'), c('texture', 'severe')]);
+  assert.deepEqual(got.map((x) => x.type), ['dryness', 'texture']);
+});
+
+test('shows the moderate concerns when none is severe', () => {
+  const got = highestSeverityOnly([c('wrinkles', 'mild'), c('oiliness', 'moderate'), c('dryness', 'mild')]);
+  assert.deepEqual(got.map((x) => x.type), ['oiliness']);
+});
+
+test('shows the mild concerns when none is severe or moderate', () => {
+  const got = highestSeverityOnly([c('wrinkles', 'mild'), c('dryness', 'mild')]);
+  assert.deepEqual(got.map((x) => x.type), ['wrinkles', 'dryness']);
+});
+
+test('no concerns stays empty', () => {
+  assert.deepEqual(highestSeverityOnly([]), []);
 });

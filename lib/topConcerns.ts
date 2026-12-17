@@ -86,3 +86,12 @@ export function topConcerns(
   const source = findings ? concernsFromFindings(findings) : (fallback ?? []);
   return rankConcerns(source);
 }
+
+/**
+ * Only the concerns at the highest severity present: the severe ones when there are any,
+ * otherwise the moderate ones, otherwise the mild ones. Order is kept.
+ */
+export function highestSeverityOnly<T extends { severity: string }>(concerns: readonly T[]): T[] {
+  const top = Math.min(...concerns.map((c) => severityOf(c.severity)));
+  return concerns.filter((c) => severityOf(c.severity) === top);
+}

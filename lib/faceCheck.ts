@@ -183,37 +183,52 @@ function zoneAverageColor(
   return { r, g, b };
 }
 
-/** Variance (spread) of RGB across a zone's landmark points — proxy for texture/pores. */
-function zoneColorVariance(
-  ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D,
-  width: number,
-  height: number,
-  points: NormalizedLandmark[],
-): number {
-  let sum = 0;
-  let sumsq = 0;
-  let count = 0;
-  for (const p of points) {
-    const px = Math.round(p.x * width);
-    const py = Math.round(p.y * height);
-    if (px < 0 || px >= width || py < 0 || py >= height) continue;
-    try {
-      const d = ctx.getImageData(px, py, 1, 1).data;
-      const lum = 0.299 * d[0] + 0.587 * d[1] + 0.114 * d[2];
-      sum += lum;
-      sumsq += lum * lum;
-      count++;
-    } catch {
-      // skip
-    }
-  }
-  if (count < 2) return 0;
-  const mean = sum / count;
-  return sumsq / count - mean * mean;
+// ---- Skin colour ----------------------------------------------------------------------------
+//
+// The person's skin tone in CIELAB, measured on bare-skin landmarks only (centre forehead and
+// mid-cheeks), away from hair, brows, eyes, lips, beard and the face outline. Each landmark
+// gets a patch sized to the face and the shadow/highlight tails are trimmed. It is the
+// reference the spot and redness checks compare against (measureTexture). The skin_color
+// label itself comes from classifySkinColor below.
+
+/** Bare-skin landmarks used for the skin-tone measurement (MediaPipe Face Mesh indices). */
+export const SKIN_TONE_LANDMARKS: Record<'forehead' | 'left_cheek' | 'right_cheek', number[]> = {
+  // Centre forehead and glabella, below the hairline and between the brows.
+  forehead: [9, 151, 108, 337, 69, 299],
+  // Mid-cheek, below the eye and away from the nose fold and jaw outline.
+  left_cheek: [50, 101, 118, 117, 123, 205, 36, 187],
+  right_cheek: [280, 330, 347, 346, 352, 425, 266, 411],
+};
+
+export type SkinToneMeasure = { L: number; a: number; b: number; ita: number };
+
+function srgbToLinear(c: number): number {
+  const v = c / 255;
+  return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+}
+
+/** sRGB (0-255) to CIELAB, D65 white. */
+export function rgbToLab(r: number, g: number, b: number): { L: number; a: number; b: number } {
+  const R = srgbToLinear(r);
+  const G = srgbToLinear(g);
+  const B = srgbToLinear(b);
+  const x = (0.4124 * R + 0.3576 * G + 0.1805 * B) / 0.95047;
+  const y = 0.2126 * R + 0.7152 * G + 0.0722 * B;
+  const z = (0.0193 * R + 0.1192 * G + 0.9505 * B) / 1.08883;
+  const f = (t: number) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+  const fx = f(x);
+  const fy = f(y);
+  const fz = f(z);
+  return { L: 116 * fy - 16, a: 500 * (fx - fy), b: 200 * (fy - fz) };
+}
+
+/** Individual Typology Angle in degrees: high for light skin, low or negative for deep skin. */
+export function itaOf(L: number, b: number): number {
+  return (Math.atan2(L - 50, Math.max(b, 0.001)) * 180) / Math.PI;
 }
 
 /** Classify sampled skin colour into human skin-tone buckets. */
-function classifySkinColor(r: number, g: number, b: number): string {
+export function classifySkinColor(r: number, g: number, b: number): string {
   // Guard against 0–1 normalized RGB inputs
   if (r <= 1 && g <= 1 && b <= 1 && (r > 0 || g > 0 || b > 0)) {
     r *= 255;
@@ -230,10 +245,545 @@ function classifySkinColor(r: number, g: number, b: number): string {
   // Medium: average
   // Light-dark: slightly darker than medium
   // Dark: deeper skin tones
-  console.log('Tone', { lum, warmth})
   if (lum > 145 && warmth > 1) return 'fair';   // more generous: fair skin shouldn't fall to dark
-  if (lum > 110 || warmth > 0.9) return 'dusky';                  // lowered from 145             // lowered from 115
+  if (lum > 110 || warmth > 0.9) return 'dusky';                  // lowered from 145// lowered from 115
   return 'dark';
+}
+
+/** Trimmed mean Lab of one zone: drops the darkest 25% (hair, pores, shadow) and brightest 10% (shine). */
+function zoneTone(pixels: { L: number; a: number; b: number }[]): SkinToneMeasure | null {
+  if (pixels.length < 10) return null;
+  const sorted = [...pixels].sort((p, q) => p.L - q.L);
+  const kept = sorted.slice(Math.floor(sorted.length * 0.25), Math.ceil(sorted.length * 0.9));
+  const n = kept.length;
+  const L = kept.reduce((s, p) => s + p.L, 0) / n;
+  const a = kept.reduce((s, p) => s + p.a, 0) / n;
+  const b = kept.reduce((s, p) => s + p.b, 0) / n;
+  return { L, a, b, ita: itaOf(L, b) };
+}
+
+/**
+ * Measures skin tone on the bare-skin landmarks. The result is the zone with the median ITA,
+ * so one zone in shadow or under hair does not decide it. Null when no zone could be read.
+ */
+export function measureSkinTone(
+  ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D,
+  width: number,
+  height: number,
+  lm: NormalizedLandmark[],
+): SkinToneMeasure | null {
+  // Patch size follows the face width (outer face points 234 and 454).
+  const left = lm[234];
+  const right = lm[454];
+  const faceWidth = left && right ? Math.hypot((right.x - left.x) * width, (right.y - left.y) * height) : width * 0.4;
+  const radius = Math.max(2, Math.round(faceWidth * 0.02));
+
+  // One read of the face's bounding box instead of one getImageData call per pixel.
+  const xs = lm.map(p => p.x * width);
+  const ys = lm.map(p => p.y * height);
+  const x0 = Math.max(0, Math.floor(Math.min(...xs)));
+  const y0 = Math.max(0, Math.floor(Math.min(...ys)));
+  const x1 = Math.min(width, Math.ceil(Math.max(...xs)) + 1);
+  const y1 = Math.min(height, Math.ceil(Math.max(...ys)) + 1);
+  if (x1 <= x0 || y1 <= y0) return null;
+  const box = ctx.getImageData(x0, y0, x1 - x0, y1 - y0);
+  const boxW = x1 - x0;
+
+  const tones: SkinToneMeasure[] = [];
+  for (const indices of Object.values(SKIN_TONE_LANDMARKS)) {
+    const pixels: { L: number; a: number; b: number }[] = [];
+    for (const i of indices) {
+      const p = lm[i];
+      if (!p) continue;
+      const cx = Math.round(p.x * width);
+      const cy = Math.round(p.y * height);
+      for (let dy = -radius; dy <= radius; dy++) {
+        for (let dx = -radius; dx <= radius; dx++) {
+          const px = cx + dx;
+          const py = cy + dy;
+          if (px < x0 || px >= x1 || py < y0 || py >= y1) continue;
+          const o = ((py - y0) * boxW + (px - x0)) * 4;
+          pixels.push(rgbToLab(box.data[o], box.data[o + 1], box.data[o + 2]));
+        }
+      }
+    }
+    const t = zoneTone(pixels);
+    if (t) tones.push(t);
+  }
+  if (tones.length === 0) return null;
+  tones.sort((p, q) => p.ita - q.ita);
+  return tones[Math.floor(tones.length / 2)];
+}
+
+// ---- Acne, pores, dark spots and redness (texture) -----------------------------------------
+//
+// All four are read from the same bare-skin zones (the area enclosed by each zone's landmarks),
+// resampled so every face is the same width in pixels. Each skin pixel is compared with its own surroundings (or, for redness, with this
+// person's usual skin), and counts for at most ONE finding, checked in this order:
+//   acne       = a small red spot: the 3x3 redness (CIELAB a*) stands above the 21x21 redness;
+//   redness    = a wide red area, at least the size of a big pimple: the 25x25 redness stands
+//                above this person's usual redness, and the area is not darker than the skin
+//                (so a dark spot is never redness);
+//   dark spots = a brown/black mark: the 7x7 area is darker than the 25x25 area and NOT redder
+//                than it (so a red mark is never a dark spot);
+//   pores      = a tiny dark pit that is not red and not inside a larger dark area.
+// Hair, beard, brows, deep shadow and shine are left out by colour (see isSkin).
+
+/**
+ * Landmarks for texture: each zone is the area they enclose. Wider than the skin-colour set,
+ * covering the whole forehead and the upper, outer and lower cheek, still away from eyes, nose,
+ * lips and the jaw outline. Pixels near hair or beard are skipped (see measureTexture).
+ */
+export const TEXTURE_LANDMARKS: Record<'forehead' | 'left_cheek' | 'right_cheek', number[]> = {
+  // Mid and upper forehead only: points next to the brows pick up brow hairs.
+  forehead: [151, 108, 337, 69, 299, 10, 109, 338, 67, 297],
+  // Upper, outer and lower cheek, down beside the mouth corner (where post-acne marks sit), but
+  // above the jawline (stubble) and away from the lips.
+  left_cheek: [50, 101, 118, 117, 123, 205, 36, 187, 207, 147, 213, 192, 116, 111, 216, 212, 214, 202],
+  right_cheek: [280, 330, 347, 346, 352, 425, 266, 411, 427, 376, 433, 416, 345, 340, 436, 432, 434, 422],
+};
+
+export type TextureZone = keyof typeof TEXTURE_LANDMARKS;
+/**
+ * Share (0-1) of a zone's skin pixels that show acne, pores or redness, and the number of
+ * separate dark marks in it (a share is the wrong measure for a few small scattered marks).
+ */
+export type ZoneTexture = { acne: number; pores: number; darkSpots: number; redness: number };
+
+export type TextureOptions = {
+  /** 3x3 a* above the 21x21 a* by this much is an acne pixel. */
+  acneDelta: number;
+  /** L* below the 5x5 mean by this much is a pore pit. */
+  pitDelta: number;
+  /** 7x7 L* below the 25x25 L* by this much is a dark-spot pixel. */
+  darkDelta: number;
+  /** 25x25 a* above the person's usual a* by this much is a redness pixel. */
+  rednessDelta: number;
+  /** Mean fine-texture (5x5 L* variance) over 25x25 above this is hair, not skin. */
+  hairTexture: number;
+  /**
+   * A dark mark whose surroundings (MARK_CROWD_RADIUS) are more than this share dark is part
+   * of a field of dots (beard stubble, freckle-dense shade), not a separate spot.
+   */
+  markCrowding: number;
+};
+
+export const DEFAULT_TEXTURE_OPTIONS: TextureOptions = { acneDelta: 2.5, pitDelta: 2, darkDelta: 2.5, rednessDelta: 6, hairTexture: 12, markCrowding: 0.03 };
+
+/** Faces are resampled to this width before texture is read, so the thresholds hold at any photo size. */
+const TEXTURE_FACE_WIDTH = 600;
+/** Window half-sizes, in resampled pixels (600 px face width). */
+const SPOT_RADIUS = 1; // 3x3: one small spot
+const PIT_RADIUS = 2; // 5x5: around a pore
+const MARK_RADIUS = 3; // 7x7: one dark mark
+const LOCAL_RADIUS = 10; // 21x21: surroundings of a small spot
+const BROAD_RADIUS = 12; // 25x25: a big pimple / a patch of redness, and surroundings of a mark
+/**
+ * A dark mark may redden by at most this share of how much it darkens. Brown moles measured 0.5,
+ * red acne marks about 2, so the line sits between them.
+ */
+const DARK_MAX_RED_SHARE = 0.75;
+/**
+ * Redness is a colour judgment, so it is only read on skin within this much L* of the person's
+ * lit skin: deep shade (often warm-lit) and hair lying over the cheek both look redder than
+ * they are.
+ */
+const REDNESS_MAX_SHADE = 15;
+/** A pixel is skipped when more than this share of its 25x25 surroundings is not skin (hair, beard, brow, edge). */
+const MAX_NON_SKIN_SHARE = 0.15;
+/** Largest a*b* (hue and saturation) distance from the person's skin colour that still counts as skin. */
+const SKIN_COLOUR_TOLERANCE = 14;
+
+/**
+ * Share of a zone's skin pixels that must show a finding for the zone to count. Calibrated on
+ * six reference photos (values in __tests__/faceCheck.test.ts).
+ */
+export const ACNE_MIN_DENSITY = 0.012;
+export const PORES_MIN_DENSITY = 0.015;
+/** Redness is a broad flush or a big inflamed patch, so it needs a larger share than spots. */
+export const REDNESS_MIN_DENSITY = 0.1;
+/** Separate dark marks in a zone for it to count (see MIN_MARK_PIXELS). */
+export const DARK_SPOTS_MIN_MARKS = 3;
+/** A dark mark is at least this many connected pixels at the texture scale (about 1 mm). */
+const MIN_MARK_PIXELS = 6;
+
+/** Radius (texture-scale pixels, about 4 mm) of the area checked for crowding around a mark. */
+const MARK_CROWD_RADIUS = 25;
+
+/**
+ * Number of 4-connected groups of at least minSize set cells in a w x h mask, leaving out groups
+ * whose surroundings (a square of radius crowdRadius around their centre) are more than
+ * maxCrowding set: those are part of a dense field of dots, not separate marks.
+ */
+export function countMarks(
+  mask: Uint8Array, w: number, h: number, minSize: number,
+  crowdRadius = MARK_CROWD_RADIUS, maxCrowding = 1,
+): number {
+  const crowd = integralOfRect(Float64Array.from(mask), w, h);
+  const W = w + 1;
+  const seen = new Uint8Array(w * h);
+  const stack: number[] = [];
+  let marks = 0;
+  for (let start = 0; start < w * h; start++) {
+    if (!mask[start] || seen[start]) continue;
+    let size = 0, sumX = 0, sumY = 0;
+    seen[start] = 1;
+    stack.push(start);
+    while (stack.length > 0) {
+      const k = stack.pop()!;
+      size++;
+      const x = k % w;
+      sumX += x;
+      sumY += (k - x) / w;
+      const next = [x > 0 ? k - 1 : -1, x < w - 1 ? k + 1 : -1, k - w, k + w];
+      for (const n of next) {
+        if (n >= 0 && n < w * h && mask[n] && !seen[n]) { seen[n] = 1; stack.push(n); }
+      }
+    }
+    if (size < minSize) continue;
+    const cx = Math.round(sumX / size), cy = Math.round(sumY / size);
+    const x0 = Math.max(0, cx - crowdRadius), y0 = Math.max(0, cy - crowdRadius);
+    const x1 = Math.min(w, cx + crowdRadius + 1), y1 = Math.min(h, cy + crowdRadius + 1);
+    const dark = crowd[y1 * W + x1] - crowd[y0 * W + x1] - crowd[y1 * W + x0] + crowd[y0 * W + x0];
+    if (dark / ((x1 - x0) * (y1 - y0)) <= maxCrowding) marks++;
+  }
+  return marks;
+}
+
+function median(values: number[]): number {
+  if (values.length === 0) return 0;
+  const s = [...values].sort((x, y) => x - y);
+  return s[Math.floor(s.length / 2)];
+}
+
+/** Summed-area table of a w x h grid. */
+function integralOfRect(grid: Float64Array, w: number, h: number): Float64Array {
+  const W = w + 1;
+  const integral = new Float64Array(W * (h + 1));
+  for (let y = 0; y < h; y++) {
+    let row = 0;
+    for (let x = 0; x < w; x++) {
+      row += grid[y * w + x];
+      integral[(y + 1) * W + (x + 1)] = integral[y * W + (x + 1)] + row;
+    }
+  }
+  return integral;
+}
+
+/** Mean of the (2r+1)^2 window centred on (x, y) of a w-wide grid; the caller keeps it inside. */
+function rectMean(integral: Float64Array, w: number, x: number, y: number, r: number): number {
+  const W = w + 1;
+  const x0 = x - r, y0 = y - r, x1 = x + r + 1, y1 = y + r + 1;
+  return (integral[y1 * W + x1] - integral[y0 * W + x1] - integral[y1 * W + x0] + integral[y0 * W + x0]) / ((2 * r + 1) * (2 * r + 1));
+}
+
+/** In the photo, a face side narrower than this share of the other side is turned away. */
+const MIN_VISIBLE_SIDE_RATIO = 0.6;
+
+/**
+ * The cheek turned away from the camera, when the head is turned enough that it cannot be read:
+ * the photo width from the nose tip to that side's face edge is much smaller than the other.
+ */
+export function turnedAwayCheek(lm: NormalizedLandmark[], width: number, height: number): 'left_cheek' | 'right_cheek' | null {
+  const nose = lm[4], leftEdge = lm[234], rightEdge = lm[454];
+  if (!nose || !leftEdge || !rightEdge) return null;
+  const l = Math.hypot((nose.x - leftEdge.x) * width, (nose.y - leftEdge.y) * height);
+  const r = Math.hypot((nose.x - rightEdge.x) * width, (nose.y - rightEdge.y) * height);
+  if (l < r * MIN_VISIBLE_SIDE_RATIO) return 'left_cheek';
+  if (r < l * MIN_VISIBLE_SIDE_RATIO) return 'right_cheek';
+  return null;
+}
+
+/** Convex hull (monotone chain) of 2D points, counter-clockwise. */
+function convexHull(points: { x: number; y: number }[]): { x: number; y: number }[] {
+  const p = [...points].sort((a, b) => a.x - b.x || a.y - b.y);
+  if (p.length < 3) return p;
+  const cross = (o: { x: number; y: number }, a: { x: number; y: number }, b: { x: number; y: number }) =>
+    (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+  const lower: { x: number; y: number }[] = [];
+  for (const q of p) {
+    while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], q) <= 0) lower.pop();
+    lower.push(q);
+  }
+  const upper: { x: number; y: number }[] = [];
+  for (let i = p.length - 1; i >= 0; i--) {
+    const q = p[i];
+    while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], q) <= 0) upper.pop();
+    upper.push(q);
+  }
+  return [...lower.slice(0, -1), ...upper.slice(0, -1)];
+}
+
+function insidePolygon(x: number, y: number, poly: { x: number; y: number }[]): boolean {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i], b = poly[j];
+    if ((a.y > y) !== (b.y > y) && x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x) inside = !inside;
+  }
+  return inside;
+}
+
+/** One zone resampled to the texture scale: Lab grids of its bounding box and its outline. */
+type ZoneImage = {
+  w: number;
+  h: number;
+  L: Float64Array;
+  a: Float64Array;
+  b: Float64Array;
+  outline: { x: number; y: number }[];
+  /** Typical lightness of skin-coloured pixels in this zone: a shaded side of the face is darker. */
+  usualL: number;
+};
+
+/** Texture findings as pixel shares per bare-skin zone. */
+export function measureTexture(
+  source: CanvasImageSource,
+  width: number,
+  height: number,
+  lm: NormalizedLandmark[],
+  /** The person's skin colour (from measureSkinTone); null to use the median of all zones. */
+  reference: { L: number; a: number; b: number } | null = null,
+  options: TextureOptions = DEFAULT_TEXTURE_OPTIONS,
+): Record<TextureZone, ZoneTexture> {
+  const left = lm[234];
+  const right = lm[454];
+  const faceWidth = left && right ? Math.hypot((right.x - left.x) * width, (right.y - left.y) * height) : width * 0.4;
+  const scale = TEXTURE_FACE_WIDTH / Math.max(1, faceWidth);
+  const hidden = turnedAwayCheek(lm, width, height);
+
+  // 1. Each zone is the area enclosed by its landmarks. Read its bounding box (plus room for the
+  //    widest window) once, resampled to the texture scale, as L*, a*, b* grids.
+  const zones = {} as Record<TextureZone, ZoneImage | null>;
+  for (const [zone, indices] of Object.entries(TEXTURE_LANDMARKS) as [TextureZone, number[]][]) {
+    // A cheek turned away from the camera is not read: it shows the nose, the edge or background.
+    const pts = indices.map(i => lm[i]).filter((p): p is NormalizedLandmark => p != null);
+    if (zone === hidden || pts.length < 3) { zones[zone] = null; continue; }
+    const pad = BROAD_RADIUS / scale;
+    const sx = Math.max(0, Math.min(...pts.map(p => p.x * width)) - pad);
+    const sy = Math.max(0, Math.min(...pts.map(p => p.y * height)) - pad);
+    const ex = Math.min(width, Math.max(...pts.map(p => p.x * width)) + pad);
+    const ey = Math.min(height, Math.max(...pts.map(p => p.y * height)) + pad);
+    const w = Math.round((ex - sx) * scale);
+    const h = Math.round((ey - sy) * scale);
+    if (w < 2 * BROAD_RADIUS + 1 || h < 2 * BROAD_RADIUS + 1) { zones[zone] = null; continue; }
+    const canvas = new OffscreenCanvas(w, h);
+    const zctx = canvas.getContext('2d', { willReadFrequently: true }) as OffscreenCanvasRenderingContext2D;
+    zctx.drawImage(source, sx, sy, ex - sx, ey - sy, 0, 0, w, h);
+    const d = zctx.getImageData(0, 0, w, h).data;
+    const L = new Float64Array(w * h), a = new Float64Array(w * h), b = new Float64Array(w * h);
+    for (let k = 0; k < w * h; k++) {
+      const lab = rgbToLab(d[k * 4], d[k * 4 + 1], d[k * 4 + 2]);
+      L[k] = lab.L;
+      a[k] = lab.a;
+      b[k] = lab.b;
+    }
+    const outline = convexHull(pts.map(p => ({ x: (p.x * width - sx) * scale, y: (p.y * height - sy) * scale })));
+    zones[zone] = { w, h, L, a, b, outline, usualL: 0 };
+  }
+
+  // 2. What this person's skin looks like. A pixel is skin when it is close to it in lightness
+  //    and in hue, which leaves out hair of any colour, beard, brows, deep shadow and shine.
+  const read = Object.values(zones).filter((z): z is ZoneImage => z != null);
+  let ref = reference;
+  if (!ref) {
+    const sL: number[] = [], sA: number[] = [], sB: number[] = [];
+    for (const z of read) for (let k = 0; k < z.L.length; k += 5) { sL.push(z.L[k]); sA.push(z.a[k]); sB.push(z.b[k]); }
+    ref = { L: median(sL), a: median(sA), b: median(sB) };
+  }
+  const r = ref;
+  const skinHue = (z: ZoneImage, k: number) => Math.hypot(z.a[k] - r.a, z.b[k] - r.b) < SKIN_COLOUR_TOLERANCE;
+  // Lightness is judged against the zone's own skin, so a cheek in shadow still counts as skin.
+  for (const z of read) {
+    const zl: number[] = [];
+    for (let y = 0; y < z.h; y += 2) for (let x = 0; x < z.w; x += 2) {
+      const k = y * z.w + x;
+      if (skinHue(z, k) && insidePolygon(x, y, z.outline)) zl.push(z.L[k]);
+    }
+    z.usualL = zl.length > 0 ? median(zl) : r.L;
+  }
+  const isSkin = (z: ZoneImage, k: number) => z.L[k] > z.usualL - 25 && z.L[k] < z.usualL + 20 && skinHue(z, k);
+  // The person's usual redness, over the skin of all zones: redness is measured against it.
+  const skinA: number[] = [];
+  for (const z of read) for (let k = 0; k < z.L.length; k += 5) if (isSkin(z, k)) skinA.push(z.a[k]);
+  const usualA = skinA.length > 0 ? median(skinA) : r.a;
+
+  // 3. Sort each skin pixel inside the zone into at most one finding.
+  const out = {} as Record<TextureZone, ZoneTexture>;
+  for (const zone of Object.keys(TEXTURE_LANDMARKS) as TextureZone[]) {
+    const z = zones[zone];
+    let skin = 0, acne = 0, pores = 0, redness = 0;
+    const darkMask = z ? new Uint8Array(z.w * z.h) : new Uint8Array(0);
+    if (z) {
+      const { w, h } = z;
+      const notSkin = new Float64Array(w * h);
+      for (let k = 0; k < w * h; k++) notSkin[k] = isSkin(z, k) ? 0 : 1;
+      const iN = integralOfRect(notSkin, w, h);
+      // Lightness and redness summed over skin pixels only, so nearby hair (red hair especially)
+      // or a shadow edge does not shift what the surroundings look like.
+      const skinL = new Float64Array(w * h), skinRed = new Float64Array(w * h);
+      for (let k = 0; k < w * h; k++) if (!notSkin[k]) { skinL[k] = z.L[k]; skinRed[k] = z.a[k]; }
+      const iSL = integralOfRect(skinL, w, h), iSA = integralOfRect(skinRed, w, h);
+      const skinMean = (it: Float64Array, x: number, y: number, rad: number) =>
+        rectMean(it, w, x, y, rad) / Math.max(1e-6, 1 - rectMean(iN, w, x, y, rad));
+      const iL = integralOfRect(z.L, w, h);
+      const iA = integralOfRect(z.a, w, h);
+      const mean = (it: Float64Array, x: number, y: number, rad: number) => rectMean(it, w, x, y, rad);
+      // Fine texture: L* variance over 5x5. Hair is a field of strands (high everywhere); skin,
+      // even shaded or with spots, is smooth over most of a 25x25 area.
+      const L2 = new Float64Array(w * h);
+      for (let k = 0; k < w * h; k++) L2[k] = z.L[k] * z.L[k];
+      const iL2 = integralOfRect(L2, w, h);
+      const fine = new Float64Array(w * h);
+      for (let y = PIT_RADIUS; y < h - PIT_RADIUS; y++) {
+        for (let x = PIT_RADIUS; x < w - PIT_RADIUS; x++) {
+          const m = mean(iL, x, y, PIT_RADIUS);
+          fine[y * w + x] = mean(iL2, x, y, PIT_RADIUS) - m * m;
+        }
+      }
+      const iF = integralOfRect(fine, w, h);
+      for (let y = BROAD_RADIUS; y < h - BROAD_RADIUS; y++) {
+        for (let x = BROAD_RADIUS; x < w - BROAD_RADIUS; x++) {
+          if (!insidePolygon(x, y, z.outline)) continue;
+          const k = y * w + x;
+          // Hair, beard, brows or an edge nearby: their strands would look like marks.
+          if (mean(iN, x, y, BROAD_RADIUS) > MAX_NON_SKIN_SHARE) continue;
+          if (mean(iF, x, y, BROAD_RADIUS) > options.hairTexture) continue;
+          const L = z.L[k];
+          const lBroad = skinMean(iSL, x, y, BROAD_RADIUS);
+          const aBroad = skinMean(iSA, x, y, BROAD_RADIUS);
+          const lMark = mean(iL, x, y, MARK_RADIUS);
+          const darkening = lBroad - lMark;
+          const reddening = mean(iA, x, y, MARK_RADIUS) - aBroad;
+          // Dark, not red: the mark reddens by less than DARK_MAX_RED_SHARE of how much it
+          // darkens (brown/black marks). A red mark reddens more than it darkens.
+          const isDarkMark = darkening > options.darkDelta && L < lBroad - options.darkDelta && reddening < darkening * DARK_MAX_RED_SHARE;
+          if (!isSkin(z, k)) {
+            // Too dark for skin but skin-coloured: the core of a mole or dark mark.
+            if (!skinHue(z, k) || L >= z.usualL - 25) continue;
+            skin++;
+            if (isDarkMark) darkMask[k] = 1;
+            continue;
+          }
+          skin++;
+          const spotRedness = mean(iA, x, y, SPOT_RADIUS) - mean(iA, x, y, LOCAL_RADIUS);
+          if (spotRedness > options.acneDelta) { acne++; continue; }
+          if (aBroad - usualA > options.rednessDelta && lMark > lBroad - options.darkDelta / 2 && L > r.L - REDNESS_MAX_SHADE) { redness++; continue; }
+          if (isDarkMark) { darkMask[k] = 1; continue; }
+          if (spotRedness > options.acneDelta / 2) continue; // faintly red: none of the others
+          const near = mean(iL, x, y, PIT_RADIUS);
+          if (L < near - options.pitDelta && near > mean(iL, x, y, LOCAL_RADIUS) - options.pitDelta) pores++;
+        }
+      }
+    }
+    const darkSpots = z ? countMarks(darkMask, z.w, z.h, MIN_MARK_PIXELS, MARK_CROWD_RADIUS, options.markCrowding) : 0;
+    out[zone] = skin > 0
+      ? { acne: acne / skin, pores: pores / skin, darkSpots, redness: redness / skin }
+      : { acne: 0, pores: 0, darkSpots: 0, redness: 0 };
+  }
+  return out;
+}
+
+type Finding = { present: boolean; severity: 'mild' | 'moderate' | 'severe'; zones: string[] };
+
+/** Score for a zone `ratio` times over its threshold: 1x is just present (mild), 2x moderate, ~3x severe. */
+function overThreshold(ratio: number): number {
+  return Math.min(1, 0.26 + (ratio - 1) * 0.25);
+}
+
+/** One finding from the zones' shares, given which zones may count. */
+function findingOf(zones: [string, number][], threshold: number): Finding {
+  let score = 0;
+  const hit: string[] = [];
+  for (const [zone, share] of zones) {
+    const ratio = share / threshold;
+    if (ratio < 1) continue;
+    hit.push(zone);
+    score = Math.max(score, overThreshold(ratio));
+  }
+  return { present: present(score), severity: severity(score), zones: hit };
+}
+
+/**
+ * Acne and pores findings from per-zone texture. A zone above both thresholds is reported only
+ * for the stronger of the two (relative to its threshold), so the two lists never share a zone.
+ */
+export function acneAndPores(texture: Record<string, { acne: number; pores: number }>): { acne: Finding; pores: Finding } {
+  const acneZones: [string, number][] = [];
+  const poresZones: [string, number][] = [];
+  for (const [zone, t] of Object.entries(texture)) {
+    const acneRatio = t.acne / ACNE_MIN_DENSITY;
+    const poresRatio = t.pores / PORES_MIN_DENSITY;
+    if (acneRatio >= 1 && acneRatio >= poresRatio) acneZones.push([zone, t.acne]);
+    else if (poresRatio >= 1) poresZones.push([zone, t.pores]);
+  }
+  return { acne: findingOf(acneZones, ACNE_MIN_DENSITY), pores: findingOf(poresZones, PORES_MIN_DENSITY) };
+}
+
+/** Dark spots and redness findings from per-zone texture. */
+export function darkSpotsAndRedness(texture: Record<string, { darkSpots: number; redness: number }>): {
+  dark_spots: Finding;
+  redness: Finding;
+} {
+  const entries = Object.entries(texture);
+  return {
+    dark_spots: findingOf(entries.map(([z, t]) => [z, t.darkSpots]), DARK_SPOTS_MIN_MARKS),
+    redness: findingOf(entries.map(([z, t]) => [z, t.redness]), REDNESS_MIN_DENSITY),
+  };
+}
+
+// ---- Swelling -------------------------------------------------------------------------------
+//
+// Swelling is a shape question, not a colour one, so it is read from the 3D face mesh: how far
+// each mid-cheek sits out from the nose line, divided by the width of the eye on the same side.
+// Dividing by the eye cancels most of a head turn (the far side shrinks in both). Only mid-cheek
+// points are used, never the lips, jaw or neck.
+
+/** Mid-cheek points on the cheekbone and below it, per side (same sides as TEXTURE_LANDMARKS). */
+const SWELLING_CHEEK = { left_cheek: [116, 123, 147, 187, 205], right_cheek: [345, 352, 376, 411, 425] };
+/** Eye corners per side (outer, inner). */
+const SWELLING_EYE = { left_cheek: [33, 133], right_cheek: [263, 362] };
+/** Nose bridge and tip: the face's centre line. */
+const SWELLING_MIDLINE = [6, 4];
+
+/** Relative fullness difference between the cheeks above which one counts as swollen. */
+export const SWELLING_MIN_ASYMMETRY = 0.15;
+
+/**
+ * How much fuller one cheek is than the other, 0 when even. Positive means the left cheek is
+ * fuller. Null when the landmarks are missing.
+ */
+export function cheekAsymmetry(lm: NormalizedLandmark[], width: number, height: number): number | null {
+  const at = (i: number) => {
+    const p = lm[i];
+    return p ? { x: p.x * width, y: p.y * height, z: p.z * width } : null;
+  };
+  const dist = (p: { x: number; y: number; z: number }, q: { x: number; y: number; z: number }) =>
+    Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z);
+  const mid = SWELLING_MIDLINE.map(at);
+  if (mid.some(p => !p)) return null;
+  const side = (key: 'left_cheek' | 'right_cheek') => {
+    const cheek = SWELLING_CHEEK[key].map(at);
+    const [outer, inner] = SWELLING_EYE[key].map(at);
+    if (cheek.some(p => !p) || !outer || !inner) return null;
+    const eye = dist(outer, inner);
+    if (eye === 0) return null;
+    // Distance of each cheek point from the nearer centre-line point.
+    const reach = cheek.reduce((s, p) => s + Math.min(...mid.map(m => dist(p!, m!))), 0) / cheek.length;
+    return reach / eye;
+  };
+  const l = side('left_cheek');
+  const rr = side('right_cheek');
+  if (l === null || rr === null) return null;
+  return (l - rr) / ((l + rr) / 2);
+}
+
+/** Swelling finding: the fuller cheek, when the difference is beyond normal face asymmetry. */
+export function swellingOf(asymmetry: number | null): Finding {
+  if (asymmetry === null) return { present: false, severity: 'mild', zones: [] };
+  const ratio = Math.abs(asymmetry) / SWELLING_MIN_ASYMMETRY;
+  if (ratio < 1) return { present: false, severity: 'mild', zones: [] };
+  const score = overThreshold(ratio);
+  return { present: present(score), severity: severity(score), zones: [asymmetry > 0 ? 'left_cheek' : 'right_cheek'] };
 }
 
 /** Severity from a 0-1 score. More conservative thresholds to avoid false positives on normal skin variations. */
@@ -347,7 +897,10 @@ export async function analyzeSkinFromLandmarks(
     }
   }
 
-  // ---- Brightness per zone (for skin type / swellness) ----
+  // The person's skin tone in Lab: the reference for the spot and redness checks below.
+  const tone = measureSkinTone(ctx, width, height, lm);
+
+  // ---- Brightness per zone (for skin type) ----
   const zoneBright: Record<string, number> = {};
   for (const zone of MAJOR_ZONES) {
     const c = zoneColour[zone];
@@ -367,104 +920,13 @@ export async function analyzeSkinFromLandmarks(
   else if (cheeksDrier && tZoneBright < 140) skin_type = 'dry';
   else skin_type = 'normal';
 
-  // ---- Redness across all zones (major + under eye) ----
-  const rednessZones: string[] = [];
-  let rednessScore = 0;
-  const checkRed = (zone: string, c: { r: number; g: number; b: number } | null) => {
-    if (!c) return;
-    const redRatio = c.r / Math.max(1, (c.g + c.b) / 2);
-    const score = Math.min(1, Math.max(0, (redRatio - 1.3) / 0.45));
-    if (score > 0.4) {
-      rednessZones.push(zone);
-      rednessScore = Math.max(rednessScore, score);
-    }
-  };
-  for (const zone of ALL_ZONES) {
-    checkRed(zone, zoneColour[zone]);
-  }
-  const redness = { present: present(rednessScore), severity: severity(rednessScore), zones: rednessZones };
+  // ---- Acne, pores, dark spots, redness: per-pixel texture on bare skin (see measureTexture) ----
+  const texture = measureTexture(canvas, width, height, lm, tone);
+  const { acne, pores } = acneAndPores(texture);
+  const { dark_spots, redness } = darkSpotsAndRedness(texture);
 
-  // ---- Acne across bare zones (forehead + both cheeks) + texture boost ----
-  let acneScore = 0;
-  const acneZones: string[] = [];
-  const checkAcne = (zone: string, c: { r: number; g: number; b: number } | null) => {
-    if (!c) return;
-    const redRatio = c.r / Math.max(1, (c.g + c.b) / 2);
-    const score = Math.min(1, Math.max(0, (redRatio - 1.2) / 0.4));
-    if (score > 0.3) {
-      acneZones.push(zone);
-      acneScore = Math.max(acneScore, score);
-    }
-  };
-  // Acne only on the bare major skin zones — never under the eyes.
-  for (const zone of MAJOR_ZONES) {
-    checkAcne(zone, zoneColour[zone]);
-  }
-  // Texture variance boost on the three major zones.
-  const majorPoints = MAJOR_ZONES.flatMap(z => zonePoints[z]);
-  const majorVar = zoneColorVariance(ctx, width, height, majorPoints);
-  if (majorVar > 400) acneScore = Math.min(1, acneScore + 0.2);
-  const acne = { present: present(acneScore), severity: severity(acneScore), zones: acneZones };
-
-  // ---- Pores: texture variance across the three major zones ----
-  let poresScore = 0;
-  const poresZones: string[] = [];
-  for (const zone of MAJOR_ZONES) {
-    const v = zoneColorVariance(ctx, width, height, zonePoints[zone]);
-    if (v > 500) { poresScore = Math.min(1, poresScore + 0.4); poresZones.push(zone); }
-  }
-  const pores = { present: present(poresScore), severity: severity(poresScore), zones: poresZones };
-
-  // ---- Dark spots: broader sampling patch around each zone landmark ----
-  // Samples a 5x5 neighbourhood around each landmark (wider than acne/pores single-pixel
-  // sampling) so dark spots between landmarks are caught too. A landmark counts as
-  // "has dark spot" when any pixel in its patch is visibly darker than the zone average.
-  // Restricted to the bare major zones so dark spots don't bleed into under-eye.
-  let darkSpotsScore = 0;
-  const darkSpotsZones: string[] = [];
-  const darkSpotPatchRadius = 3; // 7x7 patch — ~15% broader radius than acne/pores single pixel
-  for (const zone of MAJOR_ZONES) {
-    const c = zoneColour[zone];
-    const pts = zonePoints[zone];
-    if (!c || pts.length === 0) continue;
-    const zoneLum = 0.299 * c.r + 0.587 * c.g + 0.114 * c.b;
-    let darkLandmarks = 0;
-    for (const p of pts) {
-      const cx = Math.round(p.x * width);
-      const cy = Math.round(p.y * height);
-      let hasDarkPixel = false;
-      for (let dy = -darkSpotPatchRadius; dy <= darkSpotPatchRadius && !hasDarkPixel; dy++) {
-        for (let dx = -darkSpotPatchRadius; dx <= darkSpotPatchRadius && !hasDarkPixel; dx++) {
-          const px = cx + dx;
-          const py = cy + dy;
-          if (px < 0 || px >= width || py < 0 || py >= height) continue;
-          try {
-            const d = ctx.getImageData(px, py, 1, 1).data;
-            const lum = 0.299 * d[0] + 0.587 * d[1] + 0.114 * d[2];
-            if (lum < zoneLum - 35) hasDarkPixel = true;
-          } catch {}
-        }
-      }
-      if (hasDarkPixel) darkLandmarks++;
-    }
-    if (pts.length > 0 && darkLandmarks / pts.length > 0.3) {
-      darkSpotsScore = Math.min(1, darkSpotsScore + 0.3);
-      darkSpotsZones.push(zone);
-    }
-  }
-  const dark_spots = { present: present(darkSpotsScore), severity: severity(darkSpotsScore), zones: darkSpotsZones };
-
-  // ---- Swellness: left-right cheek brightness asymmetry ----
-  let swellnessScore = 0;
-  const swellnessZones: string[] = [];
-  if (zoneColour.left_cheek && zoneColour.right_cheek) {
-    const diff = Math.abs(cheekBrightL - cheekBrightR);
-    if (diff > 20) {
-      swellnessScore = Math.min(1, diff / 60);
-      swellnessZones.push(cheekBrightL < cheekBrightR ? 'left_cheek' : 'right_cheek');
-    }
-  }
-  const swellness = { present: present(swellnessScore), severity: severity(swellnessScore), zones: swellnessZones };
+  // ---- Swelling: mid-cheek fullness from the 3D face mesh (see cheekAsymmetry) ----
+  const swellness = swellingOf(cheekAsymmetry(lm, width, height));
 
   // ---- Confidence ----
   let confidence: SkinAnalysis['confidence'] = 'low';

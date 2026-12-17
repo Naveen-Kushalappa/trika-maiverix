@@ -1,0 +1,31 @@
+{
+  "stage": "code-generation",
+  "upstream_ids": ["FR1.1", "FR1.2", "FR1.3", "FR1.4", "FR1.5", "FR2.1", "FR2.2", "FR2.3", "FR2.4", "FR2.5", "FR2.6", "FR3.1", "FR4.1", "FR4.2", "FR5.1", "FR5.2", "FR5.3", "FR5.4", "FR5.5", "FR5.6", "FR6.1", "NFR1", "NFR2", "NFR3", "NFR4"],
+  "coverage": [
+    { "id": "FR1.1", "status": "OK", "target": "lib/recommendService.ts" },
+    { "id": "FR1.2", "status": "OK", "target": "lib/recommendService.ts" },
+    { "id": "FR1.3", "status": "OK", "target": "lib/recommendService.ts" },
+    { "id": "FR1.4", "status": "OK", "target": "lib/recommendService.ts" },
+    { "id": "FR1.5", "status": "OK", "target": "lib/recommendService.ts" },
+    { "id": "FR2.1", "status": "OK", "target": "app/upload/page.tsx" },
+    { "id": "FR2.2", "status": "OK", "target": "lib/analyzeOutcome.ts" },
+    { "id": "FR2.3", "status": "OK", "target": "app/upload/page.tsx" },
+    { "id": "FR2.4", "status": "OK", "target": "lib/analyzeOutcome.ts" },
+    { "id": "FR2.5", "status": "OK", "target": "app/upload/page.tsx" },
+    { "id": "FR2.6", "status": "OK", "target": "lib/analyzeService.ts" },
+    { "id": "FR3.1", "status": "OK", "target": "app/api/analyze/route.ts" },
+    { "id": "FR4.1", "status": "OK", "target": "lib/llm/config.ts" },
+    { "id": "FR4.2", "status": "OK", "target": "app/upload/page.tsx" },
+    { "id": "FR5.1", "status": "OK", "target": "scripts/load-test.mjs" },
+    { "id": "FR5.2", "status": "OK", "target": "scripts/loadTestCore.mjs" },
+    { "id": "FR5.3", "status": "OK", "target": "scripts/loadTestCore.mjs" },
+    { "id": "FR5.4", "status": "OK", "target": "scripts/load-test.mjs" },
+    { "id": "FR5.5", "status": "OK", "target": "README.md" },
+    { "id": "FR5.6", "status": "OK", "target": "scripts/load-test.mjs" },
+    { "id": "FR6.1", "status": "OK", "target": "README.md" },
+    { "id": "NFR1", "status": "OK", "target": "lib/llm/config.ts" },
+    { "id": "NFR2", "status": "OK", "target": "app/upload/page.tsx" },
+    { "id": "NFR3", "status": "OK", "target": "__tests__/analyzeService.test.ts" },
+    { "id": "NFR4", "status": "OK", "target": "__tests__/recommendSecurity.test.ts" }
+  ]
+}

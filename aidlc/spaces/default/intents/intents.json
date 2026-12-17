@@ -174,5 +174,13 @@
     "scope": "bugfix",
     "status": "in-flight",
     "request": "1922ca19"
+  },
+  {
+    "uuid": "01a283ac-40d8-79d2-bfd8-1ed0314e3598",
+    "slug": "demo-load-readiness",
+    "dirName": "261217-demo-load-readiness",
+    "scope": "express",
+    "status": "complete",
+    "request": "4fa5a592"
   }
 ]

@@ -6,6 +6,25 @@ import type {
 } from '@mediapipe/tasks-vision';
 import { countFaces } from './faceCount.ts';
 
+/**
+ * MediaPipe's engine prints progress lines such as "INFO: Created TensorFlow Lite XNNPACK delegate
+ * for CPU." through console.error. Next's dev tools count every console.error as an Issue, so each
+ * photo showed "2 Issues" for two harmless lines.
+ */
+export function isMediapipeInfoLine(args: readonly unknown[]): boolean {
+  return typeof args[0] === 'string' && args[0].startsWith('INFO: ');
+}
+
+// Drop only those INFO lines, once, in the browser; every other error still gets through.
+if (typeof window !== 'undefined' && !(window as { __mpInfoFiltered?: boolean }).__mpInfoFiltered) {
+  (window as { __mpInfoFiltered?: boolean }).__mpInfoFiltered = true;
+  const original = console.error;
+  console.error = (...args: unknown[]) => {
+    if (isMediapipeInfoLine(args)) return;
+    original.apply(console, args);
+  };
+}
+
 // ponytail: singleton detectors — one per model, reinstantiate if multi-user SSR ever needed
 let detector: FaceDetectorType | null = null;
 let landmarker: FaceLandmarkerType | null = null;

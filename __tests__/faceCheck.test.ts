@@ -8,6 +8,7 @@ import {
   swellingOf,
   turnedAwayCheek,
   classifySkinColor,
+  isMediapipeInfoLine,
   itaOf,
   rgbToLab,
   ACNE_MIN_DENSITY,
@@ -207,4 +208,12 @@ test('the cheek turned away from the camera is the one skipped', () => {
   assert.equal(turnedAwayCheek(faceMesh(), 1000, 1000), null);
   assert.equal(turnedAwayCheek(faceMesh(0.2, 0.2, 0.3), 1000, 1000), 'left_cheek');
   assert.equal(turnedAwayCheek(faceMesh(0.2, 0.2, 0.7), 1000, 1000), 'right_cheek');
+});
+
+// MediaPipe logs harmless INFO lines through console.error; only those are filtered out.
+test('only MediaPipe INFO lines are treated as harmless console output', () => {
+  assert.equal(isMediapipeInfoLine(['INFO: Created TensorFlow Lite XNNPACK delegate for CPU.']), true);
+  assert.equal(isMediapipeInfoLine(['Error: Image load failed']), false);
+  assert.equal(isMediapipeInfoLine([new Error('INFO: not a string')]), false);
+  assert.equal(isMediapipeInfoLine([]), false);
 });

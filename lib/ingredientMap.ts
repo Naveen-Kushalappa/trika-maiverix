@@ -136,6 +136,7 @@ export const INGREDIENT_SYNONYMS: ReadonlyArray<readonly [string, IngredientId]>
   ['centella asiatica', 'centella'],
   ['centella asiatica extract', 'centella'],
   ['cica', 'centella'],
+  ['cica extract', 'centella'],
   ['madecassoside', 'centella'],
   ['asiaticoside', 'centella'],
   ['colloidal oatmeal', 'colloidal_oatmeal'],

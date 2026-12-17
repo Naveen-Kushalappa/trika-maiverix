@@ -10,6 +10,7 @@ import { readReportSource } from '@/lib/reportRows';
 import { browserToAnalysis, chooseAnalysisPath, type BrowserSkin, type BuiltAnalysis } from '@/lib/browserAnalysis';
 import { decideAnalyzeOutcome, shouldUseBrowserFallback, type AnalyzeResponseInput } from '@/lib/analyzeOutcome';
 import { clearConsent, hasConsent } from '@/lib/consent';
+import { clearBrowserAnalysis, PHOTO_KEY } from '@/lib/startOver';
 import ConsentGuard from '@/app/_components/ConsentGuard';
 import Loader from '@/app/_components/Loader';
 import { CARD_CLASS, CARD_MAIN_CLASS } from '@/lib/site';
@@ -27,7 +28,7 @@ const ANALYZE_CLIENT_TIMEOUT_MS = 22000;
 
 type Status = 'idle' | 'preview' | 'submitting' | 'error' | 'camera';
 
-function fileToDataUrl(f: File): Promise<string> {
+function fileToDataUrl(f: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(reader.result as string);
@@ -238,6 +239,9 @@ function UploadContent() {
   async function handleSubmit() {
     if (!file) return;
     if (!requireConsent()) return;
+    // A new photo is being analysed: drop the previous one's results, edits and photo, so the
+    // report can only show this photo and its own results.
+    clearBrowserAnalysis();
     setStatus('submitting');
     setError(null);
     setErrorKind('general');
@@ -273,9 +277,11 @@ function UploadContent() {
         const zoneLandmarks: Record<string, { x: number; y: number }[]> = {};
         // ZONE_LANDMARKS is available from the same import; we reference its keys.
         for (const zone of ['forehead', 'left_cheek', 'right_cheek', 'under_eyes', 'nose', 'lips', 'chin']) {
-          const indices = (await import('@/lib/faceCheck')).ZONE_LANDMARKS[zone];
+          const { ZONE_LANDMARKS, toPersonSide } = await import('@/lib/faceCheck');
+          const indices = ZONE_LANDMARKS[zone];
           if (indices) {
-            zoneLandmarks[zone] = indices
+            // Keyed by the person's own cheek, like the findings' zones.
+            zoneLandmarks[toPersonSide(zone)] = indices
               .map(i => {
                 const p = lm[i];
                 return p ? { x: p.x, y: p.y } : null;
@@ -302,10 +308,12 @@ function UploadContent() {
       return;
     }
 
-    // 3. Save the photo as a data URL in localStorage so /report can show it.
+    // 3. Save the resized photo as a data URL in sessionStorage so /report can show it. It is
+    //    gone when the tab closes, as the consent notice promises. The resized copy (1024 px JPEG,
+    //    a few hundred KB) fits the ~5 MB storage limit; the original (up to 10 MB) would not.
     //    Non-fatal: a full or blocked storage only means the report has no picture.
     try {
-      localStorage.setItem('df_skin_image', await fileToDataUrl(file));
+      sessionStorage.setItem(PHOTO_KEY, await fileToDataUrl(blob));
     } catch (e) {
       console.error('Could not save the photo for the report', e);
     }

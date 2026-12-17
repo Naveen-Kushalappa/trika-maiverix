@@ -9,9 +9,14 @@ import {
   turnedAwayCheek,
   classifySkinColor,
   isMediapipeInfoLine,
+  onPersonSides,
+  toPersonSide,
   itaOf,
   rgbToLab,
-  ACNE_MIN_DENSITY,
+  ACNE_MIN_SPOTS,
+  ACNE_MIN_ZONE_SPOTS,
+  ACNE_MODERATE_SPOTS,
+  ACNE_SEVERE_SPOTS,
   DARK_SPOTS_MIN_MARKS,
   PORES_MIN_DENSITY,
   REDNESS_MIN_DENSITY,
@@ -60,55 +65,54 @@ test('ITA is high for light skin and negative for deep skin', () => {
 });
 
 // ---- Acne and pores ---------------------------------------------------------------------------
+// acne: separate red spots in the zone; pores: share of the zone's skin that is pore pits.
 const clear = { acne: 0, pores: 0 };
 
 test('acne and pores never report the same zone', () => {
-  const both = { acne: ACNE_MIN_DENSITY * 2, pores: PORES_MIN_DENSITY * 3 };
-  const r = acneAndPores({ forehead: both, left_cheek: both, right_cheek: both });
+  const both = { acne: 5, pores: PORES_MIN_DENSITY * 3 };
+  const r = acneAndPores({ forehead: both, left_cheek: both, right_cheek: { acne: 0, pores: PORES_MIN_DENSITY * 3 } });
   for (const z of r.acne.zones) assert.ok(!r.pores.zones.includes(z), `${z} is in both`);
-  assert.deepEqual(r.acne.zones, []); // pores is the stronger signal here
-  assert.deepEqual(r.pores.zones, ['forehead', 'left_cheek', 'right_cheek']);
-});
-
-test('a zone over both thresholds goes to the stronger finding', () => {
-  const r = acneAndPores({
-    forehead: clear,
-    left_cheek: { acne: ACNE_MIN_DENSITY * 3, pores: PORES_MIN_DENSITY * 1.2 },
-    right_cheek: { acne: 0, pores: PORES_MIN_DENSITY * 2 },
-  });
-  assert.deepEqual(r.acne.zones, ['left_cheek']);
+  assert.deepEqual(r.acne.zones, ['forehead', 'left_cheek']);
   assert.deepEqual(r.pores.zones, ['right_cheek']);
 });
 
-test('reference photo with an acne-prone cheek: acne on that cheek, no pores', () => {
-  // Pixel shares measured on the reference photo (forehead, left cheek, right cheek).
-  const r = acneAndPores({
-    forehead: { acne: 0, pores: 0.003 },
-    left_cheek: { acne: 0, pores: 0.006 },
-    right_cheek: { acne: 0.022, pores: 0.005 },
+test('reference photo with acne (full size and a small copy): moderate acne, no pores', () => {
+  // Spot counts measured on the photo (forehead, left cheek, right cheek).
+  const full = acneAndPores({
+    forehead: { acne: 2, pores: 0.004 },
+    left_cheek: { acne: 3, pores: 0.001 },
+    right_cheek: { acne: 19, pores: 0.002 },
   });
-  assert.deepEqual(r.acne.zones, ['right_cheek']);
-  assert.equal(r.acne.present, true);
-  assert.equal(r.acne.severity, 'moderate');
-  assert.equal(r.pores.present, false);
+  assert.equal(full.acne.severity, 'moderate');
+  assert.deepEqual(full.acne.zones, ['left_cheek', 'right_cheek']);
+  assert.equal(full.pores.present, false);
+  const small = acneAndPores({ forehead: { acne: 4, pores: 0 }, left_cheek: { acne: 3, pores: 0 }, right_cheek: { acne: 19, pores: 0 } });
+  assert.equal(small.acne.severity, 'moderate');
+  assert.deepEqual(small.acne.zones, ['forehead', 'left_cheek', 'right_cheek']);
 });
 
-test('clear reference photos (blush, freckles, hair over a cheek, beard) report no acne', () => {
+test('clear reference photos (turned head, blush, beard, visible pores) report no acne', () => {
   const measured = [
-    { forehead: { acne: 0, pores: 0 }, left_cheek: { acne: 0.004, pores: 0 }, right_cheek: { acne: 0, pores: 0 } },
-    { forehead: { acne: 0, pores: 0 }, left_cheek: { acne: 0, pores: 0 }, right_cheek: { acne: 0, pores: 0.005 } },
-    { forehead: { acne: 0, pores: 0 }, left_cheek: { acne: 0.006, pores: 0 }, right_cheek: { acne: 0.001, pores: 0 } },
-    { forehead: { acne: 0, pores: 0 }, left_cheek: { acne: 0.001, pores: 0.001 }, right_cheek: { acne: 0, pores: 0 } },
+    { forehead: { acne: 0, pores: 0 }, left_cheek: { acne: 2, pores: 0 }, right_cheek: { acne: 0, pores: 0 } },
+    { forehead: { acne: 0, pores: 0 }, left_cheek: { acne: 0, pores: 0 }, right_cheek: { acne: 7, pores: 0 } },
+    { forehead: { acne: 0, pores: 0 }, left_cheek: { acne: 1, pores: 0 }, right_cheek: { acne: 0, pores: 0 } },
+    { forehead: { acne: 4, pores: 0.028 }, left_cheek: { acne: 0, pores: 0.005 }, right_cheek: { acne: 1, pores: 0.029 } },
   ];
   for (const m of measured) assert.equal(acneAndPores(m).acne.present, false);
 });
 
-test('severity grows with how far over the threshold a zone is', () => {
-  const at = (k: number) => acneAndPores({ forehead: { acne: ACNE_MIN_DENSITY * k, pores: 0 }, left_cheek: clear, right_cheek: clear }).acne;
-  assert.equal(at(0.9).present, false);
-  assert.equal(at(1).severity, 'mild');
-  assert.equal(at(2).severity, 'moderate');
-  assert.equal(at(3).severity, 'severe');
+test('acne severity follows the whole-face spot count', () => {
+  const at = (n: number) => acneAndPores({ forehead: { acne: n, pores: 0 }, left_cheek: clear, right_cheek: clear }).acne;
+  assert.equal(at(ACNE_MIN_SPOTS - 1).present, false);
+  assert.equal(at(ACNE_MIN_SPOTS).severity, 'mild');
+  assert.equal(at(ACNE_MODERATE_SPOTS - 1).severity, 'mild');
+  assert.equal(at(ACNE_MODERATE_SPOTS).severity, 'moderate');
+  assert.equal(at(ACNE_SEVERE_SPOTS).severity, 'severe');
+});
+
+test('a zone with only a stray spot or two is not listed for acne', () => {
+  const r = acneAndPores({ forehead: { acne: ACNE_MIN_ZONE_SPOTS - 1, pores: 0 }, left_cheek: { acne: 12, pores: 0 }, right_cheek: clear });
+  assert.deepEqual(r.acne.zones, ['left_cheek']);
 });
 
 // ---- Dark spots and redness ----
@@ -198,7 +202,7 @@ test('a clearly fuller cheek is reported on that side only', () => {
   assert.deepEqual(swellingOf(-asym!).zones, ['right_cheek']);
 });
 
-test('normal face asymmetry (the reference photos are all under 2%) is not swelling', () => {
+test('normal face asymmetry (ten reference photos all measure under 2%) is not swelling', () => {
   assert.equal(swellingOf(0.019).present, false);
   assert.equal(swellingOf(-0.019).present, false);
   assert.equal(swellingOf(null).present, false);
@@ -216,4 +220,44 @@ test('only MediaPipe INFO lines are treated as harmless console output', () => {
   assert.equal(isMediapipeInfoLine(['Error: Image load failed']), false);
   assert.equal(isMediapipeInfoLine([new Error('INFO: not a string')]), false);
   assert.equal(isMediapipeInfoLine([]), false);
+});
+
+test('dark-spot severity is lenient: a few marks are mild, many are moderate or severe', () => {
+  const at = (marks: number) => darkSpotsAndRedness({ left_cheek: { darkSpots: marks, redness: 0 } }).dark_spots.severity;
+  assert.equal(at(DARK_SPOTS_MIN_MARKS * 3 - 1), 'mild');
+  assert.equal(at(DARK_SPOTS_MIN_MARKS * 3), 'moderate');
+  assert.equal(at(DARK_SPOTS_MIN_MARKS * 6), 'severe');
+});
+
+test('pores reach moderate sooner: visible pores over a zone (about 1.9x, measured) are moderate', () => {
+  const at = (k: number) => acneAndPores({ forehead: { acne: 0, pores: PORES_MIN_DENSITY * k }, left_cheek: clear, right_cheek: clear }).pores;
+  assert.equal(at(0.9).present, false);
+  assert.equal(at(1).severity, 'mild');
+  assert.equal(at(1.9).severity, 'moderate');
+  assert.equal(at(3).severity, 'severe');
+});
+
+test('reference photo with visible pores: moderate pores on the forehead and right cheek, no acne', () => {
+  const r = acneAndPores({
+    forehead: { acne: 0, pores: 0.028 },
+    left_cheek: { acne: 0, pores: 0.005 },
+    right_cheek: { acne: 0, pores: 0.029 },
+  });
+  assert.equal(r.pores.severity, 'moderate');
+  assert.deepEqual(r.pores.zones, ['forehead', 'right_cheek']);
+  assert.equal(r.acne.present, false);
+});
+
+// ---- Cheek sides ----
+
+test('a cheek on the left of the photo is the person\'s own right cheek, and the other way round', () => {
+  assert.equal(toPersonSide('left_cheek'), 'right_cheek');
+  assert.equal(toPersonSide('right_cheek'), 'left_cheek');
+  for (const zone of ['forehead', 'under_eyes', 'nose', 'chin']) assert.equal(toPersonSide(zone), zone);
+});
+
+test('findings are reported on the person\'s own cheeks', () => {
+  const found = { present: true, severity: 'mild' as const, zones: ['forehead', 'left_cheek'] };
+  assert.deepEqual(onPersonSides(found), { present: true, severity: 'mild', zones: ['forehead', 'right_cheek'] });
+  assert.deepEqual(found.zones, ['forehead', 'left_cheek']); // the input is not changed
 });

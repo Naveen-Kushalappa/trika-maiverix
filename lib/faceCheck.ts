@@ -369,8 +369,9 @@ export const TEXTURE_LANDMARKS: Record<'forehead' | 'left_cheek' | 'right_cheek'
 
 export type TextureZone = keyof typeof TEXTURE_LANDMARKS;
 /**
- * Share (0-1) of a zone's skin pixels that show acne, pores or redness, and the number of
- * separate dark marks in it (a share is the wrong measure for a few small scattered marks).
+ * Share (0-1) of a zone's skin pixels that show pores or redness, and the number of separate
+ * red spots (acne) and dark marks in it (a share is the wrong measure for a few small scattered
+ * spots).
  */
 export type ZoneTexture = { acne: number; pores: number; darkSpots: number; redness: number };
 
@@ -419,10 +420,19 @@ const MAX_NON_SKIN_SHARE = 0.15;
 const SKIN_COLOUR_TOLERANCE = 14;
 
 /**
- * Share of a zone's skin pixels that must show a finding for the zone to count. Calibrated on
- * six reference photos (values in __tests__/faceCheck.test.ts).
+ * Acne is counted in separate red spots over the whole face, like a dermatologist's lesion
+ * count: fewer than ACNE_MIN_SPOTS is not acne, then mild, moderate from ACNE_MODERATE_SPOTS,
+ * severe from ACNE_SEVERE_SPOTS. Calibrated on the reference photos: the acne-prone face has
+ * 24-26 spots (at full size and as a small copy), every clear face 7 or fewer.
  */
-export const ACNE_MIN_DENSITY = 0.012;
+export const ACNE_MIN_SPOTS = 10;
+export const ACNE_MODERATE_SPOTS = 20;
+export const ACNE_SEVERE_SPOTS = 50;
+/** A zone with at least this many spots is listed as an acne zone. */
+export const ACNE_MIN_ZONE_SPOTS = 3;
+/** A red spot is at least this many connected pixels at the texture scale. */
+const MIN_ACNE_SPOT_PIXELS = 4;
+/** Share of a zone's skin pixels that must be pore pits for the zone to count. */
 export const PORES_MIN_DENSITY = 0.015;
 /** Redness is a broad flush or a big inflamed patch, so it needs a larger share than spots. */
 export const REDNESS_MIN_DENSITY = 0.1;
@@ -635,8 +645,9 @@ export function measureTexture(
   const out = {} as Record<TextureZone, ZoneTexture>;
   for (const zone of Object.keys(TEXTURE_LANDMARKS) as TextureZone[]) {
     const z = zones[zone];
-    let skin = 0, acne = 0, pores = 0, redness = 0;
+    let skin = 0, pores = 0, redness = 0;
     const darkMask = z ? new Uint8Array(z.w * z.h) : new Uint8Array(0);
+    const acneMask = z ? new Uint8Array(z.w * z.h) : new Uint8Array(0);
     if (z) {
       const { w, h } = z;
       const notSkin = new Float64Array(w * h);
@@ -690,7 +701,7 @@ export function measureTexture(
           }
           skin++;
           const spotRedness = mean(iA, x, y, SPOT_RADIUS) - mean(iA, x, y, LOCAL_RADIUS);
-          if (spotRedness > options.acneDelta) { acne++; continue; }
+          if (spotRedness > options.acneDelta) { acneMask[k] = 1; continue; }
           if (aBroad - usualA > options.rednessDelta && lMark > lBroad - options.darkDelta / 2 && L > r.L - REDNESS_MAX_SHADE) { redness++; continue; }
           if (isDarkMark) { darkMask[k] = 1; continue; }
           if (spotRedness > options.acneDelta / 2) continue; // faintly red: none of the others
@@ -700,8 +711,9 @@ export function measureTexture(
       }
     }
     const darkSpots = z ? countMarks(darkMask, z.w, z.h, MIN_MARK_PIXELS, MARK_CROWD_RADIUS, options.markCrowding) : 0;
+    const acne = z ? countMarks(acneMask, z.w, z.h, MIN_ACNE_SPOT_PIXELS) : 0;
     out[zone] = skin > 0
-      ? { acne: acne / skin, pores: pores / skin, darkSpots, redness: redness / skin }
+      ? { acne, pores: pores / skin, darkSpots, redness: redness / skin }
       : { acne: 0, pores: 0, darkSpots: 0, redness: 0 };
   }
   return out;
@@ -709,38 +721,62 @@ export function measureTexture(
 
 type Finding = { present: boolean; severity: 'mild' | 'moderate' | 'severe'; zones: string[] };
 
-/** Score for a zone `ratio` times over its threshold: 1x is just present (mild), 2x moderate, ~3x severe. */
-function overThreshold(ratio: number): number {
-  return Math.min(1, 0.26 + (ratio - 1) * 0.25);
+/** A zone this many times over its threshold is moderate; below it, mild. */
+const MODERATE_RATIO = 3;
+/** A zone this many times over its threshold is severe. */
+const SEVERE_RATIO = 6;
+
+/**
+ * Score for a zone `ratio` times over its threshold. Lenient on purpose: a finding is mild until
+ * it is clearly strong (MODERATE_RATIO), and severe only when it is far over (SEVERE_RATIO).
+ */
+function overThreshold(ratio: number, moderateRatio = MODERATE_RATIO, severeRatio = SEVERE_RATIO): number {
+  if (ratio >= severeRatio) return 0.8;
+  if (ratio >= moderateRatio) return 0.5;
+  return 0.3;
 }
 
+/**
+ * Pores grow in severity sooner than the other findings: visible pores over a whole zone
+ * (about 1.5x the threshold) already read as moderate. Calibrated on a photo with clearly
+ * visible forehead and cheek pores, which measured about 1.9x.
+ */
+const PORES_MODERATE_RATIO = 1.5;
+const PORES_SEVERE_RATIO = 3;
+
 /** One finding from the zones' shares, given which zones may count. */
-function findingOf(zones: [string, number][], threshold: number): Finding {
+function findingOf(
+  zones: [string, number][], threshold: number,
+  moderateRatio = MODERATE_RATIO, severeRatio = SEVERE_RATIO,
+): Finding {
   let score = 0;
   const hit: string[] = [];
   for (const [zone, share] of zones) {
     const ratio = share / threshold;
     if (ratio < 1) continue;
     hit.push(zone);
-    score = Math.max(score, overThreshold(ratio));
+    score = Math.max(score, overThreshold(ratio, moderateRatio, severeRatio));
   }
   return { present: present(score), severity: severity(score), zones: hit };
 }
 
 /**
- * Acne and pores findings from per-zone texture. A zone above both thresholds is reported only
- * for the stronger of the two (relative to its threshold), so the two lists never share a zone.
+ * Acne and pores findings from per-zone texture (acne: red spot count; pores: share of skin).
+ * Acne goes by the whole face's spot count; its zones are those with ACNE_MIN_ZONE_SPOTS or more.
+ * A zone listed for acne is never also listed for pores.
  */
 export function acneAndPores(texture: Record<string, { acne: number; pores: number }>): { acne: Finding; pores: Finding } {
-  const acneZones: [string, number][] = [];
-  const poresZones: [string, number][] = [];
-  for (const [zone, t] of Object.entries(texture)) {
-    const acneRatio = t.acne / ACNE_MIN_DENSITY;
-    const poresRatio = t.pores / PORES_MIN_DENSITY;
-    if (acneRatio >= 1 && acneRatio >= poresRatio) acneZones.push([zone, t.acne]);
-    else if (poresRatio >= 1) poresZones.push([zone, t.pores]);
+  const entries = Object.entries(texture);
+  const spots = entries.reduce((n, [, t]) => n + t.acne, 0);
+  let acne: Finding = { present: false, severity: 'mild', zones: [] };
+  if (spots >= ACNE_MIN_SPOTS) {
+    const sev = spots >= ACNE_SEVERE_SPOTS ? 'severe' : spots >= ACNE_MODERATE_SPOTS ? 'moderate' : 'mild';
+    acne = { present: true, severity: sev, zones: entries.filter(([, t]) => t.acne >= ACNE_MIN_ZONE_SPOTS).map(([z]) => z) };
   }
-  return { acne: findingOf(acneZones, ACNE_MIN_DENSITY), pores: findingOf(poresZones, PORES_MIN_DENSITY) };
+  const poresZones = entries
+    .filter(([z]) => !acne.zones.includes(z))
+    .map(([z, t]): [string, number] => [z, t.pores]);
+  return { acne, pores: findingOf(poresZones, PORES_MIN_DENSITY, PORES_MODERATE_RATIO, PORES_SEVERE_RATIO) };
 }
 
 /** Dark spots and redness findings from per-zone texture. */
@@ -808,6 +844,25 @@ export function swellingOf(asymmetry: number | null): Finding {
   if (ratio < 1) return { present: false, severity: 'mild', zones: [] };
   const score = overThreshold(ratio);
   return { present: present(score), severity: severity(score), zones: [asymmetry > 0 ? 'left_cheek' : 'right_cheek'] };
+}
+
+// ---- Cheek sides -----------------------------------------------------------------------------
+//
+// Inside this file 'left_cheek' and 'right_cheek' are the LEFT and RIGHT SIDES OF THE PHOTO (the
+// landmark lists are picked that way). Photos are not mirrored, so the photo's left side shows
+// the person's own right cheek. The report talks to the person about their own face, so every
+// finding's zones are switched to the person's sides on the way out.
+
+/** The person's own cheek for a zone named by photo side; other zones are unchanged. */
+export function toPersonSide(zone: string): string {
+  if (zone === 'left_cheek') return 'right_cheek';
+  if (zone === 'right_cheek') return 'left_cheek';
+  return zone;
+}
+
+/** A finding with its zones named by the person's own sides. */
+export function onPersonSides<T extends { zones: string[] }>(finding: T): T {
+  return { ...finding, zones: finding.zones.map(toPersonSide) };
 }
 
 /** Severity from a 0-1 score. More conservative thresholds to avoid false positives on normal skin variations. */
@@ -934,12 +989,32 @@ export async function analyzeSkinFromLandmarks(
   else if (cheeksDrier && tZoneBright < 140) skin_type = 'dry';
   else skin_type = 'normal';
 
-  // ---- Acne, pores, dark spots, redness: per-pixel texture on bare skin (see measureTexture) ----
+  // ---- Redness across all zones (major + under eye) ----
+  const rednessZones: string[] = [];
+  let rednessScore = 0;
+  const checkRed = (zone: string, c: { r: number; g: number; b: number } | null) => {
+    if (!c) return;
+    const redRatio = c.r / Math.max(1, (c.g + c.b) / 2);
+    const score = Math.min(1, Math.max(0, (redRatio - 1.3) / 0.45));
+    if (score > 0.4) {
+      rednessZones.push(zone);
+      rednessScore = Math.max(rednessScore, score);
+    }
+  };
+  for (const zone of ALL_ZONES) {
+    checkRed(zone, zoneColour[zone]);
+  }
+  const redness = { present: present(rednessScore), severity: severity(rednessScore), zones: rednessZones };
+
+  // ---- Acne, pores and dark spots: per-pixel texture on bare skin (see measureTexture) ----
+  // A zone is reported for acne or pores, never both.
   const texture = measureTexture(canvas, width, height, lm, tone);
   const { acne, pores } = acneAndPores(texture);
-  const { dark_spots, redness } = darkSpotsAndRedness(texture);
+  const { dark_spots } = darkSpotsAndRedness(texture);
+
 
   // ---- Swelling: mid-cheek fullness from the 3D face mesh (see cheekAsymmetry) ----
+  // Face shape, not brightness, so side lighting and shadow do not read as swelling.
   const swellness = swellingOf(cheekAsymmetry(lm, width, height));
 
   // ---- Confidence ----
@@ -949,14 +1024,15 @@ export async function analyzeSkinFromLandmarks(
     confidence = 'high';
   }
 
+  // Zones are measured by photo side; the report names the person's own cheeks.
   const analysis: SkinAnalysis = {
     skin_type,
     skin_color,
-    acne,
-    pores,
-    dark_spots,
-    redness,
-    swellness,
+    acne: onPersonSides(acne),
+    pores: onPersonSides(pores),
+    dark_spots: onPersonSides(dark_spots),
+    redness: onPersonSides(redness),
+    swellness: onPersonSides(swellness),
     confidence,
   };
 

@@ -1,4 +1,5 @@
 import ProductImage from '@/app/_components/ProductImage';
+import { whereToBuyUrl } from '@/lib/productLinks';
 import { formatPrice, outOfTierLabel } from '@/lib/recommendations';
 import type { BudgetChoice, RecommendedProduct } from '@/lib/recommendations';
 
@@ -57,6 +58,29 @@ export default function ProductCard({ product, choice }: ProductCardProps) {
           <p className="text-sm font-semibold text-brand">Why this suits you</p>
           <p className="mt-1 max-w-prose text-sm leading-relaxed text-foreground">{product.why}</p>
         </div>
+
+        <a
+          href={whereToBuyUrl(product)}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Where to buy ${product.name} (opens a new tab)`}
+          data-testid={`product-link-${product.id}`}
+          className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-brand hover:underline"
+        >
+          Where to buy
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            focusable="false"
+            fill="none"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="h-4 w-4 stroke-brand"
+          >
+            <path d="M7 17 17 7M8 7h9v9" />
+          </svg>
+        </a>
       </div>
     </article>
   );

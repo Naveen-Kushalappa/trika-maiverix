@@ -50,9 +50,12 @@ export interface AnalysisConcern {
   zones: AnalysisZone[];
 }
 
-/** A usable photo: the section 8 object plus `summary`, in the field order of section 8. */
+/**
+ * A usable photo: the section 8 object plus `summary`, in the field order of section 8. The only
+ * reason it can carry is `filter_detected`: analysed, but the upload page warns first.
+ */
 export interface UsableAnalysis {
-  photo_quality: { usable: true; reason: null };
+  photo_quality: { usable: true; reason: null | 'filter_detected' };
   skin_type: SkinType;
   concerns: AnalysisConcern[];
   sensitivity_flags: SensitivityFlag[];
@@ -134,9 +137,10 @@ function readFlags(value: unknown): SensitivityFlag[] | null {
  * valid parts only (so unknown fields are gone), or `{ ok: false }`. Never throws.
  *
  * `usable: false` needs one of the five reasons and nothing else: whatever else the model
- * sent is replaced by the fixed quality-fail shape. `usable: true` needs `reason` null (or
- * left out), a valid skin type, concerns, flags, `referral_flag` and `confidence`. The
- * `summary` is a string or null; a missing one is null (the service then writes its own).
+ * sent is replaced by the fixed quality-fail shape. `usable: true` needs `reason` null, left
+ * out or one of the five (only `filter_detected` is kept), a valid skin type, concerns, flags,
+ * `referral_flag` and `confidence`. The `summary` is a string or null; a missing one is null
+ * (the service then writes its own).
  */
 export function validateAnalysis(value: unknown): ValidationResult {
   if (!isRecord(value) || !isRecord(value.photo_quality)) return { ok: false };
@@ -149,8 +153,9 @@ export function validateAnalysis(value: unknown): ValidationResult {
   }
   if (usable !== true) return { ok: false };
   // A model that says "usable" but also names a valid quality reason (seen with Gemini on a
-  // polished stock photo) gave a full analysis: usable wins and the reason is dropped. An
-  // unknown reason is still invalid.
+  // polished stock photo) gave a full analysis: usable wins. `filter_detected` is kept for the
+  // warning on the upload page; the other four contradict "usable" and are dropped. An unknown
+  // reason is still invalid.
   if (reason !== null && reason !== undefined && !oneOf(PHOTO_QUALITY_REASONS, reason)) {
     return { ok: false };
   }
@@ -167,7 +172,7 @@ export function validateAnalysis(value: unknown): ValidationResult {
   return {
     ok: true,
     analysis: {
-      photo_quality: { usable: true, reason: null },
+      photo_quality: { usable: true, reason: reason === 'filter_detected' ? reason : null },
       skin_type: skinType,
       concerns,
       sensitivity_flags: flags,

@@ -214,39 +214,51 @@ function RoutineSection({ products }: { products: RecommendedProduct[] }) {
     { key: 'pm', title: 'Night', steps: routine.pm },
   ] as const;
   return (
-    <section className="flex flex-col gap-4" data-testid="routine">
-      <h2 className="text-lg font-semibold tracking-tight sm:text-xl">Your morning and night routine</h2>
-      <div className="grid gap-4 sm:grid-cols-2">
+    <section className="flex flex-col gap-5" data-testid="routine">
+      <div>
+        <h2 className="text-lg font-semibold tracking-tight sm:text-xl">Your morning and night routine</h2>
+        <p className="mt-1 text-sm text-muted">The same products as above, in the order to use them.</p>
+      </div>
+      <div className="grid gap-5 sm:grid-cols-2">
         {halves.map((half) => (
           <div
             key={half.key}
             data-testid={`routine-${half.key}`}
-            className="rounded-2xl border border-surface-border bg-surface p-4 shadow-sm"
+            className="rounded-2xl border border-surface-border bg-surface p-5 shadow-sm sm:p-6"
           >
-            <h3 className="text-sm font-semibold uppercase tracking-wide text-brand">{half.title}</h3>
-            <ol className="mt-3 flex flex-col gap-3">
+            <div className="flex items-baseline justify-between gap-3 border-b border-surface-border pb-4">
+              <h3 className="text-sm font-semibold uppercase tracking-wide text-brand">{half.title}</h3>
+              <p className="text-xs text-muted">
+                {half.steps.length} {half.steps.length === 1 ? 'step' : 'steps'}
+              </p>
+            </div>
+            <ol className="mt-5 flex flex-col gap-5">
               {half.steps.map((step, i) => (
-                <li key={`${step.productId}-${half.key}`} className="flex gap-3 text-sm">
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-soft text-xs font-semibold text-brand">
+                <li key={`${step.productId}-${half.key}`} className="flex gap-4">
+                  <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-soft text-xs font-semibold text-brand">
                     {i + 1}
                   </span>
-                  <span>
-                    <span className="font-medium">
-                      {step.brand} {step.name}
-                    </span>
-                    <span className="block text-xs leading-5 text-muted">{step.how}</span>
-                  </span>
+                  <div className="min-w-0">
+                    <p className="text-xs font-medium tracking-wide text-muted uppercase">{step.brand}</p>
+                    <p className="mt-0.5 text-sm leading-snug font-semibold break-words text-foreground">
+                      {step.name}
+                    </p>
+                    <p className="mt-1.5 text-xs leading-relaxed text-muted">{step.how}</p>
+                  </div>
                 </li>
               ))}
             </ol>
           </div>
         ))}
       </div>
-      <ul className="list-disc space-y-1 pl-5 text-xs leading-5 text-muted">
-        {routine.notes.map((n) => (
-          <li key={n}>{n}</li>
-        ))}
-      </ul>
+      <div className="rounded-2xl bg-brand-soft/50 px-5 py-4">
+        <p className="text-xs font-semibold tracking-wide text-brand uppercase">Good to know</p>
+        <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-muted">
+          {routine.notes.map((n) => (
+            <li key={n}>{n}</li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }

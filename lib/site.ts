@@ -5,7 +5,7 @@ export const APP_NAME = 'DailyFace';
 export const APP_DESCRIPTION =
   'DailyFace looks at a face photo and gives cosmetic skin guidance.';
 export const COPYRIGHT_OWNER = 'DailyFace by Trika Technologies';
-export const DISCLAIMER = 'DailyFace gives cosmetic guidance, not a medical diagnosis.';
+export const DISCLAIMER = 'Daily Face only gives cosmetic guidance, not medical diagnosis.';
 
 // Shared layout classes. Written as whole literal strings so Tailwind can see
 // every class name. Small-screen values first, wider-screen values after `sm:`.

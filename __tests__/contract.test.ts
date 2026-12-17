@@ -168,15 +168,16 @@ test('sensitivity flags: an empty list and ["none"] are both kept as given', () 
   assert.deepEqual(both.ok && both.analysis.sensitivity_flags, ['redness', 'irritation']);
 });
 
-test('usable true needs reason null (or left out) or a valid reason that is dropped, and a valid skin type', () => {
+test('usable true keeps the analysis: filter_detected stays, the other valid reasons are cleared, an unknown one is invalid', () => {
   for (const reason of ['not_a_reason', '', 0, false]) {
     assert.deepEqual(validateAnalysis(mutate((a) => { a.photo_quality.reason = reason; })), { ok: false }, String(reason));
   }
-  // Seen with Gemini on a polished photo: usable true with reason filter_detected. The full
-  // analysis is kept and the reason is dropped.
+  // A filtered photo that could be read: the whole analysis and the reason are kept, so the
+  // upload page can warn. The other four contradict "usable" and are cleared.
   for (const reason of SPEC.reason) {
     const kept = validateAnalysis(mutate((a) => { a.photo_quality.reason = reason; }));
-    assert.deepEqual(kept.ok && kept.analysis.photo_quality, { usable: true, reason: null }, reason);
+    const expected = reason === 'filter_detected' ? reason : null;
+    assert.deepEqual(kept.ok && kept.analysis, { ...good(), photo_quality: { usable: true, reason: expected } }, reason);
   }
   const omitted = validateAnalysis(mutate((a) => { delete a.photo_quality.reason; }));
   assert.deepEqual(omitted.ok && omitted.analysis.photo_quality, { usable: true, reason: null });

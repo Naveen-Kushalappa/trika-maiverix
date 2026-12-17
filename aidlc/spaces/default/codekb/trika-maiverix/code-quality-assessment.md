@@ -5,40 +5,44 @@
 | Metric | Value |
 |---|---|
 | Test framework | Node.js built-in `node:test` + `node:assert/strict` |
-| Test files | 13, flat in `__tests__/` (recount at commit 765b18c; `recommendationsPage.test.ts` is the addition) |
+| Test files | 21 in flat `__tests__/` at commit a80ea8f: 20 `*.test.ts` plus the `recommendFakes.ts` helper (the earlier count of 13 predates B4) |
 | Test command | `npm test` = `node --experimental-transform-types --test '__tests__/**/*.test.ts'`; `scripts/run-tests.mjs` is an unwired alternative runner |
 | Coverage tooling | None configured; coverage % unknown |
 
-Top-level `test(` calls per file (tests created in loops are not counted): ingredientMap 22, recommend 15, site 15, layout 11, consent 10, pages 8, recommendations 8, cameraCapture 6, explanationGuard 6, mockRecommend 6, resizeImage 5, qualityMessages 0 (looped only).
+Files by area: llm and service (`llmProviders`, `llmConfigBudgetCache`, `readLimited`, `recommendInput`, `recommendWhy`, `recommendService`, `recommendClient`, `recommendSecurity`), matching and view (`recommend`, `recommendations`, `recommendationsPage`, `ingredientMap`, `explanationGuard`), browser helpers (`cameraCapture`, `consent`, `qualityMessages`, `resizeImage`), page and layout text (`layout`, `site`, `pages`). Top-level `test(` counts from the earlier scan (unchanged files): ingredientMap 22, recommend 15, site 15, layout 11, consent 10, pages 8, recommendations 8, cameraCapture 6, explanationGuard 6, resizeImage 5, qualityMessages 0 (looped only). Newer files: recommendService about 30, llmProviders 13, readLimited 9, recommendSecurity 9 (counted by `grep '^test('`).
 
-**Tested**: pure `lib/` logic — ingredient map and look-for/avoid tables, selection rules, recommendations view logic, the mock response, explanation guard, consent rules, quality/face-check message maps, `calcScale` boundaries, camera-capture helper, shared layout classes, site links and page text.
+**Tested**: pure `lib/` logic — ingredient map, selection rules, recommendations view logic, explanation guard, consent rules, quality/face-check message maps, `calcScale` boundaries, camera-capture helper, shared layout classes, site links and page text, the whole recommend service with fakes (providers, clock, timer, log), both LLM adapters against a fake `fetch`, config/budget/cache, `readLimited`, input cleaning, the browser client wrapper, and static security rules (server-only keys, client-reach, no `NEXT_PUBLIC_` secrets, `.env.example` names).
 
 **Not tested**:
+- `app/api/analyze/route.ts` and `app/api/recommend/route.ts` (routes are thin; the recommend logic is tested through the service)
+- `app/upload/page.tsx` and `app/report/page.tsx` behaviour (only `layout.test.ts` reads their source for layout classes)
 - `lib/faceCheck.ts` (needs browser globals)
-- Rendered pages and components, including the recommendations page, `ProductCard` and `BudgetSelector`; `app/api/analyze/route.ts`
 - No DOM or React test tooling (no jsdom, no Testing Library); no integration tests. Adding it conflicts with "zero new dependencies" (SPEC §15).
 
-### What the recommendation tests fix in place
+### Test patterns an analyze change must fit
 
-| File | Assertions a redesign must respect |
+| File | What it pins |
 |---|---|
-| `recommendations.test.ts` | Option values, labels and price bands; default `all`; step order and labels; six-product cap; empty-step flags and the exact text "No product in this budget"; out-of-tier label text; `₹1,500` format; banner for `referral_flag` or `severe` |
-| `mockRecommend.test.ts` | Each product equals its catalogue entry plus a non-empty `why`; 3 to 6 products per choice; exactly one sunscreen; budget and mid stay in tier; premium has no treatment and a mid sunscreen; `why` names only that product's key ingredients |
-| `layout.test.ts` | `CARD_CLASS` keeps `max-w-sm`, `sm:max-w-md`, `space-y-4`; `PAGE_MAIN_CLASS` and `CARD_MAIN_CLASS` padding limits. The recommendations page is not in its page lists |
+| `llmProviders.test.ts` | The exact request body and headers of both adapters (including `temperature` 0.2, Gemini `thinkingConfig`, Groq `reasoning_effort`), failure mapping to the six kinds, no key or request text in a result |
+| `recommendSecurity.test.ts` | Static lists `NEW_MODULES` (relative imports and `node:crypto` only, no default exports, no `process.env` or key names outside `lib/llm/config.ts`, no forwarding-header names) and `isServerOnly` (client components and `lib/recommendClient.ts` may not reach `lib/llm/`, `app/api/`, or the listed lib files); a graph-walker sanity check; no `NEXT_PUBLIC_*KEY|SECRET|TOKEN` in `app/`, `lib/`, `.env.example`; `.env.example` holds seven names with empty values |
+| `recommendService.test.ts` | The service pattern a new analyze service can copy: injected providers, clock, timer and log; deadline and per-provider limit cases; "no key, IP or analysis text reaches a response or a log line"; closed log-line fields |
+| `readLimited.test.ts` | 32768-byte limit, byte (not character) counting, ignored `Content-Length`, abort handling, multi-byte characters split across chunks |
+| `qualityMessages.test.ts` | Each of the five §8 reasons and two face errors maps to a non-empty string |
+| `pages.test.ts`, `site.test.ts`, `layout.test.ts` | Source-text checks with `readFileSync` and `assert.match`; layout test lists `app/upload/page.tsx` and `app/report/page.tsx` |
 
-`site.test.ts` and `pages.test.ts` match source text (for example `btn-get-started`, `href="/consent"`, `<HowItWorks`, `<StepIcon`, `<SiteHeader`, `<SiteFooter`, `<ContentPage`, the brand token lines in `globals.css`) and the exact link lists. `StepIcon` must not contain `<img` or `next/image`; that rule covers no other file.
+Conventions in new tests: plain `test()` calls, relative `.ts` imports, fakes through `deps`, `globalThis` mocks restored in `finally`, vocabularies looped `as const`.
 
 ## Linting and Types
 
 - ESLint 10 flat config (`eslint.config.mjs`, Next core-web-vitals + typescript, ignores `.next/`, `out/`, `build/`, `.claude/**`, `aidlc/**`); `npm run lint`; no CI enforcement. No Prettier yet (team plans it).
-- Inline disables: `react-hooks/set-state-in-effect` (consent guard, report, recommendations), `@next/next/no-img-element` (preview `<img>` with object URL).
+- Inline disables: `react-hooks/set-state-in-effect` (consent guard, upload, report, recommendations), `@next/next/no-img-element` (preview `<img>` with object URL).
 - TypeScript strict, `noEmit`, `isolatedModules`, `allowImportingTsExtensions`, `@/*` alias.
 
 ## Documentation Quality
 
-- `README.md`: good (run steps, structure table, AI-DLC workflow) but "Where things live" is stale (lists 3 `lib/` helpers), and line 58 still says the standard colour is black.
-- `SPEC.md`: thorough; ends with empty duplicate §15 rows and a second §16 (line 298) (PLAN task T-I covers the cleanup).
-- `PLAN.md`, `tasks.csv`: detailed task IDs and dependencies. `lib/` modules have good header comments that cite requirement IDs.
+- `README.md`: good (run steps, structure table, AI-DLC workflow) but "Where things live" is stale, and line 58 still says the standard colour is black.
+- `SPEC.md`: thorough; §8 omits `summary` that §11 returns; the file ends with empty duplicate §15 rows and a second §16 (PLAN task T-I covers the cleanup). §16 still lists the vision provider decision as open.
+- `PLAN.md`, `tasks.csv`: detailed task IDs and dependencies (A3 depends on A1 and A2). `lib/` modules have good header comments that cite requirement IDs (FR, NFR).
 
 ## CI/CD
 
@@ -47,46 +51,57 @@ None (no `.github/`, no pipeline files, no Dockerfile). Manual check per README:
 ## Catalogue and Matching Data Quality
 
 - `scripts/validateCatalogue.ts` checks fields, vocabularies, tier-vs-price, duplicate ids and step presence; it does not check tiers are all present (despite its message), ingredient names against `INGREDIENT_IDS`, unknown fields, or what an `image_url` points to.
-- All 44 products lack an image and a source address. Prices are approximate (`data/CATALOGUE_NOTES.md`).
+- All 44 products lacked an image and a source address at the last check. Prices are approximate (`data/CATALOGUE_NOTES.md`).
 - Ingredient lists are illustrative and snake_case; 18 distinct names are not canonical IDs, so matching must go through `toIngredientId`.
 - No product lists `fragrance` in `all_ingredients`; `candidates` therefore also uses the `fragrance_free` flag.
 - Premium tier has one product per step. The concern and avoid tables are unreviewed (`INGREDIENT_MAP_REVIEWED = false`).
 
-## Testability of the Recommend Route (provider-recommend-api scan)
+## Quality of the Analyze Area (real-analyze-endpoint scan)
 
-- Route handlers and pages have no tests, and no test mocks a global (`fetch` or otherwise). B4's provider layer would be the first code that needs a `globalThis.fetch` stub restored in `finally` (team convention).
-- Keep decision logic (input narrowing, tier mapping, fallback ordering, guard application) in pure `lib/` modules so `node:test` can reach it; keep the route thin.
-- `recommendationsPage.test.ts` and `mockRecommend.test.ts` are the only tests tied to the files B4 changes.
-- Team posture for B4 is test-after (custom methodology: test-first only for B2, B3, B6).
-- No CI exists, so `npm test && npm run lint && npm run build` is a local gate only.
+Ratings on the quick scale (good / fair / poor), for the files read this run:
+
+| Aspect | Rating | Evidence |
+|---|---|---|
+| Naming clarity | good | `lib/llm/*`, `recommendService.ts` self-documenting; header comments cite requirement IDs |
+| Function size | fair | `handleSubmit` is 73 lines with seven concerns (`app/upload/page.tsx:153-225`); `recommend()` in the service is 85 lines but linear |
+| Error handling | fair | Provider layer and service: fixed kinds, no leakage, catch-all. Upload page: every failure collapses to one message, error body unread |
+| Test presence | good for server modules, poor for pages | see Not tested above |
+| Duplication | fair | Gemini and Groq adapters repeat `asRecord`, `isAbortError` and the fetch/JSON skeleton; the `SkinAnalysis` type is duplicated in `lib/faceCheck.ts` and `app/report/page.tsx`; four versions of the analysis type |
+| Dead code | fair | `?fail=quality` stub variant used by nothing; `scripts/run-tests.mjs` unused |
+
+Reuse readiness for a vision route (what is and is not there): see `architecture.md`, "Analyze Endpoint Integration Points", and `dependencies.md`, "Change Impact: analyze endpoint".
 
 ## Technical Debt
 
-Consent gaps listed in earlier scans (no gate, ungated routes, bypassing links) are resolved: `/consent`, `ConsentGuard` and `lib/consent.ts` exist. Spacing problems from the responsive-spacing scan are resolved by the shared layout classes. The header, footer, logo, step icons and content pages also exist now.
+Consent gaps listed in earlier scans (no gate, ungated routes, bypassing links) are resolved: `/consent`, `ConsentGuard` and `lib/consent.ts` exist. Spacing problems from the responsive-spacing scan are resolved by the shared layout classes. B4 resolved the recommend route, the provider layer, the server-only key naming and `.env.example`.
 
 | Debt Item | Severity | Location | Planned fix |
 |---|---|---|---|
+| `/api/analyze` is a stub, unauthenticated, consent-unaware, with no size limit | High | `app/api/analyze/route.ts` | This intent (A3, A4) |
 | Dermatologist banner on the report ignores `severe` concerns (SPEC US-5 AC4, project safety rule) | High | `app/report/page.tsx:84` | None yet; `needsDermatologistBanner` has the rule |
-| /api/recommend not implemented; the page shows the same picks for every analysis, so US-6 AC4 is not met yet | High | `lib/mockRecommend.ts` | Task B4 |
-| /api/analyze is a stub, unauthenticated, consent-unaware | High | `app/api/analyze/route.ts` | Tasks A2-A4 |
-| `.env.local` variables are `NEXT_PUBLIC_`-prefixed provider keys, contradicting server-only keys (SPEC §12, T8) | High | `.env.local` (local, untracked) | B4 / A2 naming decision |
-| `pickByStep` can omit a step, so sunscreen may be missing (US-6 AC6) | Medium | `lib/recommend.ts` | Decide in B4 plan |
-| `df_analysis` may hold a quality-fail object (`skin_type: null`) when `/recommendations` is opened directly | Medium | `app/upload/page.tsx`, `app/recommendations/page.tsx` | Route-side validation in B4 |
-| Recommendations page uses zinc and red classes instead of brand tokens | Medium | `app/recommendations/page.tsx`, `ProductCard.tsx`, `BudgetSelector.tsx` | This intent |
-| Written brand rule (black) contradicts the code (teal) | Medium | `README.md:58`, project rules | Team to confirm and correct |
-| No product images or source addresses | Medium | `data/catalogue.json` | This intent |
+| Consent is cleared before the request, so a retry after any API error redirects to `/consent` | High (for A5) | `app/upload/page.tsx:202`, `:155`, `:59` | This intent (A5) |
+| Every upload failure shows one generic message; the `{error:{code,message}}` body is never read; no client timeout (US-4 AC3 is 20 s) | High (for A5) | `app/upload/page.tsx:204`, `:221-224` | This intent (A5) |
+| `df_analysis` is written before the `usable` check, so a failed analysis (`skin_type: null`) can be opened on `/report` and `/recommendations` | Medium | `app/upload/page.tsx:206` vs `:210`; `app/report/page.tsx:49` | This intent (A5) |
+| The retake message sits in the generic error panel; "Try again" keeps the same photo and gives no retake guidance (US-3 AC2) | Medium | `app/upload/page.tsx:210-219`, `:353` | This intent (A5) |
+| No shared analysis type or contract validator; four local versions; PLAN A1 (`lib/contract.ts`, `mocks/`) not merged although A3 depends on it | Medium | report page, `lib/recommendations.ts`, `lib/recommend.ts`, `lib/recommendInput.ts` | Task A1 |
+| Provider layer has no image input and fixes temperature at 0.2 (SPEC §8 wants 0); recommend-sized limits are in the service | Medium | `lib/llm/types.ts`, `gemini.ts:70`, `groq.ts:60`, `lib/recommendService.ts:31-37` | This intent |
+| `readLimited` decodes text with a 32 KB default; unusable for photos | Medium | `lib/readLimited.ts` | This intent |
+| Vision provider and its data-retention terms undecided; consent text promises no training use | Medium | SPEC §16, `lib/consent.ts` | Team decision |
+| Static security test lists are hand-maintained; new server modules are unchecked until added | Medium | `__tests__/recommendSecurity.test.ts` | Add new modules |
+| Stray `<<<<<<< HEAD` merge marker on line 1 of `.gitignore` | Low | `.gitignore:1` | Delete the line |
 | `JSON.parse` of stored analysis without a guard | Medium | report and recommendations pages | None |
-| No shared analysis type or zod validation; three local versions | Medium | report page, `lib/mockRecommend.ts`, `lib/recommend.ts` | Task A1 |
+| `pickByStep` can omit a step, so sunscreen may be missing (US-6 AC6); template covers `why` only | Medium | `lib/recommend.ts` | Decide with B4 follow-up |
+| In-memory daily cap and cache are per server instance (best effort on serverless) | Low | `lib/llm/budget.ts`, `cache.ts` | Accepted; provider's own cap is the hard limit |
 | MediaPipe from CDN, unpinned `@latest`, no fallback | Medium | `lib/faceCheck.ts` | None |
 | Ingredient map and concern tables unreviewed by BA/HR/PM | Medium | `lib/ingredientMap.ts` | Owner review before shipping |
-| Whole catalogue is part of the browser bundle through the mock | Low | `lib/mockRecommend.ts` | Goes away with B4 |
+| Written brand rule (black) contradicts the code (teal) | Medium | `README.md:58` | Team to confirm and correct |
+| Product images and source addresses: status not re-checked (`ProductImage.tsx` exists) | Low | `data/catalogue.json`, `app/_components/ProductImage.tsx` | Not re-read this run |
 | "No analysis found" shows briefly before storage is read | Low | report and recommendations pages | None |
 | Mixed colours in the skin analysis block, "Swellness" wording | Low | `app/report/page.tsx` | None |
 | Landmark result written to the browser console | Low | `app/upload/page.tsx:181` | None |
 | Hex colours and a static inline `style`; deprecated `priority` prop | Low | `FaceScanIllustration.tsx`, `SiteHeader.tsx` | None |
-| `df_analysis` written before `usable` check (prior scan) | Low | `app/upload/page.tsx` | None |
 | Inconsistent brand spelling ("Daily Face" in the report and SPEC, "DailyFace" in `DISCLAIMER`) | Low | `app/report/page.tsx`, `lib/site.ts` | None |
-| SPEC §8 JSON omits `summary` that §11 and the stub return | Low | SPEC.md, `app/api/analyze/route.ts` | None |
+| SPEC §8 JSON omits `summary` that §11 and the stub return | Low | SPEC.md | None |
 | No coverage instrumentation; no CI | Low | `package.json` | E1 (deploy only) |
 | Singleton MediaPipe detector in module scope | Low | `lib/faceCheck.ts` | Accepted (ponytail) |
 | `scripts/run-tests.mjs` unused; `npm test` relies on an old Node flag | Low | `package.json` | None |

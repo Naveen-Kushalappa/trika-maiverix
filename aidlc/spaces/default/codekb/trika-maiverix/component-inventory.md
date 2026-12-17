@@ -1,5 +1,66 @@
 # Component Inventory — trika-maiverix (Daily Face)
 
+## AnalyzeAPIRoute
+
+**File**: `app/api/analyze/route.ts` (34 lines)
+**Type**: Next.js Route Handler (server)
+**Responsibility**: Stub returning the section 8 JSON plus `summary` (800 ms delay, `?fail=quality` variant for a `too_dark` failure). No validation, no consent check, no body read. Style: `export async function POST(req: NextRequest)`, `Response.json(data)`, no try/catch, no error envelope, no `runtime` or `dynamic` export, no test. Header comment: "replace with real vision AI call when provider is confirmed (spec open decision #2)". Target of intent 261217-real-analyze-endpoint (PLAN A3, A4).
+
+**Dependencies**: Next.js `NextRequest`
+
+---
+
+## RecommendAPIRoute
+
+**File**: `app/api/recommend/route.ts` (23 lines)
+**Type**: Next.js Route Handler (server)
+**Responsibility**: Thin wrapper for `POST /api/recommend`. Creates the service dependencies once per process (`createRecommendDeps({ catalogue })`) so the cache and daily cap persist, records `startedAt`, sets a 4.5 s abort timer (`DEADLINE_MS`), reads the body with `readLimited`, calls `handleRecommend`, returns `Response.json(result.body, { status })`, clears the timer in `finally`. The model for the analyze route's shape.
+
+**Dependencies**: `data/catalogue.json`, `lib/catalogue.ts` (type), `lib/readLimited.ts`, `lib/recommendService.ts`
+
+---
+
+## recommendService
+
+**File**: `lib/recommendService.ts` (289 lines)
+**Type**: Service module (server), no Next.js imports
+**Responsibility**: The whole recommend flow with injected `RecommendDeps` (providers, catalogue, cache, budget, `maxOutputTokens`, `now`, `setTimer`, `log`): parse and clean the body, pick products with B3, serve a cache hit, honour the kill switch and no-key case, try each enabled provider in order (Gemini max 2500 ms, Groq max 1500 ms and only with 500 ms left, one deadline of 4500 ms), validate the answer with `readWhyAnswer`, cache only complete answers, fill gaps with template sentences, log one summary line and one line per failed attempt. `callProvider` pairs each call with its own `AbortController` and an injected timer. Any exception becomes `500 internal_error` with a fixed message. Log lines are closed unions (`LogSource`, `SummaryOutcome`, `AttemptOutcome`) with `ms` and no user data. Tested by `__tests__/recommendService.test.ts` (about 30 cases) with fakes from `__tests__/recommendFakes.ts`.
+
+**Dependencies**: `lib/recommend.ts`, `lib/recommendInput.ts`, `lib/recommendWhy.ts`, `lib/catalogue.ts`, `lib/llm/*`, `lib/readLimited.ts` (type)
+
+---
+
+## recommendInput
+
+**File**: `lib/recommendInput.ts` (141 lines)
+**Type**: Pure validator (server-only by the static test list)
+**Responsibility**: `parseRecommendBody`/`cleanRecommendBody` validate the recommend body and return only the fields allowed to leave the server. Holds `ZONE_CODES` (the exact SPEC §8 zone list), `CleanSensitivityFlag`, `CleanConcern`, `CleanAnalysis`. Requires a valid `skin_type`; drops unknown concern types, severities, zones and flags; sorts for a stable cache key; caps concerns (9), zones (7) and summary text (500 characters). Lenient by design; not a strict §8 validator and it ignores `photo_quality`, `confidence` and `referral_flag`.
+
+**Dependencies**: `lib/catalogue.ts`, `lib/recommend.ts` (type)
+
+---
+
+## llmProviderLayer
+
+**Files**: `lib/llm/types.ts`, `config.ts`, `budget.ts`, `cache.ts`, `gemini.ts`, `groq.ts`
+**Type**: Server-only provider layer (B4)
+**Responsibility**: `types.ts` the `LlmProvider` interface, `ProviderRequest` (text only), the six fixed error kinds; `config.ts` the only reader of the environment (`readLlmConfig`); `budget.ts` the in-memory daily cap per UTC day and kill switch; `cache.ts` the HMAC-keyed 10-minute, 100-entry sentence cache (recommend-specific); `gemini.ts` and `groq.ts` the adapters on plain `fetch`, key in a header, never throw, only fixed error kinds returned, temperature fixed at 0.2. Tested by `llmProviders.test.ts` (exact request bodies, failure mapping, no key leakage) and `llmConfigBudgetCache.test.ts`.
+**Gaps for a vision call**: no image field, no temperature field, recommend-sized time limits live in `recommendService.ts` rather than in the layer.
+
+**Dependencies**: `node:crypto` (cache only); no other imports between files except `./types.ts`
+
+---
+
+## readLimited
+
+**File**: `lib/readLimited.ts` (64 lines)
+**Type**: Server utility
+**Responsibility**: Reads a request body as UTF-8 text up to `maxBytes` (default `MAX_BODY_BYTES` 32768), counting bytes actually read, ignoring `Content-Length`, stopping at the limit, ending on an abort signal. Returns `{ ok: true, text }` or `{ ok: false, error: 'too_large' | 'aborted' }`. Text only: not suitable for a binary photo as it is.
+
+**Dependencies**: none
+
+---
+
 ## RecommendationsPage
 
 **File**: `app/recommendations/page.tsx`
@@ -8,16 +69,15 @@
 
 **State**: `analysis`, `choice` (`BudgetChoice`), `status` (`'loading' | 'ready' | 'error'`), `products`, `attempt` (retry counter).
 
-**Key interactions**
+**Key interactions** (prior scan, partly re-checked)
 - A change of choice or a retry starts a new request; a late answer to an older one is dropped.
 - No analysis: text and link to `/consent`. This also shows for the first render, before the effect reads storage.
 - A step with no product shows "No product in this budget".
-- Old palette: zinc text and a red banner, unlike the report page's amber banner.
 - It has no disclaimer of its own; the footer shows one on every page.
 
-**Data call**: `getRecommendations(analysis, choice)` in an effect keyed on `[analysis, choice, attempt]`, imported from `@/lib/mockRecommend` together with the `RecommendAnalysis` type; `df_analysis` is read with an unguarded `JSON.parse`. No HTTP status handling exists: any rejection shows the error view. This is the single seam B4 replaces.
+**Data call**: now `getRecommendations(analysis, choice)` from `@/lib/recommendClient` (verified from the imports, `RecommendError` is also imported), which posts to the real route; it was the mock when first scanned. `df_analysis` is read with an unguarded `JSON.parse` (`:28-31`). Layout and colour details from the earlier scan (zinc and red classes) were not re-read.
 
-**Dependencies**: `BudgetSelector`, `ProductCard`, `lib/mockRecommend`, `lib/recommendations`, `lib/site` (`CARD_MAIN_CLASS`, `CARD_CLASS`), Next.js `Link`
+**Dependencies**: `BudgetSelector`, `ProductCard`, `lib/recommendClient`, `lib/recommendations`, `lib/site` (`CARD_MAIN_CLASS`), Next.js `Link`
 
 ---
 
@@ -25,7 +85,7 @@
 
 **File**: `app/_components/BudgetSelector.tsx`
 **Type**: React client component
-**Responsibility**: Accessible radio group over `BUDGET_OPTIONS` in a two-column grid; props `value`, `onChange`. Inputs are visually hidden, labels are at least 44px high and show the focus ring. Selected option uses `bg-brand`; the rest uses zinc classes.
+**Responsibility**: Accessible radio group over `BUDGET_OPTIONS` in a two-column grid; props `value`, `onChange`. Inputs are visually hidden, labels are at least 44px high and show the focus ring. Not re-read this run.
 
 **Dependencies**: `lib/recommendations`
 
@@ -35,7 +95,7 @@
 
 **File**: `app/_components/ProductCard.tsx`
 **Type**: React component (no directive, no state)
-**Responsibility**: Shows one product: name (h3), brand, price, price-band pill when the product is outside the chosen tier, key-ingredient chips (underscores become spaces), and `why`. Props `product`, `choice`. No image and no link; `product.image_url` is available in the type but unused. Zinc classes throughout.
+**Responsibility**: Shows one product: name, brand, price, price-band pill when outside the chosen tier, key-ingredient chips, and `why`. Props `product`, `choice`. Not re-read this run; `app/_components/ProductImage.tsx` now exists beside it and was not read.
 
 **Dependencies**: `lib/recommendations`
 
@@ -45,7 +105,7 @@
 
 **File**: `lib/recommendations.ts`
 **Type**: Pure view-logic module
-**Responsibility**: Labels, price bands, grouping by step, price format, out-of-tier label, and the dermatologist banner rule. API in `api-documentation.md`.
+**Responsibility**: Labels, price bands, grouping by step, price format, out-of-tier label, the dermatologist banner rule, and the `RecommendedProduct`/`RecommendAnalysis` types. API in `api-documentation.md`.
 
 **Dependencies**: `lib/catalogue.ts`
 
@@ -53,30 +113,28 @@
 
 ## mockRecommend
 
-**File**: `lib/mockRecommend.ts`
-**Type**: Mock service module
-**Exports**: `getRecommendations`, `RecommendAnalysis`, `RecommendResponse`. Imports the whole catalogue JSON (`with { type: 'json' }`), so the catalogue ships in the browser bundle while the page uses it. Tested by `__tests__/mockRecommend.test.ts` (6 tests).
-**Responsibility**: Stands in for `POST /api/recommend`. Fixed picks: all c003 t004 t001 m002 s001; budget c003 t004 m001 s001; mid c006 t001 m002 s004; premium c008 m008 s004. Premium deliberately lacks a treatment and borrows a mid sunscreen to show both special cases, although the catalogue has a premium treatment (t015) and sunscreen (s006).
-
-**Dependencies**: `data/catalogue.json`, types from `lib/catalogue.ts` and `lib/recommendations.ts`
+**File**: `lib/mockRecommend.ts` — REMOVED (not in `git ls-files` at a80ea8f; B4 replaced it with `lib/recommendClient.ts`). `__tests__/mockRecommend.test.ts` is gone with it. Kept as a heading only so earlier references resolve.
 
 ---
 
 ## UploadPage
 
-**File**: `app/upload/page.tsx`
-**Type**: React client component (`'use client'`)
+**File**: `app/upload/page.tsx` (384 lines)
+**Type**: React client component (`'use client'`), wrapped in `ConsentGuard`
 **Responsibility**: Orchestrates photo submission — camera or file selection, size validation, face detection, resize, API call, error handling, navigation to report. It is the real capture and upload boundary and so the primary consent enforcement point.
 
-**State**: `status` (`'idle' | 'preview' | 'submitting' | 'error'`), `file`, `previewUrl`, `error`.
+**State**: `status` (`'idle' | 'preview' | 'submitting' | 'error' | 'camera'`), `file`, `previewUrl`, `error`, `isCameraAvailable`; refs for the input, stream and video.
 
-**Key interactions** (prior scan; line numbers may have moved)
-- Camera path (`handleOpenCamera`, `getUserMedia`) and file path both end in `handleFile`.
-- `handleSubmit`: face check → resize → POST /api/analyze → `sessionStorage['df_analysis']` → `router.push('/report')`. It now also writes `df_skin_analysis`.
-- Wrapped in `ConsentGuard`; `requireConsent()` re-checks before camera, file chooser and submit; consent is cleared as the request goes out.
-- Inline error panel with retry on any failure.
+**Key interactions** (verified this run, lines in `app/upload/page.tsx`)
+- Camera path (`handleOpenCamera` `:110`, `captureFrame`) and file path both end in `handleFile` (`:90`), which checks consent, the 10 MB limit (`MAX_BYTES` `:16`; input `accept="image/jpeg,image/png"` `:338`), and sets the preview.
+- `handleSubmit` (`:153`): `requireConsent` → `checkFace` (lazy; a failure shows `FACE_CHECK_MESSAGES[reason]`, a throw shows "Could not check the photo") → `analyzeSkinFromFile` (non-fatal; logs the result to the console at `:181`) → `resizeImage` ("Could not process the photo" on failure) → `clearConsent(sessionStorage)` (`:202`) → `fetch('/api/analyze', { method: 'POST', body: FormData{ front } })` (`:203`).
+- Response: `!res.ok` throws into the single generic catch "Something went wrong. Check your connection and try again." (`:204`, `:221-224`); the error body is not parsed and no timeout or abort is set. On ok it stores `df_analysis` (`:206`) and `df_skin_analysis` if present (`:207-209`), then if `photo_quality?.usable` is falsy shows `QUALITY_MESSAGES[reason]` or "Your photo could not be used. Please try again with a clearer photo." and sets `status: 'error'` (`:210-219`); else `router.push('/report')`.
+- Inline error panel (`:345-359`, `role="alert"`, amber tokens) with a "Try again" button that clears the error and returns to `preview` with the same file (`:353`); no retake guidance link and no photo reset.
+- Because consent is cleared at `:202`, the next `handleSubmit` (and any file or camera action) calls `requireConsent`, which redirects to `/consent` (`:59`). A retry after any upload failure therefore leaves the page.
+- Flushes photo state on soft navigation to `/upload` (`:77-88`); revokes object URLs (`:69-73`); no analytics or storage of the photo anywhere in the file.
+- Test ids: `btn-choose-photo`, `btn-upload-photo`, `btn-open-camera`, `btn-capture`, `btn-cancel-camera`, `btn-submit`, `camera-viewfinder`.
 
-**Dependencies**: `lib/cameraCapture`, `lib/faceCheck` (lazy), `lib/resizeImage`, `lib/qualityMessages`, Next.js `useRouter`
+**Dependencies**: `lib/cameraCapture`, `lib/faceCheck` (lazy), `lib/resizeImage`, `lib/qualityMessages`, `lib/consent`, `lib/site`, `ConsentGuard`, `Loader`, Next.js `useRouter`/`usePathname`
 
 ---
 
@@ -92,26 +150,18 @@
 
 ## ReportPage
 
-**File**: `app/report/page.tsx`
+**File**: `app/report/page.tsx` (228 lines)
 **Type**: React client component (`'use client'`)
-**Responsibility**: Reads `df_analysis` and the optional `df_skin_analysis`; renders confidence, dermatologist banner, skin type, skin analysis block, summary, severity-badged concerns, sensitivity tags, disclaimer ("Daily Face gives cosmetic guidance, not a medical diagnosis."), the "See product recommendations" button (`recommendations-link`) and "Analyse another photo" (to `/consent`).
+**Responsibility**: Reads `df_analysis` (`:49`) and the optional `df_skin_analysis` (`:56`) with unguarded `JSON.parse`; renders `confidence` (`:80`), the dermatologist banner, `skin_type`, the browser-side skin analysis block, `summary` (when non-null, `:163-168`), concerns with severity badges and zones, `sensitivity_flags` (hidden when the first is `'none'`), the disclaimer ("Daily Face gives cosmetic guidance, not a medical diagnosis."), "See product recommendations" (`recommendations-link`) and "Analyse another photo" (to `/consent`). It never reads `photo_quality`.
 
 **Key interactions**
-- The banner shows only for `referral_flag` (line 84), not for a `severe` concern.
-- Most of the page uses brand tokens: cards `rounded-xl border-surface-border bg-surface shadow-sm`, labels `text-muted`, badges `bg-brand-soft text-brand` or `bg-accent-soft text-accent`. This is the closest model for a redesigned recommendations page. The skin analysis block still uses zinc, red, yellow, gray and purple classes.
-- `Analysis`, `Concern` and `SkinAnalysis` types are local.
+- The banner shows only for `referral_flag` (`:84`), not for a `severe` concern (SPEC US-5 AC4 and the project rule want both; `needsDermatologistBanner` in `lib/recommendations.ts` has the rule).
+- An analysis with `skin_type: null` (a stored quality failure) would render an empty skin-type card and an empty concerns list; the page does not guard it.
+- No face diagram or zone overlay: zones are shown as text.
+- Most of the page uses brand tokens; the skin analysis block still uses zinc, red, yellow, gray and purple classes and the label "Swellness".
+- Local types `Analysis` (`:9-16`, `skin_type: string`), `Concern` and `SkinAnalysis` (`:22-31`, duplicates `lib/faceCheck.ts`).
 
 **Dependencies**: sessionStorage, Next.js `Link`, `lib/site` (`CARD_MAIN_CLASS`, `CARD_CLASS`)
-
----
-
-## AnalyzeAPIRoute
-
-**File**: `app/api/analyze/route.ts`
-**Type**: Next.js Route Handler (server)
-**Responsibility**: Stub returning the section 8 JSON (800 ms delay, `?fail=quality` variant). No validation, no consent check. Style precedent for B4: `export async function POST(req: NextRequest)`, `Response.json(data)`, no try/catch, no error envelope, no `runtime` or `dynamic` export, no test. The sibling `app/api/recommend/` does not exist yet.
-
-**Dependencies**: Next.js `NextRequest`
 
 ---
 
@@ -129,7 +179,7 @@
 
 **File**: `app/page.tsx`
 **Type**: React server component
-**Responsibility**: DailyFace homepage. Hero with `btn-get-started` to `/consent` and `FaceScanIllustration` (`hero-face`), then `HowItWorks`. Not read in full this run; `__tests__/site.test.ts` pins these parts in the page source.
+**Responsibility**: DailyFace homepage. Hero with `btn-get-started` to `/consent` and `FaceScanIllustration` (`hero-face`), then `HowItWorks`. Not read in full; `__tests__/site.test.ts` pins these parts in the page source.
 
 **Dependencies**: `next/link`, `HowItWorks`, `FaceScanIllustration`, `lib/site`
 
@@ -169,7 +219,7 @@
 
 **File**: `app/_components/Loader.tsx`
 **Type**: React component
-**Responsibility**: Spinning ring as inline SVG in the current text colour; prop `size` (18). Not used by the recommendations page, which shows plain loading text.
+**Responsibility**: Spinning ring as inline SVG in the current text colour; prop `size` (18). Used by the upload page.
 
 **Dependencies**: none
 
@@ -189,7 +239,7 @@
 
 **File**: `app/_components/SiteFooter.tsx`
 **Type**: React server component
-**Responsibility**: `footer` with `nav aria-label="Footer"` mapping FOOTER_LINKS, `p[data-testid=footer-disclaimer]` with DISCLAIMER, and `<Suspense fallback={null}><Copyright/></Suspense>`. This is the disclaimer shown on the recommendations page.
+**Responsibility**: `footer` with `nav aria-label="Footer"` mapping FOOTER_LINKS, `p[data-testid=footer-disclaimer]` with DISCLAIMER, and `<Suspense fallback={null}><Copyright/></Suspense>`. This is the disclaimer shown on every page.
 
 **Dependencies**: `next/link`, `lib/site`, `Copyright`
 
@@ -249,7 +299,7 @@
 
 **File**: `lib/pages.ts`
 **Type**: Plain data module
-**Responsibility**: `PAGES: Record<PageKey, PageContent>` draft text for the five content pages. Tested by `__tests__/pages.test.ts`.
+**Responsibility**: `PAGES: Record<PageKey, PageContent>` draft text for the five content pages. Tested by `__tests__/pages.test.ts`, which also reads each route's source text (`readFileSync` of `app/<name>/page.tsx`, `assert.match` on metadata, `<ContentPage`, no `'use client'`).
 
 **Dependencies**: `lib/consent.ts` (`CONSENT_NOTICE`), `lib/site.ts`
 
@@ -272,7 +322,7 @@
 | `accent` / `accent-soft` | `#d97706` (amber) / 10% | `#f59e0b` / 16% |
 | `surface` / `surface-border` | `#ffffff` / `#e5e7eb` | `#182822` / white at 8% |
 
-Also: body font Plus Jakarta Sans, `::selection` colours, and two keyframes (`scan-line`, `scan-mesh`) for the hero. README.md and the project rules still say the brand colour is black.
+Also: body font Plus Jakarta Sans, `::selection` colours, and two keyframes (`scan-line`, `scan-mesh`) for the hero (the upload page reuses `scan-line` for its analysing overlay). README.md still says the brand colour is black.
 
 **Dependencies**: none
 
@@ -282,7 +332,7 @@ Also: body font Plus Jakarta Sans, `::selection` colours, and two keyframes (`sc
 
 **File**: `lib/cameraCapture.ts`
 **Type**: Browser-only utility module
-**Responsibility**: Camera capture helper for the upload page's camera path (added by the camera-capture-option work). Covered by `__tests__/cameraCapture.test.ts`.
+**Responsibility**: Camera capture helper for the upload page's camera path (`isCameraSupported`, `openCamera`, `captureFrame`, `stopStream`). Covered by `__tests__/cameraCapture.test.ts`.
 
 **Dependencies**: browser media APIs
 
@@ -290,20 +340,20 @@ Also: body font Plus Jakarta Sans, `::selection` colours, and two keyframes (`sc
 
 ## faceCheck
 
-**File**: `lib/faceCheck.ts`
+**File**: `lib/faceCheck.ts` (489 lines)
 **Type**: Browser-only utility module
-**Responsibility**: Singleton MediaPipe `FaceDetector` wrapper. `checkFace(file)` returns `{ok: true}` for exactly one face, else `{ok: false, reason}`. No test (needs browser globals). Extended since the last deep scan with a FaceLandmarker model reference.
+**Responsibility**: Two lazily created MediaPipe singletons. `checkFace(file)` (FaceDetector) returns `{ok: true}` for exactly one face, else `{ok: false, reason: 'no_face' | 'multiple_faces'}`. `analyzeSkinFromFile(file)` / `analyzeSkinFromLandmarks` / `detectFaceLandmarks` (FaceLandmarker, one face) sample pixels over zone landmark ranges and return a `SkinAnalysis` (`skin_type`, `skin_color`, `acne`, `pores`, `dark_spots`, `redness`, `swellness` each `{present, severity, zones}`, `confidence`) — not the SPEC §8 shape. Includes a beard heuristic. No test (needs browser globals). Only the report page consumes the result (through `df_skin_analysis`).
 
-**Exports**: `checkFace`, `FaceCheckResult`
+**Exports**: `checkFace`, `FaceCheckResult`, `SkinAnalysis`, `detectFaceLandmarks`, `analyzeSkinFromLandmarks`, `analyzeSkinFromFile`
 **Dependencies**: `@mediapipe/tasks-vision` (dynamic import); CDN WASM and models (`@latest`, unpinned)
 
 ---
 
 ## resizeImage
 
-**File**: `lib/resizeImage.ts`
+**File**: `lib/resizeImage.ts` (14 lines)
 **Type**: Browser-only utility module
-**Responsibility**: Scales an image so its longest edge is ≤ `maxPx` (default 1024), returns JPEG `Blob` at 0.92.
+**Responsibility**: Scales an image so its longest edge is ≤ `maxPx` (default 1024, never upscales), returns a JPEG `Blob` at quality 0.92 whatever the input type.
 
 **Exports**: `resizeImage`, `calcScale`
 **Dependencies**: `createImageBitmap`, `OffscreenCanvas`
@@ -312,9 +362,9 @@ Also: body font Plus Jakarta Sans, `::selection` colours, and two keyframes (`sc
 
 ## qualityMessages
 
-**File**: `lib/qualityMessages.ts`
+**File**: `lib/qualityMessages.ts` (22 lines)
 **Type**: Constants module (isomorphic)
-**Responsibility**: Maps spec §8 reason codes to user-facing English strings; keeps copy in one place.
+**Responsibility**: Maps the five SPEC §8 non-null photo-quality reasons to user-facing English strings, and the two client-side face-check errors to strings; keeps copy in one place. Header comment: "PM/UX: edit these strings before the demo". No message for API error codes and none for a null reason.
 
 **Exports**: `QUALITY_MESSAGES`, `FACE_CHECK_MESSAGES`, `PhotoQualityReason`, `FaceCheckError`
 **Dependencies**: none
@@ -336,7 +386,7 @@ Also: body font Plus Jakarta Sans, `::selection` colours, and two keyframes (`sc
 
 **File**: `data/catalogue.json`
 **Type**: Static data (44 products) with `scripts/validateCatalogue.ts` as its validator
-**Responsibility**: Curated Indian-market catalogue. Per step: cleanser 10, treatment 19, moisturiser 8, sunscreen 7. Per tier: budget 22, mid 18, premium 4. Twelve brands. No `image_url` values, links or source addresses. Details in `api-documentation.md`.
+**Responsibility**: Curated Indian-market catalogue. Per step: cleanser 10, treatment 19, moisturiser 8, sunscreen 7. Per tier: budget 22, mid 18, premium 4. Twelve brands. Details in `api-documentation.md`. Not re-read this run.
 
 **Dependencies**: `lib/catalogue.ts` (validator only)
 
@@ -357,7 +407,7 @@ Also: body font Plus Jakarta Sans, `::selection` colours, and two keyframes (`sc
 
 **File**: `lib/recommend.ts`
 **Type**: Pure rules module (B3)
-**Responsibility**: `candidates`, `score`, `pickByStep` per SPEC §10 steps 3 to 5. Tolerates unknown concerns and severities, never changes its input. Not yet called by the page, which runs on `lib/mockRecommend.ts` until the route (B4) exists. Pure: imports only `./catalogue.ts` and `./ingredientMap.ts`. Exports `AnalysisInput`, `Severity`, `PickedProduct`, `candidates`, `score`, `pickByStep`. `candidates` also applies the `fragrance_free` flag and compares ingredients through `toIngredientId`; `pickByStep` may omit a step and adds `outside_budget`.
+**Responsibility**: `candidates`, `score`, `pickByStep` per SPEC §10 steps 3 to 5. Tolerates unknown concerns and severities, never changes its input. Called by `lib/recommendService.ts`. Pure: imports only `./catalogue.ts` and `./ingredientMap.ts`. Exports `AnalysisInput`, `Severity`, `PickedProduct`, `candidates`, `score`, `pickByStep`. `candidates` also applies the `fragrance_free` flag and compares ingredients through `toIngredientId`; `pickByStep` may omit a step and adds `outside_budget`.
 
 **Dependencies**: `lib/ingredientMap.ts`, `lib/catalogue.ts`
 
@@ -367,7 +417,7 @@ Also: body font Plus Jakarta Sans, `::selection` colours, and two keyframes (`sc
 
 **File**: `lib/explanationGuard.ts`
 **Type**: Pure rules module (B6)
-**Responsibility**: `guardExplanation(product, explanation, catalogue)` returns `GuardResult { ok, unverifiedMentions }`; regex word-boundary match of every catalogue-wide ingredient term absent from this product's `all_ingredients`. Intended caller is `/api/recommend`; no caller yet. Tested by `__tests__/explanationGuard.test.ts`.
+**Responsibility**: `guardExplanation(product, explanation, catalogue)` returns `GuardResult { ok, unverifiedMentions }`; regex word-boundary match of every catalogue-wide ingredient term absent from this product's `all_ingredients`. Imported by `lib/recommendWhy.ts` (header and imports only were read this run). Tested by `__tests__/explanationGuard.test.ts`.
 
 **Dependencies**: `lib/catalogue.ts` types
 
@@ -377,7 +427,7 @@ Also: body font Plus Jakarta Sans, `::selection` colours, and two keyframes (`sc
 
 **File**: `lib/consent.ts`
 **Type**: Pure rules module
-**Responsibility**: Consent entry stored under `df_consent` with notice version; `hasConsent` fails closed on bad storage or JSON.
+**Responsibility**: Consent entry stored under `df_consent` with notice version; `hasConsent` fails closed on bad storage or JSON. `CONSENT_NOTICE` promises the photo is not stored, is discarded after one analysis, and is never used to train AI models.
 
 **Exports**: `CONSENT_KEY`, `NOTICE_VERSION`, `CONSENT_NOTICE`, `ConsentStorage`, `ConsentEntry`, `giveConsent`, `hasConsent`, `clearConsent`
 **Dependencies**: none

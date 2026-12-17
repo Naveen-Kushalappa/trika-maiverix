@@ -10,7 +10,8 @@ trika-maiverix/
 │   ├── layout.tsx          # Root layout (fonts, body flex-col; SiteHeader, children, SiteFooter); metadata from lib/site.ts
 │   ├── _components/
 │   │   ├── BudgetSelector.tsx       # budget radio group (recommendations)
-│   │   ├── ProductCard.tsx          # one recommended product (text only)
+│   │   ├── ProductCard.tsx          # one recommended product
+│   │   ├── ProductImage.tsx         # product picture or drawing (added after the last deep scan; not read this run)
 │   │   ├── ConsentGuard.tsx         # client guard redirecting to /consent
 │   │   ├── ContentPage.tsx          # shell for the five text pages
 │   │   ├── SiteHeader.tsx           # logo + nav from NAV_LINKS
@@ -22,12 +23,13 @@ trika-maiverix/
 │   ├── page.tsx            # DailyFace homepage
 │   ├── globals.css         # Tailwind v4 base + brand tokens
 │   ├── favicon.ico, icon.png
-│   ├── api/analyze/route.ts # POST /api/analyze — STUB
+│   ├── api/analyze/route.ts   # POST /api/analyze — STUB (34 lines)
+│   ├── api/recommend/route.ts # POST /api/recommend — thin wrapper over lib/recommendService.ts
 │   ├── consent/page.tsx    # Consent page (client)
-│   ├── upload/page.tsx     # Upload page (camera/file input, face check, resize, submit)
+│   ├── upload/page.tsx     # Upload page (camera/file input, face check, resize, submit; 384 lines)
 │   ├── upload/guide/page.tsx # Photo guidance page (tips list, privacy sentence)
-│   ├── report/page.tsx     # Skin report page (reads sessionStorage)
-│   ├── recommendations/page.tsx # Product recommendations (client, on the mock)
+│   ├── report/page.tsx     # Skin report page (reads sessionStorage; 228 lines)
+│   ├── recommendations/page.tsx # Product recommendations (client, calls lib/recommendClient)
 │   └── about, disclaimer, faq, privacy, terms  # ContentPage consumers
 ├── lib/                    # Helpers (no React, no Next.js dependencies)
 │   ├── site.ts             # names, links, steps, shared layout classes
@@ -36,12 +38,17 @@ trika-maiverix/
 │   ├── ingredientMap.ts    # 34 ingredient IDs, synonyms, toIngredientId, LOOK_FOR/AVOID, lookFor, avoid (pure, 370 lines)
 │   ├── recommend.ts        # candidates, score, pickByStep (pure, B3)
 │   ├── recommendations.ts  # view logic of the recommendations page (pure)
-│   ├── mockRecommend.ts    # stand-in for POST /api/recommend
+│   ├── recommendClient.ts  # browser-side fetch wrapper for /api/recommend; RecommendError
+│   ├── recommendInput.ts   # server: validate and clean the recommend body; ZONE_CODES
+│   ├── recommendWhy.ts     # server: provider prompt, answer reader, template sentence, claim-word list
+│   ├── recommendService.ts # server: whole recommend flow with injected deps; DEADLINE_MS
+│   ├── readLimited.ts      # server: read a request body as text up to a byte limit (32 KB default)
+│   ├── llm/                # server-only provider layer: types, config, budget, cache, gemini, groq
 │   ├── explanationGuard.ts # guardExplanation (LLM "why" post-check)
 │   ├── consent.ts          # Consent storage rules over a storage-like object (pure)
 │   ├── cameraCapture.ts    # Camera capture helper (browser-only)
-│   ├── faceCheck.ts        # MediaPipe wrapper (browser-only)
-│   ├── resizeImage.ts      # OffscreenCanvas resize (browser-only)
+│   ├── faceCheck.ts        # MediaPipe wrapper: face check and landmark skin read (browser-only, 489 lines)
+│   ├── resizeImage.ts      # OffscreenCanvas resize (browser-only, 14 lines)
 │   └── qualityMessages.ts  # Error string maps keyed by reason codes from spec §8
 ├── data/
 │   ├── catalogue.json      # 44 products, bare JSON array
@@ -49,11 +56,14 @@ trika-maiverix/
 ├── scripts/
 │   ├── validateCatalogue.ts # npm run validate:catalogue
 │   └── run-tests.mjs       # node --test wrapper (not wired into npm scripts)
-├── __tests__/              # node:test; 13 files, roughly one per lib module (no test for the route handler)
-├── public/                 # logo-navbar.png, hero-face-sample.webp, create-next-app SVGs; no product images
+├── __tests__/              # node:test; 21 files incl. recommendFakes.ts helper; no test for either route handler, the upload page, the report page or faceCheck
+├── public/                 # logo-navbar.png, hero-face-sample.webp, create-next-app SVGs
+├── .env.example            # seven server-only variable names (values empty)
 ├── package.json, tsconfig.json, next.config.ts, eslint.config.mjs
 └── SPEC.md, PLAN.md, tasks.csv, README.md
 ```
+
+Not present (PLAN A1): `lib/contract.ts` and `mocks/analysis-*.json`.
 
 ## File Classification
 
@@ -72,17 +82,24 @@ trika-maiverix/
 | app/globals.css | Style | Tailwind import + brand tokens + dark-mode values |
 | app/upload/page.tsx | Page (client component) | Core upload flow; real capture/upload boundary |
 | app/upload/guide/page.tsx | Page (server component) | Static tips; no client logic |
-| app/report/page.tsx | Page (client component) | Analysis display |
-| app/api/analyze/route.ts | API route | Stub only |
+| app/report/page.tsx | Page (client component) | Analysis display; local `Analysis` and `SkinAnalysis` types |
+| app/api/analyze/route.ts | Controller / handler | Stub only |
+| app/api/recommend/route.ts | Controller / handler | 23 lines; reads body with `readLimited`, 4.5 s abort timer, delegates to the service |
+| lib/recommendService.ts | Service (server) | Orchestrates clean, pick, cache, providers, template; deps injected |
+| lib/recommendInput.ts | Utility / validator (server) | Lenient cleaner; drops unknown values |
+| lib/recommendWhy.ts | Utility (server) | Prompt, answer reader, template sentence |
+| lib/readLimited.ts | Utility (server) | Text body reader with byte limit and abort signal |
+| lib/llm/types.ts, config.ts, budget.ts, cache.ts | Types, configuration, utility (server-only) | Only `config.ts` reads `process.env` |
+| lib/llm/gemini.ts, groq.ts | Adapters (server-only) | Plain `fetch`, text input only |
+| lib/recommendClient.ts | Utility — browser-side | Imports nothing server-only |
 | lib/cameraCapture.ts | Utility — browser-only | Camera capture helper, unit-tested |
-| lib/faceCheck.ts | Utility — browser-only | MediaPipe singleton |
+| lib/faceCheck.ts | Utility — browser-only | MediaPipe singletons; `checkFace`, `analyzeSkinFromFile` |
 | lib/resizeImage.ts | Utility — browser-only | `calcScale` is unit-tested |
 | lib/qualityMessages.ts | Config / constants | Error string maps |
 | lib/catalogue.ts | Types / constants (pure) | `CatalogueProduct`, vocabularies, `tierForPrice` |
 | lib/ingredientMap.ts | Pure rules module | IDs, name lookup, concern look-for/avoid; frozen tables |
 | lib/recommend.ts | Pure rules module | Selection per SPEC §10 steps 3 to 5 |
 | lib/recommendations.ts | View logic (pure) | Grouping, labels, price format, banner rule |
-| lib/mockRecommend.ts | Mock service | Fixed picks over the real catalogue |
 | lib/consent.ts | Pure rules module | Consent helpers over `ConsentStorage` |
 | data/catalogue.json | Data | 44 products; shape per `CatalogueProduct` |
 | scripts/validateCatalogue.ts | Script | Catalogue validator, run with Node type stripping |
@@ -94,19 +111,19 @@ trika-maiverix/
 - **Server components**: Guide page and layout have no directive and no browser API.
 - **Read after mount**: pages read `sessionStorage` in an effect and set state there, each with a short comment and an inline ESLint disable for `react-hooks/set-state-in-effect`.
 - **Lazy dynamic imports**: `import('@/lib/faceCheck')` inside `handleSubmit` avoids bundling MediaPipe at page load.
-- **State machine**: Upload page uses a `Status` union (`'idle' | 'preview' | 'submitting' | 'error'`); the recommendations page uses `'loading' | 'ready' | 'error'`.
+- **State machine**: Upload page uses a `Status` union (`'idle' | 'preview' | 'submitting' | 'error' | 'camera'`); the recommendations page uses `'loading' | 'ready' | 'error'`.
 - **Path alias**: `@/` resolves to workspace root.
-- **Ponytail comments** mark deliberate simplifications; comments cross-reference SPEC.md sections.
+- **Ponytail comments** mark deliberate simplifications; comments cross-reference SPEC.md sections and FR/NFR ids.
 - **No custom CSS**: Tailwind utilities only, dark mode via tokens or `dark:` variants; `data-testid` on interactive controls.
 - **Shared layout classes**: pages take their shell from `lib/site.ts` instead of repeating padding.
-- **Error handling**: Try/catch around each async step in `handleSubmit`; each catch sets a user-visible error string and status `'error'`.
+- **Error handling in the upload page**: try/catch around each async step in `handleSubmit`; each catch sets a user-visible error string and status `'error'`; the upload `fetch` catch is one generic message.
 - **Pure-module pattern (lib/ingredientMap.ts, lib/recommend.ts)**: `as const` tuples plus derived union types, frozen exported tables, exhaustive `Record<Union, ...>` maps, untrusted input cleaned before use, fresh results, header comment citing FR/BR requirement IDs.
-- **Conventions to preserve**: one `*.test.ts` per `lib/` module, branch naming `feat/<ID>-slug`, copy consistent with the existing disclaimer wording.
+- **Server-service pattern (B4, the model for an analyze service)**: route file is a wrapper that builds the deps once per process and owns the abort timer; the service takes `{ body, startedAt }` and a `deps` object (providers, budget, clock, `setTimer`, `log`, config limits) and returns `{ status, body }`; a fixed error table keyed by code; a closed-union log line type with no user data; adapters never throw and return one of six fixed error kinds; a catch-all returns `internal_error`.
+- **Conventions to preserve**: one `*.test.ts` per `lib/` module, branch naming `feat/<ID>-slug`, copy consistent with the existing disclaimer wording; `lib/llm/` and server modules import only relative files (and `node:crypto`).
 
 ## Recommendations Conventions
-- Logic that can be tested lives in `lib/recommendations.ts`; the page and components stay thin, because there is no tool to test rendered markup.
+- Logic that can be tested lives in `lib/`; pages and components stay thin, because there is no tool to test rendered markup.
 - Modules in `lib/` import siblings with the `.ts` extension (`./catalogue.ts`), no React/Next. Client pages import via `@/lib/...`. Type-only imports use `import type`.
-- Still to come: `app/api/recommend/route.ts` and a server-only provider layer in `lib/` (B4). Nothing under `lib/` imports `server-only` or reads `process.env` today; every `lib/` module is either pure or browser-only.
-- Route handler style (`app/api/analyze/route.ts`): `import type { NextRequest } from 'next/server'`, `export async function POST(req: NextRequest)`, `Response.json(...)`, a `// ponytail:` comment on a simplification. Logic worth testing belongs in `lib/` because routes and pages have no automated tests.
-- Test conventions: `import { test } from 'node:test'`, `assert/strict`, plain `test()`, relative `.ts` imports, inline typed fixtures (`recommend.test.ts` builds products with a `product(over)` factory), the catalogue read with `readFileSync('data/catalogue.json')`; no current test mocks a global.
-- Test style: `node:test` `test(...)` with `assert/strict`; fixtures built inline as typed product objects.
+- Server-only code: `lib/llm/*`, `lib/recommendService.ts`, `lib/recommendWhy.ts`, `lib/recommendInput.ts`, `lib/readLimited.ts` and `app/api/`. No `server-only` package import is used; the boundary is enforced by a static test (`recommendSecurity.test.ts`, `isServerOnly` list and client-component import-graph walk).
+- Route handler style: `app/api/analyze/route.ts` uses `import type { NextRequest }` and `Response.json(...)`; `app/api/recommend/route.ts` takes a plain `Request` and also returns `Response.json(body, { status })`, with `try/finally` clearing its timer.
+- Test conventions: `import { test } from 'node:test'`, `assert/strict`, plain `test()`, relative `.ts` imports, inline typed fixtures, shared fakes in `__tests__/recommendFakes.ts`, injected clock/timer/provider fakes for the service, a fake `FetchLike` for the adapters, `globalThis` mocks restored in `finally`.

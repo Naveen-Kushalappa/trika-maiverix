@@ -4844,3 +4844,17 @@
 **Stage**: build-and-test
 
 ---
+
+## Question Asked
+**Timestamp**: 2026-12-17T03:47:21Z
+**Event**: QUESTION_ASKED
+**Question Id**: 470aebbb
+**Question Type**: compose-offer
+**Question Chat**: 25454a1e-28c6-47c7-9eb8-31a7f83287d3
+**Question Shows**: sha256:5f7aeaf490d12fe7c72fe6f4af6132d77652fb11adae9de35fa40731110c7fb2
+**Stage**: build-and-test
+**Options**: ["Tailor a plan to this task","The bugfix plan","The classic plan","The enterprise plan","The express plan","The feature plan","The infra plan","The mvp plan","The poc plan","The refactor plan","The security-patch plan","The workshop plan"]
+**State Digest**: e64ddc8ec8bfb2e2eb7b144c01cd95060fc455fbd0244bba427397b080a8505d
+**Question Text SHA-256**: 410bba37ca98b925a759a1235a9a9fe041bf86071c83bd856fd67d21f15cfaec
+
+---

@@ -1,0 +1,1 @@
+Added `accent-brand` to the 3 consent-page checkboxes (`app/consent/page.tsx`) and increased the header logo from `h-8` to `h-10` (`app/_components/SiteHeader.tsx`). New test file `__tests__/consentCheckboxColorHeaderLogo.test.ts` (3 tests, all pass).

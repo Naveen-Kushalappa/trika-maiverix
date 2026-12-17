@@ -1,0 +1,7 @@
+{
+  "requirements": [
+    { "id": "FR1", "source": "[desc]", "summary": "Consent-page checkboxes use accent-brand (teal) instead of browser-default blue" },
+    { "id": "FR2", "source": "[desc]", "summary": "Header logo rendered larger than h-8, aspect ratio preserved, layout intact" },
+    { "id": "NFR1", "source": "[desc]", "summary": "No unrelated styling, token, or usage elsewhere changed" }
+  ]
+}

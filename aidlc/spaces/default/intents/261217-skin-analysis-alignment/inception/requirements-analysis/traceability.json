@@ -1,0 +1,7 @@
+{
+  "requirements": [
+    { "id": "FR1", "source": "desc", "target": "app/report/page.tsx" },
+    { "id": "FR2", "source": "desc", "target": "app/report/page.tsx" },
+    { "id": "NFR1", "source": "desc", "target": "__tests__/skinAnalysisAlignment.test.ts" }
+  ]
+}

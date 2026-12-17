@@ -1,0 +1,4 @@
+- `node --experimental-transform-types --test '__tests__/**/*.test.ts'`
+- `node node_modules/eslint/bin/eslint.js app/report/page.tsx __tests__/skinAnalysisAlignment.test.ts`
+- `node node_modules/typescript/bin/tsc --noEmit`
+- `node node_modules/next/dist/bin/next build`

@@ -19,7 +19,7 @@
 ## Tests
 
 - New files: `contract` 12, `analyzePrompt` 8, `analyzeSummary` 15, `analyzeUpload` 10, `analyzeService` 21, `analyzeOutcome` 8 (74 tests), plus new cases in `llmProviders`, `llmConfigBudgetCache` and `recommendSecurity` (the upload page may not import any analysis server module or `lib/llm`).
-- Whole suite: 313 tests, 313 pass, 0 fail (307 after the analysis work, plus 6 `reportRows` tests added by the report page change below). `npm run lint`: 0 errors (12 warnings, pre-existing style). `npm run build`: compiled successfully.
+- Whole suite: 316 tests, 316 pass, 0 fail (307 after the analysis work, plus 9 `reportRows` tests added by the report page changes below). `npm run lint`: 0 errors (12 warnings, pre-existing style). `npm run build`: compiled successfully.
 - Red run (written before any implementation): see `red-run.md` (114 run, 78 failing, all 74 new tests failing on their own).
 - Bundle check after the build: `grep -rl` over `.next/static` for `GEMINI_API_KEY`, `GROQ_API_KEY`, `generativelanguage` and `api.groq.com` found nothing.
 - The route and page have no automated tests (team practice); the page decision logic is covered through `analyzeOutcome`.
@@ -30,6 +30,8 @@ The live test showed the report page printing the browser-side face analysis (`d
 
 1. The AI result is the report. The browser-side analysis is only a fallback when there is no AI result (commit `f903d31`). Without an AI result the recommendations link is hidden, because the recommendations need it.
 2. The "Skin analysis" section always lists Skin color, Acne, Pores, Dark spots (including pigmentation), Redness and Swellness (commit `3f43e0d`). An AI concern fills its row with the worst severity and the merged zones. A concern the AI can report but did not find reads "None detected", even when the browser analysis found it, so the two sources cannot contradict each other. Skin color and swellness, which the §8 contract cannot carry, come from the browser analysis, or the row is hidden when that analysis did not run. Concerns already shown as a row are not repeated in the Concerns list.
+
+3. A public display flag, `NEXT_PUBLIC_REPORT_SOURCE` (commit `30d7992`), chooses the order. Unset, or any value other than `browser`, keeps the AI result first. With `browser`, the browser-side analysis comes first: its skin type, confidence and every row it can fill, with the AI result still supplying the summary, the concerns not shown as rows, the dermatologist banner, the recommendations link and any row the browser analysis cannot fill. The flag is not a secret and has no key-like name, so the rule against `NEXT_PUBLIC_` keys holds; it is read in `app/report/page.tsx`, parsed by `readReportSource` in `lib/reportRows.ts`, documented in the README and as a commented line in `.env.example`, and Next.js bakes it in at build time (a change needs a rebuild or redeploy). Checked in the in-app browser with conflicting AI and browser results.
 
 This changes requirement FR5.6 ("the report page is not changed"); see the amendment at the end of `requirements.md`. There is no automated test for the page itself; it was checked in the in-app browser with both results stored and with only the browser result.
 

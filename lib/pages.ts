@@ -113,54 +113,130 @@ export const PAGES: Record<PageKey, PageContent> = {
   terms: {
     title: 'Terms & Conditions',
     intro:
-      'Draft terms for DailyFace. This text is a draft pending legal review and is not yet final.',
+      'Last updated: December 17, 2026. This text is a draft pending legal review and is not yet final. These terms apply when you use DailyFace, a service operated by Trika Technologies ("we", "us"). By using DailyFace, you agree to these terms. If you do not agree, please do not use the service.',
     sections: [
       {
-        heading: 'Use of the service',
+        heading: '1. The service',
         body: [
-          'You may use DailyFace to get cosmetic skin guidance from a photo of your own face. You are responsible for having the right to share any photo you upload.',
+          'DailyFace analyses a photo of your face and gives you cosmetic guidance about your skin type and visible concerns. It is free to use and needs no account.',
         ],
       },
       {
-        heading: 'Cosmetic guidance only',
+        heading: '2. Not medical advice',
         body: [
-          'DailyFace gives cosmetic guidance. It is not medical advice, a diagnosis or a treatment plan.',
+          'DailyFace is not a medical device and does not diagnose, treat or prevent any disease or skin condition. Your report is for general cosmetic information only. Always consult a qualified dermatologist or doctor about any medical concern. See our Disclaimer for more.',
         ],
       },
       {
-        heading: 'Accuracy',
+        heading: '3. Who can use DailyFace',
+        body: ['You must be at least 18 years old to use DailyFace.'],
+      },
+      {
+        heading: '4. Your photo',
+        list: 'bullets',
         body: [
-          'Results are AI-generated and may not always be 100% accurate. We do not promise any particular outcome.',
+          'You may only upload a photo of yourself.',
+          'You must not upload a photo of another person, a child, or anyone who has not agreed.',
+          'You must not upload nude, explicit, offensive or illegal images.',
+          'You keep all rights to your photo. You give us permission to process it only to create your report. We then discard it, as explained in our Privacy Policy.',
         ],
       },
       {
-        heading: 'Acceptable use',
+        heading: '5. Acceptable use',
+        list: 'bullets',
         body: [
-          'Do not upload photos of other people without their permission, and do not misuse the service or try to break it.',
+          'use DailyFace for any unlawful purpose',
+          'try to disrupt, overload, hack or reverse-engineer the service',
+          'use bots, scripts or automated tools to access the service',
+          'copy, resell or commercially use the service or its results without our written permission',
         ],
       },
       {
-        heading: 'Changes to these terms',
+        heading: '6. Accuracy of results',
         body: [
-          'We may change these terms. The current version is the one shown on this page.',
+          'DailyFace uses AI, and results may not always be accurate or complete. Results depend on photo quality, lighting, camera and other factors. We do not guarantee any particular outcome from using DailyFace or from following its guidance.',
         ],
+      },
+      {
+        heading: '7. Product choices',
+        body: [
+          'Any skincare decisions you make are your own. Always read product labels, do a patch test before using a new product, and stop using any product that causes irritation.',
+        ],
+      },
+      {
+        heading: '8. Our content',
+        body: [
+          'The DailyFace name, logo, design, text and software belong to Trika Technologies. You may not copy or reuse them without our permission.',
+        ],
+      },
+      {
+        heading: '9. Service availability',
+        body: [
+          'We provide DailyFace "as is" and "as available". We may change, pause or stop any part of the service at any time without notice.',
+        ],
+      },
+      {
+        heading: '10. Limitation of liability',
+        body: [
+          'To the fullest extent allowed by law, Trika Technologies is not liable for any indirect, incidental or consequential loss, or for any harm arising from your use of DailyFace, its results, or any product you choose based on them.',
+        ],
+      },
+      {
+        heading: '11. Changes to these terms',
+        body: [
+          'We may update these terms from time to time. We will change the "Last updated" date when we do. Using DailyFace after a change means you accept the new terms.',
+        ],
+      },
+      {
+        heading: '12. Governing law',
+        body: [
+          'These terms are governed by the laws of India. Any dispute will be subject to the courts of the jurisdiction where Trika Technologies is registered.',
+        ],
+      },
+      {
+        heading: '13. Contact',
+        body: ['Questions about these terms? Write to support@dailyface.com.'],
       },
     ],
   },
   disclaimer: {
     title: 'Disclaimer',
-    intro: DISCLAIMER,
+    intro: `${DISCLAIMER} It is not medical advice.`,
     sections: [
       {
-        heading: 'Not medical advice',
+        heading: 'Not a medical service',
         body: [
-          DISCLAIMER,
-          'If you are worried about your skin, please see a doctor or dermatologist.',
+          `DailyFace is not a doctor, dermatologist or medical device. ${DISCLAIMER} It does not diagnose, treat, cure or prevent any disease, infection or skin condition, including acne, eczema, psoriasis, rosacea, infections or skin cancer. Nothing in your report should replace advice from a qualified healthcare professional.`,
         ],
       },
       {
-        heading: 'Accuracy',
-        body: ['Results are AI-generated and may not be 100% accurate.'],
+        heading: 'See a professional if you notice',
+        list: 'bullets',
+        boldLead: true,
+        body: [
+          'a mole or spot that changes in size, shape or colour, bleeds, or will not heal',
+          'pain, swelling, itching, burning or a spreading rash',
+          'a sudden or severe breakout',
+          'any skin change that worries you',
+        ],
+      },
+      {
+        heading: 'AI results can be wrong',
+        body: [
+          'DailyFace uses AI to analyse your photo. AI can make mistakes. Lighting, camera quality, filters, makeup and angle can all affect the result. Your report is an estimate, not a fact. Results are AI-generated and may not always be 100% accurate.',
+        ],
+      },
+      {
+        heading: 'Skincare products',
+        body: [
+          'Any information about skin types or concerns is general. It does not take into account your allergies, medicines, pregnancy, or health history. Always read product labels, patch test new products, and ask a pharmacist or doctor if you are unsure.',
+        ],
+      },
+      {
+        heading: 'No guarantees',
+        body: [
+          'We provide DailyFace "as is", without any promise that it is accurate, complete or suitable for your needs. Trika Technologies is not responsible for decisions you make based on your report. By using DailyFace, you accept this disclaimer. Read our Terms & Conditions and Privacy Policy for full details.',
+        ],
       },
     ],
   },

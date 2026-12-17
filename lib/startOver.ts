@@ -18,31 +18,25 @@ export const SESSION_ANALYSIS_KEYS: readonly string[] = [
   PHOTO_KEY,
 ];
 
-/** Older versions kept the photo in localStorage, where it outlived the visit: remove it too. */
-export const LOCAL_ANALYSIS_KEYS: readonly string[] = [PHOTO_KEY];
-
 export interface RemovableStorage {
   removeItem(key: string): void;
 }
 
 /**
- * Removes everything the previous analysis stored, so the new photo's result replaces it and
- * nothing from the old one is mixed in. Only these keys are removed; anything else the site
- * keeps is left alone. A storage that cannot be reached (private mode, blocked) is skipped.
+ * Removes everything the previous analysis stored in sessionStorage, so the new photo's result
+ * replaces it and nothing from the old one is mixed in. Only these keys are removed; anything
+ * else the site keeps is left alone. A storage that cannot be reached (private mode, blocked)
+ * is skipped.
  */
-export function clearAnalysis(session: RemovableStorage | null, local: RemovableStorage | null): void {
-  const remove = (storage: RemovableStorage | null, keys: readonly string[]) => {
-    if (!storage) return;
-    for (const key of keys) {
-      try {
-        storage.removeItem(key);
-      } catch {
-        // Unreachable storage: nothing to clear there.
-      }
+export function clearAnalysis(session: RemovableStorage | null): void {
+  if (!session) return;
+  for (const key of SESSION_ANALYSIS_KEYS) {
+    try {
+      session.removeItem(key);
+    } catch {
+      // Unreachable storage: nothing to clear there.
     }
-  };
-  remove(session, SESSION_ANALYSIS_KEYS);
-  remove(local, LOCAL_ANALYSIS_KEYS);
+  }
 }
 
 /** Reads a storage that may throw when the browser blocks it. */
@@ -54,7 +48,7 @@ function reach(get: () => Storage): Storage | null {
   }
 }
 
-/** clearAnalysis on this browser's sessionStorage and localStorage. */
+/** clearAnalysis on this browser's sessionStorage. */
 export function clearBrowserAnalysis(): void {
-  clearAnalysis(reach(() => window.sessionStorage), reach(() => window.localStorage));
+  clearAnalysis(reach(() => window.sessionStorage));
 }

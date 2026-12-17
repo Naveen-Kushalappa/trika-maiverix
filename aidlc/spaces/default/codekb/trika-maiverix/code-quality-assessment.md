@@ -19,6 +19,16 @@ Files by area: llm and service (`llmProviders`, `llmConfigBudgetCache`, `readLim
 - `lib/faceCheck.ts` (needs browser globals)
 - No DOM or React test tooling (no jsdom, no Testing Library); no integration tests. Adding it conflicts with "zero new dependencies" (SPEC §15).
 
+### About Us text checks (verified at b1238a8)
+
+`__tests__/pages.test.ts` is the only test that reads the About text:
+- `:33` the title, intro, headings and body together must include the exact string `DailyFace by Trika Technologies`. The sentence "DailyFace is developed by Trika Technologies." does not contain it and fails this check.
+- `:34` `COPYRIGHT_OWNER` must equal that same string.
+- `:35-36` no `@` and no three digits in a row.
+- `:16-21`, `:57-64` About has a title, at least one section, a `| DailyFace` browser title and uses `ContentPage`.
+
+`site.test.ts` pins the About and Privacy link labels, order and routes, not the text. The test file count is now 30 (21 at a80ea8f); the nine new files were not read in full.
+
 ### Test patterns an analyze change must fit
 
 | File | What it pins |
@@ -75,8 +85,13 @@ Reuse readiness for a vision route (what is and is not there): see `architecture
 
 Consent gaps listed in earlier scans (no gate, ungated routes, bypassing links) are resolved: `/consent`, `ConsentGuard` and `lib/consent.ts` exist. Spacing problems from the responsive-spacing scan are resolved by the shared layout classes. B4 resolved the recommend route, the provider layer, the server-only key naming and `.env.example`.
 
+Rows about `/api/analyze`, the upload page, the report page and the provider layer predate PR #13 and PR #14 and were not re-checked at b1238a8.
+
 | Debt Item | Severity | Location | Planned fix |
 |---|---|---|---|
+| Privacy page covers only the photo, is not called a "Privacy Policy", and does not say the photo goes to an outside AI provider (the adapters now send an image, seen by text search) | Medium | `lib/pages.ts:131-140`, `lib/consent.ts:18-26` | Team decision |
+| Content sections hold plain paragraphs only: no list, no inline link | Low | `lib/pages.ts:8-11`, `app/_components/ContentPage.tsx:27-31` | None |
+| `COPYRIGHT_OWNER` includes the product name, so the About intro reads "DailyFace by Trika Technologies makes DailyFace." | Low | `lib/site.ts:7`, `lib/pages.ts:61` | About text change (261217-about-us-content) |
 | `/api/analyze` is a stub, unauthenticated, consent-unaware, with no size limit | High | `app/api/analyze/route.ts` | This intent (A3, A4) |
 | Dermatologist banner on the report ignores `severe` concerns (SPEC US-5 AC4, project safety rule) | High | `app/report/page.tsx:84` | None yet; `needsDermatologistBanner` has the rule |
 | Consent is cleared before the request, so a retry after any API error redirects to `/consent` | High (for A5) | `app/upload/page.tsx:202`, `:155`, `:59` | This intent (A5) |

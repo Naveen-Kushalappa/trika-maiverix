@@ -2,6 +2,8 @@
 
 ## Architecture Analysis
 
+> Staleness note (b1238a8): statements below that `/api/analyze` is a stub, and the upload, report and provider-layer details, predate PR #13 and PR #14. See `reverse-engineering-timestamp.md`.
+
 ### System Overview
 
 Single Next.js 16 (App Router) application deployed as one unit. No separate backend service. API routes in `app/api/` run as serverless functions (or Node.js handlers). The browser does significant pre-processing work (face detection, skin-landmark read, image resize) before the upload reaches the server. Two routes exist: `POST /api/analyze` (still a stub) and `POST /api/recommend` (real, with a Gemini then Groq provider layer).
@@ -155,7 +157,7 @@ Consent now exists (`/consent`, `ConsentGuard`, `lib/consent.ts`, `sessionStorag
 
 - `app/layout.tsx` is the only shell: Plus Jakarta Sans and Geist Mono (`next/font/google`) as CSS variables on `<html>`, `body.min-h-full.flex.flex-col`, then SiteHeader, one `flex-1` content div, SiteFooter. Each page supplies its own `<main>`.
 - Styling: Tailwind v4 utilities only. Brand tokens live in `app/globals.css` (values in `component-inventory.md`, GlobalStyles) and change by themselves in dark mode through `prefers-color-scheme`.
-- Newer components use the tokens (`text-muted`, `bg-surface`, `border-surface-border`, `bg-brand-soft`, `text-accent`). Parts of the report page (the skin analysis block), `ContentPage` and the privacy page still use zinc, red, yellow, gray or purple classes.
+- Newer components use the tokens (`text-muted`, `bg-surface`, `border-surface-border`, `bg-brand-soft`, `text-accent`). `ContentPage` and the privacy page moved to the tokens in PR #14 (`text-foreground`, `text-foreground/80`, `text-muted`).
 - Routes and links: `/` -> `/consent` -> `/upload/guide` -> `/upload` -> `/report` -> `/recommendations`; internal links use `next/link` with absolute paths.
 - Next 16 `cacheComponents: true` (and `partialPrefetching`): `Copyright.tsx` uses `'use cache'` + `cacheLife('days')` and is wrapped in `Suspense` so the `new Date()` year read is allowed at prerender; new server pages should avoid request-time/dynamic reads outside such a pattern.
 
@@ -170,9 +172,30 @@ The responsive-spacing work replaced per-page padding with shared classes in `li
 
 Text fallback: header, stretching content wrapper and footer stack in a full-height column; every page's `<main>` uses one of two shared shells, and card pages place one narrow card inside it.
 
-### Content Pages (footer-menu-steps)
+### Content Pages (footer-menu-steps; re-verified at b1238a8)
 
 `/faq`, `/about`, `/terms`, `/disclaimer`, `/privacy` are thin server pages rendering `ContentPage` with data from `lib/pages.ts` (`PAGES`); each exports `metadata` titled `<Name> | DailyFace`. Privacy adds one child paragraph with a `Link` to `/consent`.
+
+```mermaid
+flowchart LR
+    Consent["lib/consent.ts\nCONSENT_NOTICE"]
+    Site["lib/site.ts\nCOPYRIGHT_OWNER, DISCLAIMER"]
+    Pages["lib/pages.ts\nPAGES"]
+    Routes["app/about, app/privacy\nand three more pages"]
+    Shell["ContentPage"]
+    Consent --> Pages
+    Site --> Pages
+    Pages --> Routes
+    Routes --> Shell
+```
+
+Text fallback: shared sentences from `lib/consent.ts` and `lib/site.ts` feed the page text in `lib/pages.ts`; each route passes its entry to `ContentPage`, which renders it.
+
+Limits of the content shape:
+- A section is `{ heading: string; body: string[] }`. `ContentPage` renders `title` as the h1, `intro` as one paragraph, `heading` as an h2 and each `body` string as its own `<p>`. Strings are plain text: markup or Markdown in them would show literally.
+- No bulleted list: several `body` strings become separate paragraphs.
+- No inline link: the only extension point is `children`, shown after all sections.
+- Supporting either means changing `PageSection` and `ContentPage`, which all five pages share.
 
 ### Improvement Opportunities
 

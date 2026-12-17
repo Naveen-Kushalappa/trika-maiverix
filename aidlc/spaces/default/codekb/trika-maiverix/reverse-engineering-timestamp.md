@@ -3,17 +3,35 @@
 ## Run Record
 
 - Date: 2026-12-17
-- Commit: a80ea8f1e212958be6ea1dfe5f21de7f875f0d20
-- Run type: focused scan merged into an UNVERIFIED store (last built by intent 261216-provider-recommend-api at 765b18c). This run (intent 261217-real-analyze-endpoint, PLAN A3, A4, A5) deeply analyzed the analyze route stub, the upload and report pages, the browser face check, the provider layer and recommend service that B4 added, the request-size helper, the quality messages and resize helper, package.json and two tests. Prior prose outside this area preserved; B4 facts that were stale (the route and provider layer now exist, `lib/mockRecommend.ts` is gone) were corrected where this run re-read the code. Prior analyzed paths not re-read were demoted to shallow.
+- Commit: b1238a8b0934b8360181103c429568e94a20fc29
+- Run type: focused scan merged into a STALE store (last built by intent real-analyze-endpoint at a80ea8f). This run (intent 261217-about-us-content) deeply analyzed the About Us and Privacy pages, the shared `ContentPage`, `lib/pages.ts`, `lib/site.ts`, `lib/consent.ts` and the two tests that pin them. Prior prose outside this area is preserved, and the store's earlier deep coverage was demoted to shallow.
+- Known stale prose: the analyze, upload, report and provider-layer sections describe commit a80ea8f, before PR #13 (PLAN A3-A5) replaced the `/api/analyze` stub and PR #14 moved the report page to brand tokens. Rescan that area before relying on it.
 
 ## Scope of Analysis
 
 ```yaml
 scope_version: 1
 kind: partial
-intent: real-analyze-endpoint
-fingerprint: f74bcb39dcf4adf83b12ff3fbeb05b0cb3184c90
+intent: about-us-content
+fingerprint: 100ca9102f59ade26c232710a8cbe3b7028f6ff2
 analyzed:
+  paths:
+    - app/about/
+    - app/_components/ContentPage.tsx
+    - app/privacy/
+    - lib/pages.ts
+    - lib/site.ts
+    - lib/consent.ts
+    - __tests__/pages.test.ts
+    - __tests__/site.test.ts
+  components:
+    - AboutPage
+    - PrivacyPage
+    - ContentPage
+    - pagesContent
+    - siteConfig
+    - consent
+shallow:
   paths:
     - app/api/
     - app/upload/page.tsx
@@ -28,20 +46,6 @@ analyzed:
     - package.json
     - __tests__/recommendSecurity.test.ts
     - __tests__/qualityMessages.test.ts
-  components:
-    - AnalyzeAPIRoute
-    - RecommendAPIRoute
-    - UploadPage
-    - ReportPage
-    - faceCheck
-    - qualityMessages
-    - resizeImage
-    - readLimited
-    - recommendService
-    - recommendInput
-    - llmProviderLayer
-shallow:
-  paths:
     - lib/recommend.ts
     - lib/recommendations.ts
     - lib/recommendWhy.ts
@@ -49,9 +53,6 @@ shallow:
     - lib/catalogue.ts
     - lib/ingredientMap.ts
     - lib/explanationGuard.ts
-    - lib/consent.ts
-    - lib/site.ts
-    - lib/pages.ts
     - lib/cameraCapture.ts
     - lib/
     - app/recommendations/
@@ -68,8 +69,6 @@ shallow:
     - __tests__/recommendationsPage.test.ts
     - __tests__/recommendations.test.ts
     - __tests__/layout.test.ts
-    - __tests__/site.test.ts
-    - __tests__/pages.test.ts
     - __tests__/ingredientMap.test.ts
     - __tests__/cameraCapture.test.ts
     - __tests__/consent.test.ts

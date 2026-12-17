@@ -42,7 +42,18 @@ Daily Face is a hackathon prototype (Team Maverix, Trika Hackathon Dec 14–18 2
 - API keys live server-side only; never bundled into the frontend.
 - No analytics on the upload page; consent text promises the photo is not stored and not used to train AI models, which holds only if the chosen vision provider's terms allow it (SPEC §16 open decision).
 
+## About Us Content Intent (261217-about-us-content)
+
+Request: replace the About Us text with supplied copy: an intro, "What DailyFace does" (three items), "Our mission", "Important note", "Your privacy" (points to "our Privacy Policy") and "Who we are". Text only, no application code or test change.
+
+- The text is stored as data in `lib/pages.ts` and is marked as a draft for team review.
+- Bullets and an inline link cannot be expressed in that data today (see `architecture.md`, Content Pages).
+- The supplied maker sentence breaks one existing test (see `code-quality-assessment.md`, About Us text checks).
+- The site has a page titled "Privacy", not "Privacy Policy". Its promise, taken from the consent notice, is that the photo is not stored; it says nothing about other data.
+
 ## Real Analyze Endpoint Intent (261217-real-analyze-endpoint)
+
+Since delivered (PR #13, seen in the git history at b1238a8; that code was not re-read). The text below and the "stub" row in the table above describe the state before it.
 
 Request: PLAN A3 + A4 + A5 in one PR. Replace the stub `POST /api/analyze` with a real vision-model call (multipart parse of the photo, JSON-only prompt at temperature 0, validation against the frozen SPEC §8 contract, one retry, friendly `{error:{code,message}}`), add the 2 to 4 sentence `summary` written from the structured result only, and wire `photo_quality.usable=false` to the retake UI and API error states on the upload page.
 

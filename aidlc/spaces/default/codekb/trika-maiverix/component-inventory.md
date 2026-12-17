@@ -2,6 +2,8 @@
 
 ## AnalyzeAPIRoute
 
+> Stale since PR #13 (the stub was replaced; not re-read at b1238a8). The UploadPage, ReportPage, llmProviderLayer, readLimited and qualityMessages entries also predate PR #13 and PR #14.
+
 **File**: `app/api/analyze/route.ts` (34 lines)
 **Type**: Next.js Route Handler (server)
 **Responsibility**: Stub returning the section 8 JSON plus `summary` (800 ms delay, `?fail=quality` variant for a `too_dark` failure). No validation, no consent check, no body read. Style: `export async function POST(req: NextRequest)`, `Response.json(data)`, no try/catch, no error envelope, no `runtime` or `dynamic` export, no test. Header comment: "replace with real vision AI call when provider is confirmed (spec open decision #2)". Target of intent 261217-real-analyze-endpoint (PLAN A3, A4).
@@ -259,7 +261,7 @@
 
 **File**: `lib/site.ts`
 **Type**: Plain constants module (no React/Next imports, loadable by node:test)
-**Responsibility**: APP_NAME `DailyFace`, APP_DESCRIPTION, COPYRIGHT_OWNER, DISCLAIMER; layout classes `CONTAINER_CLASS`, `PAGE_MAIN_CLASS`, `CARD_MAIN_CLASS`, `CARD_CLASS`; `SiteLink {label, href, testId, button?}`, NAV_LINKS (3), FOOTER_LINKS (6), HOW_IT_WORKS_STEPS (4 `{title, text}`), `copyrightLine(year)`.
+**Responsibility**: APP_NAME `DailyFace`, APP_DESCRIPTION, COPYRIGHT_OWNER (`DailyFace by Trika Technologies`, used by the footer copyright line and the About text), DISCLAIMER; layout classes `CONTAINER_CLASS`, `PAGE_MAIN_CLASS`, `CARD_MAIN_CLASS`, `CARD_CLASS`; `SiteLink {label, href, testId, button?}`, NAV_LINKS (3), FOOTER_LINKS (6), HOW_IT_WORKS_STEPS (4 `{title, text}`), `copyrightLine(year)`.
 
 **Dependencies**: none
 
@@ -289,17 +291,37 @@
 
 **File**: `app/_components/ContentPage.tsx`
 **Type**: React server component
-**Responsibility**: Shared shell for faq, about, terms, disclaimer, privacy: `PAGE_MAIN_CLASS`, one h1, intro, sections in a `max-w-3xl` column, optional children. Text still uses zinc classes. Pinned by `__tests__/pages.test.ts` (pages must use `<ContentPage`).
+**Responsibility**: Shared shell for faq, about, terms, disclaimer, privacy: `PAGE_MAIN_CLASS`, one h1, intro, sections in a `max-w-3xl` column (h2 plus one `<p>` per body string), optional children after the sections. Props `page`, `testId`, `children?`. Uses brand tokens since PR #14, pinned by `__tests__/brand-colors.test.ts`. Cannot render a list or an inline link (see `architecture.md`, Content Pages). Pinned by `__tests__/pages.test.ts` (pages must use `<ContentPage`) and `layout.test.ts` (shell classes).
 
 **Dependencies**: `lib/pages.ts` types, `lib/site`
 
 ---
 
+## AboutPage
+
+**File**: `app/about/page.tsx` (9 lines)
+**Type**: React server component, route `/about`
+**Responsibility**: Sets the browser title `About Us | DailyFace` and renders `ContentPage` with `PAGES.about` (test id `page-about`). Holds no page text and passes no children.
+
+**Dependencies**: `ContentPage`, `lib/pages.ts`
+
+---
+
+## PrivacyPage
+
+**File**: `app/privacy/page.tsx` (24 lines)
+**Type**: React server component, route `/privacy`
+**Responsibility**: Sets the title `Privacy | DailyFace`, renders `ContentPage` with `PAGES.privacy` (the consent notice lines), plus one child paragraph linking to `/consent` (`privacy-consent-link`). `pages.test.ts` pins that link and that the page stays a server component.
+
+**Dependencies**: `ContentPage`, `lib/pages.ts`, `next/link`
+
+---
+
 ## pagesContent
 
-**File**: `lib/pages.ts`
+**File**: `lib/pages.ts` (141 lines)
 **Type**: Plain data module
-**Responsibility**: `PAGES: Record<PageKey, PageContent>` draft text for the five content pages. Tested by `__tests__/pages.test.ts`, which also reads each route's source text (`readFileSync` of `app/<name>/page.tsx`, `assert.match` on metadata, `<ContentPage`, no `'use client'`).
+**Responsibility**: `PAGES: Record<PageKey, PageContent>` draft text for the five content pages. The About entry (`:59-76`) has an intro and two sections, "What DailyFace is" and "Who makes it"; the last one promises contact details later. Tested by `__tests__/pages.test.ts`, which also reads each route's source text (`readFileSync` of `app/<name>/page.tsx`, `assert.match` on metadata, `<ContentPage`, no `'use client'`).
 
 **Dependencies**: `lib/consent.ts` (`CONSENT_NOTICE`), `lib/site.ts`
 

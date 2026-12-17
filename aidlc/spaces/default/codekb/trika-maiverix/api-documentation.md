@@ -12,11 +12,15 @@
 | `/recommendations` | `app/recommendations/page.tsx` | same empty state; not behind `ConsentGuard`; no URL parameters |
 | `/faq`, `/about`, `/terms`, `/disclaimer`, `/privacy` | `app/<name>/page.tsx` | Static server pages via `ContentPage`; `metadata.title` `<Name> | DailyFace`; test ids `page-faq` etc. |
 
+There is no `/privacy-policy` route; the privacy text is at `/privacy`, titled "Privacy".
+
 Header links (from `lib/site.ts`): About Us `/about`, Privacy `/privacy`, Get started `/consent` (button). Footer links: FAQ, Privacy, About Us, Terms & Conditions, Disclaimer, Get Started. Each link has a `testId` (`nav-*`, `footer-*`).
 
 ## Implemented Endpoints
 
 ### POST /api/analyze
+
+> Stale since PR #13: the route is now a wrapper over `lib/analyzeService.ts` and `lib/analyzeUpload.ts`. The stub description below is from a80ea8f.
 
 **File**: `app/api/analyze/route.ts`
 **Status**: Stub — ignores the request body and returns hardcoded JSON after an 800 ms delay (`:28-34`); real vision AI call not yet implemented (intent 261217-real-analyze-endpoint, PLAN A3-A5). No validation, no error envelope, no authentication, no consent check, no size limit, no test.
@@ -177,6 +181,10 @@ Read only in `lib/llm/config.ts`. `.env.example` (names only; values empty) docu
 ### lib/consent
 
 `CONSENT_KEY`, `NOTICE_VERSION` ('v2'), `CONSENT_NOTICE`, `giveConsent`, `hasConsent`, `clearConsent` over a `ConsentStorage` interface (`getItem`, `setItem`, `removeItem`). The notice lines say the photo is not stored, is used for this one analysis and discarded, is never shared publicly, is never used to train AI models, and that results are cosmetic guidance that may be inaccurate.
+
+### lib/pages
+
+`PAGES: Record<PageKey, PageContent>`; `PageKey` is `'faq' | 'about' | 'terms' | 'disclaimer' | 'privacy'`; `PageContent { title: string; intro: string; sections: PageSection[] }`; `PageSection { heading: string; body: string[] }`. `PAGES.privacy` spreads `CONSENT_NOTICE` into its one section; `PAGES.about` builds its maker text from `COPYRIGHT_OWNER`.
 
 ### data/catalogue.json
 

@@ -94,5 +94,13 @@
     "scope": "bugfix",
     "status": "in-flight",
     "request": "ff0527d2"
+  },
+  {
+    "uuid": "01a282da-3280-718b-83d0-55cb24974b08",
+    "slug": "about-us-content",
+    "dirName": "261217-about-us-content",
+    "scope": "express",
+    "status": "complete",
+    "request": "70891209"
   }
 ]

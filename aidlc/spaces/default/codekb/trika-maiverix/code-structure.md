@@ -63,7 +63,9 @@ trika-maiverix/
 └── SPEC.md, PLAN.md, tasks.csv, README.md
 ```
 
-Not present (PLAN A1): `lib/contract.ts` and `mocks/analysis-*.json`.
+Added since that tree was written (file list at b1238a8, contents not read): `lib/contract.ts`, `lib/analyzeService.ts`, `lib/analyzeUpload.ts`, `lib/analyzePrompt.ts`, `lib/analyzeSummary.ts`, `lib/analyzeOutcome.ts`, `lib/reportRows.ts`, and nine files in `__tests__/` (30 in total). `app/favicon.ico` was removed. There is still no `mocks/`.
+
+Content-page text is edited in `lib/pages.ts` only; the browser title sits in each `app/<name>/page.tsx`, and link labels in `lib/site.ts`.
 
 ## File Classification
 

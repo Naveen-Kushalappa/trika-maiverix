@@ -287,7 +287,6 @@ function UploadContent() {
         // Persist landmarks to sessionStorage for the report page to read
         sessionStorage.setItem('df_skin_landmarks', JSON.stringify(landmarks));
       }
-      console.log("LandMarker Skin Analysis Result", skinAnalysis);
     } catch (e) {
       console.error('Landmarker skin analysis failed', e);
       // Non-fatal: continue with server-side analysis only

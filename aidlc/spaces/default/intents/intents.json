@@ -180,7 +180,7 @@
     "slug": "camera-switch-fix",
     "dirName": "261217-camera-switch-fix",
     "scope": "bugfix",
-    "status": "in-flight",
+    "status": "complete",
     "request": "1922ca19"
   }
 ]

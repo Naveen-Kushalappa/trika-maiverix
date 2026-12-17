@@ -103,11 +103,22 @@ No new npm package is needed for the redesign or for images.
 
 - `zod` — API contract validation (task A1)
 - Vision AI provider SDK (open decision #2, SPEC §16) and LLM SDK (tasks A4, B4)
-- Planned route `app/api/recommend/route.ts` → `lib/recommend`, `lib/catalogue`, `lib/explanationGuard`, `data/catalogue.json`, an LLM SDK (undecided)
+- Planned route `app/api/recommend/route.ts` → `lib/recommend`, `lib/catalogue`, `lib/explanationGuard`, `data/catalogue.json`, and a server-only provider layer (Gemini primary, Groq fallback) built on Node `fetch` or an SDK (undecided; none installed). Both providers' keys come from environment variables.
+
+Change impact of replacing the mock (provider-recommend-api scan):
+
+| Change | Also affects |
+|---|---|
+| Page stops importing `lib/mockRecommend` | `RecommendAnalysis` type is imported from there by the page and `__tests__/mockRecommend.test.ts` |
+| Delete or rename `lib/mockRecommend.ts` | `__tests__/mockRecommend.test.ts` fails to load |
+| Edit `app/recommendations/page.tsx` | `__tests__/recommendationsPage.test.ts` scans it for banned colour classes and inline `style` only |
+| Route imports `lib/recommend.ts` | Pure module; imports only `lib/catalogue.ts`, `lib/ingredientMap.ts`; no cycle risk |
+| Route imports `lib/explanationGuard.ts` | Types only from `lib/catalogue.ts` |
+| Browser bundle | Once the page calls the route, the catalogue leaves the client bundle unless other client code imports it |
 - None required for consent; the project avoids new dependencies (SPEC §15). DOM test tooling would be a new dependency.
 
 ## Security Notes
 
-- No API keys in the codebase; `.env.local` is gitignored.
+- No API keys in the codebase; `.env.local` is gitignored, but its two variables carry the `NEXT_PUBLIC_` prefix, which inlines referenced values into client bundles (SPEC §12, T8).
 - CDN resources are loaded unpinned (`@latest`) and without SRI; network loss blocks face detection.
 - `/api/analyze` is unauthenticated and consent-unaware.

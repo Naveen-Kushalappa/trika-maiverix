@@ -15,6 +15,8 @@
 - Old palette: zinc text and a red banner, unlike the report page's amber banner.
 - It has no disclaimer of its own; the footer shows one on every page.
 
+**Data call**: `getRecommendations(analysis, choice)` in an effect keyed on `[analysis, choice, attempt]`, imported from `@/lib/mockRecommend` together with the `RecommendAnalysis` type; `df_analysis` is read with an unguarded `JSON.parse`. No HTTP status handling exists: any rejection shows the error view. This is the single seam B4 replaces.
+
 **Dependencies**: `BudgetSelector`, `ProductCard`, `lib/mockRecommend`, `lib/recommendations`, `lib/site` (`CARD_MAIN_CLASS`, `CARD_CLASS`), Next.js `Link`
 
 ---
@@ -53,6 +55,7 @@
 
 **File**: `lib/mockRecommend.ts`
 **Type**: Mock service module
+**Exports**: `getRecommendations`, `RecommendAnalysis`, `RecommendResponse`. Imports the whole catalogue JSON (`with { type: 'json' }`), so the catalogue ships in the browser bundle while the page uses it. Tested by `__tests__/mockRecommend.test.ts` (6 tests).
 **Responsibility**: Stands in for `POST /api/recommend`. Fixed picks: all c003 t004 t001 m002 s001; budget c003 t004 m001 s001; mid c006 t001 m002 s004; premium c008 m008 s004. Premium deliberately lacks a treatment and borrows a mid sunscreen to show both special cases, although the catalogue has a premium treatment (t015) and sunscreen (s006).
 
 **Dependencies**: `data/catalogue.json`, types from `lib/catalogue.ts` and `lib/recommendations.ts`
@@ -106,7 +109,7 @@
 
 **File**: `app/api/analyze/route.ts`
 **Type**: Next.js Route Handler (server)
-**Responsibility**: Stub returning the section 8 JSON (800 ms delay, `?fail=quality` variant). No validation, no consent check.
+**Responsibility**: Stub returning the section 8 JSON (800 ms delay, `?fail=quality` variant). No validation, no consent check. Style precedent for B4: `export async function POST(req: NextRequest)`, `Response.json(data)`, no try/catch, no error envelope, no `runtime` or `dynamic` export, no test. The sibling `app/api/recommend/` does not exist yet.
 
 **Dependencies**: Next.js `NextRequest`
 
@@ -354,7 +357,7 @@ Also: body font Plus Jakarta Sans, `::selection` colours, and two keyframes (`sc
 
 **File**: `lib/recommend.ts`
 **Type**: Pure rules module (B3)
-**Responsibility**: `candidates`, `score`, `pickByStep` per SPEC §10 steps 3 to 5. Tolerates unknown concerns and severities, never changes its input. Not yet called by the page, which runs on `lib/mockRecommend.ts` until the route (B4) exists.
+**Responsibility**: `candidates`, `score`, `pickByStep` per SPEC §10 steps 3 to 5. Tolerates unknown concerns and severities, never changes its input. Not yet called by the page, which runs on `lib/mockRecommend.ts` until the route (B4) exists. Pure: imports only `./catalogue.ts` and `./ingredientMap.ts`. Exports `AnalysisInput`, `Severity`, `PickedProduct`, `candidates`, `score`, `pickByStep`. `candidates` also applies the `fragrance_free` flag and compares ingredients through `toIngredientId`; `pickByStep` may omit a step and adds `outside_budget`.
 
 **Dependencies**: `lib/ingredientMap.ts`, `lib/catalogue.ts`
 
@@ -364,7 +367,7 @@ Also: body font Plus Jakarta Sans, `::selection` colours, and two keyframes (`sc
 
 **File**: `lib/explanationGuard.ts`
 **Type**: Pure rules module (B6)
-**Responsibility**: `guardExplanation(product, explanation, catalogue)`. Tested by `__tests__/explanationGuard.test.ts`.
+**Responsibility**: `guardExplanation(product, explanation, catalogue)` returns `GuardResult { ok, unverifiedMentions }`; regex word-boundary match of every catalogue-wide ingredient term absent from this product's `all_ingredients`. Intended caller is `/api/recommend`; no caller yet. Tested by `__tests__/explanationGuard.test.ts`.
 
 **Dependencies**: `lib/catalogue.ts` types
 

@@ -70,5 +70,13 @@
     "scope": "express",
     "status": "complete",
     "request": "ec569fd0"
+  },
+  {
+    "uuid": "01a28066-d502-7ebb-9ff5-cb6118626181",
+    "slug": "provider-recommend-api",
+    "dirName": "261216-provider-recommend-api",
+    "scope": "security-patch",
+    "status": "complete",
+    "request": "f48d8602"
   }
 ]

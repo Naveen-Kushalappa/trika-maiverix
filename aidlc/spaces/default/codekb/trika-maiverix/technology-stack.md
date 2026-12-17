@@ -70,6 +70,13 @@ Next 16 caveat: `README.md` and `AGENTS.md` direct readers to `node_modules/next
 
 Catalogue data is a static JSON file (`data/catalogue.json`); no database.
 
+## Environment and Secrets
+
+- No `process.env` read exists in `app/`, `lib/`, `__tests__/` or `scripts/`; no `env` block in `next.config.ts`; no `.env.example`.
+- `.gitignore` ignores `.env*`. `.env.local` (local, untracked) holds `NEXT_PUBLIC_GROQ_API_KEY` and `NEXT_PUBLIC_GEMINI_API_KEY`. `NEXT_PUBLIC_` values are inlined into any client bundle that references them, which conflicts with SPEC §12, T8 and the project rule; server-only names are the safe pattern.
+- LLM providers: no SDK (`@google/genai`, `groq-sdk`, `openai`) in `package.json`, no zod. Server code can use Node's global `fetch`. SPEC §15 records "zero new dependencies".
+- The Next.js `server-only` package is not installed as a direct dependency; Next.js supports the `server-only` import marker for server modules (check the Next docs under `node_modules/next/dist/docs/` before relying on it).
+
 ## Deployment (planned)
 
 SPEC §12 and PLAN task E1: Vercel or equivalent; not started. No Dockerfile or CI. AI provider keys go in `.env.local` (gitignored), server-only.

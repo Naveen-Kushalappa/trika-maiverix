@@ -14,7 +14,12 @@ import {
 import type { RecommendedProduct } from '../lib/recommendations.ts';
 import type { PriceTier, ProductStep } from '../lib/catalogue.ts';
 
-function product(id: string, step: ProductStep, tier: PriceTier = 'budget'): RecommendedProduct {
+function product(
+  id: string,
+  step: ProductStep,
+  tier: PriceTier = 'budget',
+  outside_budget = false,
+): RecommendedProduct {
   return {
     id,
     name: `Product ${id}`,
@@ -28,6 +33,7 @@ function product(id: string, step: ProductStep, tier: PriceTier = 'budget'): Rec
     targets: ['dryness'],
     fragrance_free: true,
     why: 'Glycerin keeps skin moist.',
+    outside_budget,
   };
 }
 
@@ -91,14 +97,20 @@ test('a step with no product is marked empty, with the note text (FR4.1)', () =>
   const sections = buildStepSections([product('c', 'cleanser'), product('s', 'sunscreen')]);
   const byStep = Object.fromEntries(sections.map((s) => [s.step, s.empty]));
   assert.deepEqual(byStep, { cleanser: false, treatment: true, moisturiser: true, sunscreen: false });
-  assert.equal(EMPTY_STEP_NOTE, 'No product in this budget');
+  assert.equal(EMPTY_STEP_NOTE, 'No safe product found for this step');
 });
 
-test('outOfTierLabel names the real band of a product from another tier (FR4.3)', () => {
-  assert.equal(outOfTierLabel(product('s', 'sunscreen', 'mid'), 'premium'), 'Mid range (₹500–1,500)');
-  assert.equal(outOfTierLabel(product('s', 'sunscreen', 'budget'), 'mid'), 'Budget (under ₹500)');
-  assert.equal(outOfTierLabel(product('s', 'sunscreen', 'mid'), 'mid'), null);
-  assert.equal(outOfTierLabel(product('s', 'sunscreen', 'premium'), 'all'), null);
+test('outOfTierLabel follows the outside_budget flag and names the real band (FR8.3)', () => {
+  assert.equal(outOfTierLabel(product('s', 'sunscreen', 'mid', true), 'premium'), 'Mid range (₹500–1,500)');
+  assert.equal(outOfTierLabel(product('s', 'sunscreen', 'budget', true), 'mid'), 'Budget (under ₹500)');
+  assert.equal(outOfTierLabel(product('s', 'sunscreen', 'premium', true), 'budget'), 'Premium (above ₹1,500)');
+});
+
+test('outOfTierLabel is null for a product inside the budget or when no tier was chosen (FR8.3)', () => {
+  assert.equal(outOfTierLabel(product('s', 'sunscreen', 'mid', false), 'mid'), null);
+  assert.equal(outOfTierLabel(product('s', 'sunscreen', 'premium', true), 'all'), null);
+  // The flag decides, not a comparison of tiers.
+  assert.equal(outOfTierLabel(product('s', 'sunscreen', 'mid', false), 'premium'), null);
 });
 
 test('formatPrice shows rupees with a thousands separator (FR3.1)', () => {

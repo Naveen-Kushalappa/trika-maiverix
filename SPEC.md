@@ -225,7 +225,7 @@ Unit-testable: steps 1–5 are pure functions with no AI involved.
 | Method | Path | Request | Response |
 |---|---|---|---|
 | POST | `/api/analyze` | multipart: `front` (required), `left`, `right` (optional) | Section 8 JSON + `summary` (string) |
-| POST | `/api/recommend` | `{ analysis, budget_tier? }` | `{ products: [{ ...catalogueItem, why: string }] }` |
+| POST | `/api/recommend` | `{ analysis, budget_tier? }` | `{ products: [{ ...catalogueItem, why: string, outside_budget: boolean }] }` |
 
 Errors use `{ "error": { "code": "...", "message": "..." } }`.
 
@@ -285,6 +285,7 @@ Record where AI drove and where Maverix decided. One line per decision.
 | Code (B3) | `lib/recommend.ts`: `candidates`, `score`, `pickByStep` per §10 steps 3 to 5; 15 tests written first, including T4 on the real catalogue | Approved; ties go to the cheaper product, then the smaller id; a second treatment only for a different concern; an empty budget tier falls back to other tiers with `outside_budget: true`; products with `fragrance_free: false` are dropped when fragrance is avoided; built with the lighter `express` AI-DLC scope instead of `mvp` (a pure module, no reviewer passes) | Deterministic, unit-tested selection keeps unsafe products out; the express scope was enough for one pure function module |
 | Code (C3, C4) | `/recommendations` page with a budget selector (All, Budget, Mid, Premium), cards grouped by step, running on a mock `getRecommendations` built from real catalogue products; 14 tests written after the code | Page only, against a mock (picking rules B3 and route B4 stay with their owners); a step with no product in the tier shows "No product in this budget", and sunscreen falls back to the nearest tier with its real price band | The page can ship and be demoed before B3 and B4 exist, and swapping the mock for the real route changes one function |
 | Code (US-6 redesign) | `/recommendations` redesigned as four numbered steps with wide product rows, a drawing per product type, and the teal and amber brand colours; 5 tests written after the code | Drawings now, and a real photo replaces one when `image_url` holds a path inside the app; pictures from other websites are never loaded; README and project rules corrected from black to teal | The photos belong to the brands, so none were copied, and loading pictures only from the app keeps visits private |
+| Code (B4) | `POST /api/recommend` and a server-only provider layer: B3 picks the products, then Gemini, then Groq, then template sentences write the `why` text; input cleaning, sentence checks, an in-memory cache, a daily call cap and a kill switch; `/recommendations` now calls the real route and the mock is gone; tests written first for the pure logic | 600-token output cap; no per-IP limit; in-memory cache and cap (best effort per server instance); `outside_budget` added to the §11 response; an empty step now reads "No safe product found for this step"; a live run found Gemini 3.8 Flash rejects thinking level minimal, so the route sends low | A product list never depends on an AI, and a failing, slow or capped provider cannot break the page; the cap and kill switch bound spend, and the Google spend cap is the hard limit |
 
 ## 16. Open decisions
 

@@ -1,0 +1,205 @@
+{
+  "stage": "nfr-design",
+  "upstream_ids": [
+    "NFR1.1",
+    "NFR1.2",
+    "NFR1.3",
+    "NFR1.4",
+    "NFR5.6",
+    "NFR1.6",
+    "NFR1.5",
+    "NFR5.11",
+    "NFR5.12",
+    "NFR4.5",
+    "NFR2.1",
+    "NFR2.2",
+    "NFR2.3",
+    "NFR2.4",
+    "NFR2.5",
+    "NFR3.1",
+    "NFR3.2",
+    "NFR3.3",
+    "NFR3.4",
+    "NFR3.6",
+    "NFR3.7",
+    "NFR5.1",
+    "NFR5.2",
+    "NFR5.3",
+    "NFR4.6",
+    "NFR5.4",
+    "NFR5.5",
+    "NFR5.7",
+    "NFR5.8",
+    "NFR5.9",
+    "NFR4.1",
+    "NFR4.2",
+    "NFR4.3"
+  ],
+  "coverage": [
+    {
+      "id": "NFR1.1",
+      "status": "OK",
+      "target": "performance-design.md (one deadline, abort signals, fake clock)"
+    },
+    {
+      "id": "NFR1.2",
+      "status": "OK",
+      "target": "performance-design.md (per-provider limits, skip under 500 ms)"
+    },
+    {
+      "id": "NFR1.3",
+      "status": "OK",
+      "target": "performance-design.md (non-AI work, guard cost)"
+    },
+    {
+      "id": "NFR1.4",
+      "status": "OK",
+      "target": "performance-design.md (cache hits skip providers)"
+    },
+    {
+      "id": "NFR5.6",
+      "status": "OK",
+      "target": "scalability-design.md (HMAC-keyed cache)"
+    },
+    {
+      "id": "NFR1.6",
+      "status": "OK",
+      "target": "performance-design.md (4.0 s of provider time under a 4.5 s deadline)"
+    },
+    {
+      "id": "NFR1.5",
+      "status": "OK",
+      "target": "performance-design.md (final steps inside the 0.5 s)"
+    },
+    {
+      "id": "NFR5.11",
+      "status": "OK",
+      "target": "scalability-design.md (hits served under switch and cap)"
+    },
+    {
+      "id": "NFR5.12",
+      "status": "OK",
+      "target": "scalability-design.md (only complete AI answers cached)"
+    },
+    {
+      "id": "NFR4.5",
+      "status": "OK",
+      "target": "reliability-design.md (page behaviour)"
+    },
+    {
+      "id": "NFR2.1",
+      "status": "OK",
+      "target": "security-design.md (single config function)"
+    },
+    {
+      "id": "NFR2.2",
+      "status": "OK",
+      "target": "security-design.md (client-import static test)"
+    },
+    {
+      "id": "NFR2.3",
+      "status": "OK",
+      "target": "security-design.md (fixed-vocabulary errors)"
+    },
+    {
+      "id": "NFR2.4",
+      "status": "OK",
+      "target": "security-design.md (keys in headers)"
+    },
+    {
+      "id": "NFR2.5",
+      "status": "OK",
+      "target": "security-design.md (.env.example, live check)"
+    },
+    {
+      "id": "NFR3.1",
+      "status": "OK",
+      "target": "security-design.md (fixed prompt builder)"
+    },
+    {
+      "id": "NFR3.2",
+      "status": "OK",
+      "target": "security-design.md (cleaning, untrusted tags)"
+    },
+    {
+      "id": "NFR3.3",
+      "status": "OK",
+      "target": "security-design.md (import-list test)"
+    },
+    {
+      "id": "NFR3.4",
+      "status": "OK",
+      "target": "security-design.md (memory-only cache and counter)"
+    },
+    {
+      "id": "NFR3.6",
+      "status": "OK",
+      "target": "security-design.md (readLimited)"
+    },
+    {
+      "id": "NFR3.7",
+      "status": "OK",
+      "target": "security-design.md (ordered sentence checks)"
+    },
+    {
+      "id": "NFR5.1",
+      "status": "OK",
+      "target": "scalability-design.md (one call per provider)"
+    },
+    {
+      "id": "NFR5.2",
+      "status": "OK",
+      "target": "scalability-design.md (configurable token cap)"
+    },
+    {
+      "id": "NFR5.3",
+      "status": "OK",
+      "target": "scalability-design.md (lowest reasoning setting)"
+    },
+    {
+      "id": "NFR4.6",
+      "status": "OK",
+      "target": "reliability-design.md (truncated answers)"
+    },
+    {
+      "id": "NFR5.4",
+      "status": "OK",
+      "target": "scalability-design.md (daily budget)"
+    },
+    {
+      "id": "NFR5.5",
+      "status": "OK",
+      "target": "scalability-design.md (kill switch)"
+    },
+    {
+      "id": "NFR5.7",
+      "status": "OK",
+      "target": "scalability-design.md (external hard limits, README check)"
+    },
+    {
+      "id": "NFR5.8",
+      "status": "OK",
+      "target": "scalability-design.md (bounded state)"
+    },
+    {
+      "id": "NFR5.9",
+      "status": "OK",
+      "target": "scalability-design.md (per-instance state)"
+    },
+    {
+      "id": "NFR4.1",
+      "status": "OK",
+      "target": "reliability-design.md (failure table, template)"
+    },
+    {
+      "id": "NFR4.2",
+      "status": "OK",
+      "target": "reliability-design.md (partial answers)"
+    },
+    {
+      "id": "NFR4.3",
+      "status": "OK",
+      "target": "reliability-design.md (top-level safety net)"
+    }
+  ]
+}

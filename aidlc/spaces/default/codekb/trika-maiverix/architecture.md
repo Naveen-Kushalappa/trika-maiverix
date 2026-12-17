@@ -2,11 +2,11 @@
 
 ## Architecture Analysis
 
-> Staleness note (b1238a8): statements below that `/api/analyze` is a stub, and the upload, report and provider-layer details, predate PR #13 and PR #14. See `reverse-engineering-timestamp.md`.
+> Staleness note (c1e709a): the upload page and cameraCapture module were re-read in full this run. Statements about `/api/analyze` being a stub and the report and provider-layer details predate PR #13 and PR #14. The camera-switch-fix run adds a new section on the camera capture flow.
 
 ### System Overview
 
-Single Next.js 16 (App Router) application deployed as one unit. No separate backend service. API routes in `app/api/` run as serverless functions (or Node.js handlers). The browser does significant pre-processing work (face detection, skin-landmark read, image resize) before the upload reaches the server. Two routes exist: `POST /api/analyze` (still a stub) and `POST /api/recommend` (real, with a Gemini then Groq provider layer).
+Single Next.js 16 (App Router) application deployed as one unit. No separate backend service. API routes in `app/api/` run as serverless functions (or Node.js handlers). The browser does significant pre-processing work (face detection, skin-landmark read, image resize) before the upload reaches the server. Two routes exist: `POST /api/analyze` (real since PR #13) and `POST /api/recommend` (real, with a Gemini then Groq provider layer).
 
 ### Architectural Style
 
@@ -25,10 +25,10 @@ flowchart TD
     UploadPage["UploadPage\n/upload"]
     ReportPage["ReportPage\n/report"]
     RecPage["RecommendationsPage\n/recommendations"]
-    AnalyzeAPI["API Route\nPOST /api/analyze (stub)"]
+    AnalyzeAPI["API Route\nPOST /api/analyze (real since PR #13)"]
     RecommendAPI["API Route\nPOST /api/recommend"]
     Providers["lib/llm/\nGemini, Groq, budget, config"]
-    CameraCapture["lib/cameraCapture"]
+    CameraCapture["lib/cameraCapture\nopenCamera (facingMode: environment — BUG)"]
     FaceCheck["lib/faceCheck\n(MediaPipe)"]
     ResizeImage["lib/resizeImage\n(OffscreenCanvas)"]
     QualityMessages["lib/qualityMessages\n(error strings)"]
@@ -65,21 +65,54 @@ flowchart TD
     RecPage -.-> Consent
 ```
 
-Text fallback: RootLayout wraps every page with SiteHeader and SiteFooter. Landing `/` links to `/consent`. Consent leads to Guide, Guide to Upload. Upload page offers camera capture or file choice, calls lib/faceCheck, then lib/resizeImage, then POSTs to /api/analyze. UploadPage writes the JSON response to sessionStorage. The report page reads it, links to the recommendations page. The recommendations page reads the same key, posts it to /api/recommend (which reads catalogue.json), and renders ProductCard. Each card renders ProductImage, which calls `productImageSrc` from `lib/recommendations.ts`. That function currently returns null for all absolute `https://` URLs, causing the generic SVG drawing to show instead of the product photo. The dashed edge to ImageHosts is currently blocked.
+Text fallback: RootLayout wraps every page with SiteHeader and SiteFooter. Landing `/` links to `/consent`. Consent leads to Guide, Guide to Upload. Upload page offers camera capture or file choice; the camera path calls `lib/cameraCapture.openCamera`, which always requests `facingMode: 'environment'` (rear camera), locking mobile users to the back camera with no flip option. The file path is unrestricted. After capture, the page calls `lib/faceCheck`, then `lib/resizeImage`, then POSTs to `/api/analyze`. UploadPage writes the JSON response to sessionStorage. The report page reads it, links to the recommendations page. The recommendations page reads the same key, posts it to `/api/recommend` (which reads `catalogue.json`), and renders `ProductCard`. Each card renders `ProductImage`, which calls `productImageSrc`. That function currently returns `null` for all absolute `https://` URLs, causing the generic SVG drawing to show instead.
+
+### Camera Capture Flow (re-analyzed at c1e709a, 2026-12-17)
+
+**Root cause of the camera-switch bug**: `lib/cameraCapture.ts` `openCamera` hard-codes `facingMode: 'environment'`.
+
+```mermaid
+flowchart TD
+    A["User taps 'Open Camera' (btn-open-camera)"]
+    B["handleOpenCamera — requires consent"]
+    C["setStatus: camera — video element mounts"]
+    D["openCamera(videoRef.current)"]
+    E["getUserMedia({ video: { facingMode: 'environment' }, audio: false })"]
+    F["Rear camera only — OS flip button suppressed"]
+    G["Viewfinder: Take Photo + Cancel buttons only"]
+    H["No flip-camera button"]
+
+    A --> B --> C --> D --> E --> F --> G
+    G --> H
+```
+
+Text fallback: the user opens the camera; the page calls `openCamera`, which calls `getUserMedia` with `facingMode: 'environment'`; the OS gives the rear camera stream and suppresses its own camera-flip UI; the viewfinder renders with only Take Photo and Cancel — no way to switch to the front camera.
+
+**Fix paths**:
+
+```mermaid
+flowchart LR
+    Current["Current: facingMode: 'environment' (hard-coded)"]
+    Fix1["Option A: Remove facingMode constraint — OS offers choice"]
+    Fix2["Option B: Change to facingMode: 'user' — front camera default (selfie app)"]
+    Fix3["Option C: Add facingMode state + Flip button in viewfinder"]
+
+    Current --> Fix1
+    Current --> Fix2
+    Current --> Fix3
+```
+
+Text fallback: three options — remove the constraint (OS decides), change to front camera default (matches the selfie use-case), or add a flip toggle with state in the upload page.
 
 ### Analyze Endpoint Integration Points (real-analyze-endpoint scan, 2026-12-17)
 
 Verified at commit a80ea8f. Nothing of A1, A3, A4 or A5 exists yet.
 
 - **Stub**: `app/api/analyze/route.ts:28-34` returns a hardcoded §8 object plus `summary` after an 800 ms sleep; `?fail=quality` returns the `too_dark` failure. No body read, no error envelope, no try/catch, no test.
-- **Request shape**: the upload page sends `FormData` with one field `front` (resized JPEG, file name `front.jpg`; `app/upload/page.tsx:199-203`). `left` and `right` are never sent.
-- **Client order**: consent check, `checkFace` (browser, US-3 AC1), `analyzeSkinFromFile` (browser, optional, writes `df_skin_analysis`), `resizeImage` (1024 px, JPEG 0.92), `clearConsent`, `fetch`.
-- **Client failure handling today**: `!res.ok` throws into one generic message; the error body is never parsed; `df_analysis` is stored unvalidated before the `usable` check (`:206` vs `:210`); `usable=false` shows `QUALITY_MESSAGES[reason]` in the generic error panel whose "Try again" keeps the same photo. Because `clearConsent` runs before the fetch, retrying after any API error finds no consent and redirects to `/consent`.
-- **Provider layer reuse**: `readLlmConfig`, `createBudget`, the fixed error kinds, `LlmProvider`, `FetchLike`, the two adapters, and the `recommendService.ts` patterns (deps injection, `callProvider` with abort and injected timer, `budget.tryTake()` just before each call, closed-union log lines, fixed error table, 500 catch-all). What is missing: image input in `ProviderRequest` and both adapters, a temperature field (both adapters hard-code 0.2), analyze-sized deadlines (recommend uses 4500 ms total, Gemini 2500, Groq 1500), a binary body reader (`readLimited` is text-only, 32 KB), and a contract validator.
-- **Contract validation**: no `lib/contract.ts`, no `mocks/`, no zod in `package.json` (zod 4.6.7 sits in `node_modules` only as a dev-only transitive dependency of `eslint-plugin-react-hooks`). `lib/recommendInput.ts` already holds `ZONE_CODES` and a lenient cleaner for the §8 shape that drops unknown values; it is not a strict validator.
-- **Two analysis shapes**: `df_analysis` (SPEC §8 + summary) and `df_skin_analysis` (`lib/faceCheck.ts` `SkinAnalysis`: skin colour and per-feature `present/severity/zones`, keys `pores` and `swellness`, no §8 fields). Only the report page reads the second; the recommend flow never sees it.
-- **Provider unknowns**: SPEC §16 vision provider and retention terms are open; the default Groq model may not accept images.
-- **Test and security constraints**: `recommendSecurity.test.ts` enforces server-only keys and a client-reach rule through static lists (`NEW_MODULES`, `isServerOnly`); `llmProviders.test.ts` pins both adapters' exact request bodies; route handlers and pages are untested, so decision logic belongs in `lib/`.
+- **Request shape**: the upload page sends `FormData` with one field `front` (resized JPEG, file name `front.jpg`; `app/upload/page.tsx:285`). `left` and `right` are never sent.
+- **Client order** (updated at c1e709a): consent check, `checkFace` (browser, US-3 AC1), `analyzeSkinFromFile` (browser, optional, writes `df_skin_analysis`), `resizeImage` (1024 px, JPEG 0.92), then `sendPhoto` which checks `REPORT_SOURCE` (browser-only mode bypass), then `fetch POST /api/analyze` with a 22 s client timeout (`ANALYZE_CLIENT_TIMEOUT_MS`), delegates outcome to `decideAnalyzeOutcome`. Consent is now cleared only after the server responds.
+- **Client failure handling today** (updated at c1e709a): `decideAnalyzeOutcome` returns `{ action: 'report' | 'retake' | 'retry' | 'general', message, clearConsent }`. The upload page sets `errorKind` from the action, so the error panel offers the right button. A `'retry'` error keeps the same resized photo in `resizedRef.current` for a consent-safe resend via `handleRetry`.
+- **Provider layer reuse**: reuse readiness notes from the earlier scan remain valid.
 
 ### Recommendations Wiring (delivered by B4; image display refreshed 2026-12-17)
 
@@ -128,27 +161,19 @@ Text fallback: page -> client wrapper -> route -> service; the service validates
 6. `productImageSrc` checks `IN_APP_PATH = /^\/(?![/\\])[^\s?]*$/`. All absolute `https://` URLs fail this test; `null` is returned.
 7. `ProductImage` renders the generic SVG drawing instead of the photo.
 
-**Secondary blocker:** `next.config.ts` has no `images.remotePatterns`. Even if step 6 is fixed, Next.js 16 will throw `Error: Invalid src prop` for any external hostname not listed in `remotePatterns`.
-
 **Fix scope (minimal):**
-- `lib/recommendations.ts` — `productImageSrc`: also return the url when it matches `^https?://` (absolute external URL).
-- `next.config.ts` — add `images.remotePatterns` entries for each of the 13 external hosts, or use a wildcard `{ protocol: 'https', hostname: '**' }` for the demo.
-
-No change required in `data/catalogue.json`, `lib/catalogue.ts`, the route or service layer.
-
-### Recommend Route Integration Points (provider-recommend-api scan, 2026-12-16, historical)
-
-Written at commit 765b18c, before B4; kept as prior prose. The seams it named were implemented: `getRecommendations` now lives in `lib/recommendClient.ts` and throws `RecommendError` on a non-ok answer; `'all'` maps to an absent `budget_tier`; the route validates and narrows the analysis first (a quality-fail object is rejected as `invalid_analysis`); `cacheComponents: true` does not affect the POST handler. The note about `.env.local` holding `NEXT_PUBLIC_`-prefixed keys is no longer verified: `.env.example` now documents seven server-only names and `recommendSecurity.test.ts` bans `NEXT_PUBLIC_*KEY|SECRET|TOKEN` in `app/` and `lib/`. `.env.local` was not opened this run.
+- `lib/recommendations.ts` — `productImageSrc`: also return the url when it matches `^https?://`.
+- `next.config.ts` — add `images.remotePatterns` entries for each of the 13 external hosts.
 
 ### Data Flow
 
-1. User lands on /upload/guide — static instructions, including the sentence "Your photo is used only for analysis and is not stored after this session." (`app/upload/guide/page.tsx:42-44`).
-2. User picks a file or opens the camera; both paths end in `handleFile` (`app/upload/page.tsx:90`), which validates size (≤10 MB) and creates a local object URL for preview.
-3. On submit (`handleSubmit`, `:153`): `checkFace` (MediaPipe, lazy import) validates face count; `analyzeSkinFromFile` runs the landmark read (non-fatal); `resizeImage` scales to 1024 px max.
-4. `fetch POST /api/analyze` with `multipart/form-data` containing the resized JPEG blob as `front`; consent is cleared just before.
-5. API route returns JSON matching the section 8 contract (stub today). The upload page stores the response in `sessionStorage['df_analysis']` (`:206`) before checking quality; a browser-side result, when there is one, goes to `df_skin_analysis` (`:208`).
-6. If `photo_quality.usable` is true, router pushes to /report; otherwise an inline error shows the reason message.
-7. /report reads both keys and renders skin type, concerns, severity badges, sensitivity flags, summary, disclaimer and an optional dermatologist banner (`referral_flag` only). With no `df_analysis` it shows "No analysis found".
+1. User lands on /upload/guide — static instructions.
+2. User picks a file or opens the camera; camera path calls `openCamera` (rear camera only — bug); both paths end in `handleFile`, which validates size (≤10 MB) and creates a local object URL for preview.
+3. On submit (`handleSubmit`): `checkFace` (MediaPipe, lazy) validates face count; `analyzeSkinFromFile` runs the landmark read (non-fatal); `resizeImage` scales to 1024 px max.
+4. `sendPhoto` checks `REPORT_SOURCE`; if browser mode, stores result directly; otherwise `fetch POST /api/analyze` with a 22 s client timeout. Consent is cleared only after the server responds.
+5. API route returns JSON matching the section 8 contract. The upload page stores the response in `sessionStorage['df_analysis']`.
+6. If `photo_quality.usable` is true, router pushes to /report; otherwise an inline error with the appropriate action button.
+7. /report reads both keys and renders skin type, concerns, severity badges, sensitivity flags, summary, disclaimer and an optional dermatologist banner.
 8. "See product recommendations" leads to /recommendations, which reads `df_analysis` again and requests products for the chosen budget from `/api/recommend`.
 9. The route spreads the full catalogue entry (including `image_url`) into each product in the response. `ProductCard` renders `ProductImage`, which currently shows the generic drawing for all 26 products with external URLs.
 
@@ -160,44 +185,20 @@ Written at commit 765b18c, before B4; kept as prior prose. The seams it named we
 | Client-side resize (OffscreenCanvas) | Reduces upload payload; works in modern mobile browsers |
 | sessionStorage for analysis hand-off | Stateless by default; avoids URL length limits and server state |
 | MediaPipe lazy-imported on submit | Avoids bundling ~8 MB WASM at build time |
-| API route stub with `?fail=quality` | Allows full flow to run before real vision AI is integrated |
+| `facingMode: 'environment'` in openCamera | Original design for a skin analysis app assumed a rear-camera selfie; the intent report shows users expect to switch to front camera |
 | Singleton MediaPipe detector | Acceptable for single-user browser context; ponytail comment marks it |
-| Provider layer on plain `fetch`, fixed error kinds, injected deps | No SDK dependency (SPEC §15); adapters never throw or leak raw error text; tests need no key or network |
-| One service instance per process (`createRecommendDeps` in the route module) | Keeps the daily cap and cache across calls; in-memory only, best effort on serverless |
-| `productImageSrc` accepts only in-app paths | Original design assumed photos would live in `public/`; the updated catalogue uses external brand CDN URLs, which the guard rejects. Fix: extend to also accept `https://` URLs and add `images.remotePatterns`. |
-
-### Consent Hook Points (historical, from photo-consent-page; since implemented)
-
-Consent now exists (`/consent`, `ConsentGuard`, `lib/consent.ts`, `sessionStorage['df_consent']`); the list below is the earlier pre-implementation analysis, written at commit dde73a9 and retained as prior prose:
-
-- New `app/consent/page.tsx`: client component in the existing Tailwind, `max-w-sm` layout style (as `app/upload/guide/page.tsx`), `data-testid` on controls, dark-mode `dark:` pairs on buttons.
-- A consent flag in `sessionStorage`, matching the `df_analysis` pattern. `sessionStorage` is browser-only, so the check must be in a client component or effect, never a server component.
-- Guard in `app/upload/guide/page.tsx` (a server component with no client logic today) and in `app/upload/page.tsx`, the real capture and upload boundary: `handleOpenCamera` (`getUserMedia` is itself a capture of personal data), the file chooser, and `handleSubmit`.
-- Entry links to re-point at `/consent`: landing CTA (`app/page.tsx`), guide "Back" link (to `/`), and report "Start over" / "Analyse another photo" links.
-- Server side: `/api/analyze` has no consent check, so consent would be client-side only; a server-side record or header would need a new contract.
+| Provider layer on plain `fetch`, fixed error kinds, injected deps | No SDK dependency (SPEC §15); adapters never throw or leak raw error text |
+| `productImageSrc` accepts only in-app paths | Original design assumed photos would live in `public/`; the updated catalogue uses external brand CDN URLs, which the guard rejects |
 
 ### Layout and Styling Conventions
 
-- `app/layout.tsx` is the only shell: Plus Jakarta Sans and Geist Mono (`next/font/google`) as CSS variables on `<html>`, `body.min-h-full.flex.flex-col`, then SiteHeader, one `flex-1` content div, SiteFooter. Each page supplies its own `<main>`.
-- Styling: Tailwind v4 utilities only. Brand tokens live in `app/globals.css` (values in `component-inventory.md`, GlobalStyles) and change by themselves in dark mode through `prefers-color-scheme`.
-- Newer components use the tokens (`text-muted`, `bg-surface`, `border-surface-border`, `bg-brand-soft`, `text-accent`). `ContentPage` and the privacy page moved to the tokens in PR #14 (`text-foreground`, `text-foreground/80`, `text-muted`).
-- Routes and links: `/` -> `/consent` -> `/upload/guide` -> `/upload` -> `/report` -> `/recommendations`; internal links use `next/link` with absolute paths.
-- Next 16 `cacheComponents: true` (and `partialPrefetching`): `Copyright.tsx` uses `'use cache'` + `cacheLife('days')` and is wrapped in `Suspense` so the `new Date()` year read is allowed at prerender; new server pages should avoid request-time/dynamic reads outside such a pattern.
-
-### Header, Footer and Homepage Wiring
-
-- Header/footer links are data in `lib/site.ts` (`NAV_LINKS`, `FOOTER_LINKS`, each `{label, href, testId, button?}`), rendered by `SiteHeader`/`SiteFooter` with `next/link`. Homepage steps come from `HOW_IT_WORKS_STEPS` (`{title, text}`) rendered by `HowItWorks` as an `<ol>` in `section#how-it-works`.
-- Tests (`__tests__/site.test.ts`, node:test) pin the link lists and search page and layout source text.
-
-### Layout and Spacing Structure
-
-The responsive-spacing work replaced per-page padding with shared classes in `lib/site.ts`: `CONTAINER_CLASS` (header, footer), `PAGE_MAIN_CLASS` (home, content pages), `CARD_MAIN_CLASS` plus `CARD_CLASS` (consent, guide, upload, report, recommendations). All share `max-w-5xl px-4`, so edges line up. Only the layout wrapper uses `flex-1`. `layout.test.ts` pins these rules for every page except recommendations.
-
-Text fallback: header, stretching content wrapper and footer stack in a full-height column; every page's `<main>` uses one of two shared shells, and card pages place one narrow card inside it.
+- `app/layout.tsx` is the only shell. Styling: Tailwind v4 utilities only. Brand tokens live in `app/globals.css` and change by themselves in dark mode through `prefers-color-scheme`.
+- Routes and links: `/` -> `/consent` -> `/upload/guide` -> `/upload` -> `/report` -> `/recommendations`.
+- Next 16 `cacheComponents: true` (and `partialPrefetching`): `Copyright.tsx` uses `'use cache'` + `cacheLife('days')` and is wrapped in `Suspense`.
 
 ### Content Pages (footer-menu-steps; re-verified at b1238a8)
 
-`/faq`, `/about`, `/terms`, `/disclaimer`, `/privacy` are thin server pages rendering `ContentPage` with data from `lib/pages.ts` (`PAGES`); each exports `metadata` titled `<Name> | DailyFace`. Privacy adds one child paragraph with a `Link` to `/consent`.
+`/faq`, `/about`, `/terms`, `/disclaimer`, `/privacy` are thin server pages rendering `ContentPage` with data from `lib/pages.ts` (`PAGES`).
 
 ```mermaid
 flowchart LR
@@ -214,68 +215,72 @@ flowchart LR
 
 Text fallback: shared sentences from `lib/consent.ts` and `lib/site.ts` feed the page text in `lib/pages.ts`; each route passes its entry to `ContentPage`, which renders it.
 
-Limits of the content shape:
-- A section is `{ heading: string; body: string[] }`. `ContentPage` renders `title` as the h1, `intro` as one paragraph, `heading` as an h2 and each `body` string as its own `<p>`. Strings are plain text: markup or Markdown in them would show literally.
-- No bulleted list: several `body` strings become separate paragraphs.
-- No inline link: the only extension point is `children`, shown after all sections.
-- Supporting either means changing `PageSection` and `ContentPage`, which all five pages share.
-
 ### Improvement Opportunities
 
+- Fix `lib/cameraCapture.ts` `openCamera` to allow front/rear camera selection — either remove the `facingMode` constraint, default to `'user'` (front camera, more natural for a selfie skin analysis app), or accept a `facingMode` parameter with a UI toggle in the upload page. The existing test must be updated.
 - Replace sessionStorage hand-off with URL param or server-side session for resilience to direct navigation.
 - Add CDN fallback or local copy of MediaPipe WASM for offline/poor-network scenarios; pin the `@latest` CDN URL.
-- Add a shared contract module with validation of the analyze response (task A1) and one shared analysis type.
-- Move the `df_analysis` write after the `usable` check so unusable photos do not persist analysis data.
-- Keep consent through a failed upload (clear it only after a successful analysis) so a retry does not bounce the user to `/consent`.
-- Use `needsDermatologistBanner` on the report page as well, so both pages follow the same safety rule.
 - Fix `productImageSrc` to accept absolute `https://` URLs and add `images.remotePatterns` to `next.config.ts` (product-image-fix intent).
+- Use `needsDermatologistBanner` on the report page as well, so both pages follow the same safety rule.
 
 ## Interaction Diagrams
 
-### Photo Upload and Analysis Flow (current, with the stub)
+### Photo Upload and Analysis Flow (current, updated at c1e709a)
 
-Consent is enforced by `ConsentGuard` before this flow starts; line numbers are in `app/upload/page.tsx`.
+Consent is enforced by `ConsentGuard` before this flow starts.
 
 ```mermaid
 sequenceDiagram
     participant U as User
     participant UP as UploadPage
+    participant CC as lib/cameraCapture (facingMode: environment)
     participant FC as lib/faceCheck
     participant RI as lib/resizeImage
-    participant API as /api/analyze (stub)
+    participant AO as lib/analyzeOutcome
+    participant API as /api/analyze
     participant SS as sessionStorage
     participant RP as ReportPage
 
-    U->>UP: selects file or opens camera
-    UP->>UP: handleFile, validate size 10 MB or less
+    U->>UP: taps Open Camera
+    UP->>CC: openCamera(videoEl)
+    CC->>CC: getUserMedia({video:{facingMode:'environment'}})
+    note over CC: Rear camera locked; no flip button
+    CC-->>UP: MediaStream (rear camera)
+    UP->>U: viewfinder with Take Photo + Cancel only
+    U->>UP: Take Photo
+    UP->>UP: captureFrame → handleFile → preview
+
     U->>UP: Analyse my skin
     UP->>FC: checkFace(file) [lazy import]
-    FC-->>UP: ok or reason no_face, multiple_faces
+    FC-->>UP: ok or reason
     alt face check fails
         UP->>U: show FACE_CHECK_MESSAGES[reason]
     else face ok
         UP->>FC: analyzeSkinFromFile(file) [non-fatal]
         UP->>RI: resizeImage(file, 1024)
         RI-->>UP: JPEG blob
-        UP->>UP: clearConsent(sessionStorage)
-        UP->>API: POST multipart field front
-        alt response not ok or network error
-            UP->>U: generic "Something went wrong" (error body ignored)
-        else response ok
-            API-->>UP: JSON (section 8 + summary)
-            UP->>SS: setItem df_analysis (before the usable check)
-            alt photo_quality.usable false
-                UP->>U: QUALITY_MESSAGES[reason] in the error panel
-            else usable
-                UP->>RP: router.push('/report')
-                RP->>SS: getItem df_analysis
-                RP->>U: render skin report
-            end
+        UP->>API: POST multipart field front (22s timeout)
+        alt timeout or network error
+            UP->>AO: decideAnalyzeOutcome({kind:timeout|network})
+            AO-->>UP: action:retry, message
+            UP->>U: show retry button
+        else response not ok
+            UP->>AO: decideAnalyzeOutcome({kind:response, status, body})
+            AO-->>UP: action, message, clearConsent?
+            UP->>U: show retake or retry button
+        else response ok, photo_quality.usable
+            API-->>UP: JSON section 8
+            UP->>AO: decideAnalyzeOutcome({kind:response, status:200, body})
+            AO-->>UP: action:report, clearConsent:true
+            UP->>SS: setItem df_analysis
+            UP->>RP: router.push('/report')
+            RP->>SS: getItem df_analysis
+            RP->>U: render skin report
         end
     end
 ```
 
-Text fallback: the user picks a photo and submits; the page checks faces in the browser, reads skin landmarks, resizes to 1024 px, clears consent and posts the JPEG as `front`. A failed request shows one generic message. A successful answer is saved first, then an unusable photo shows its reason message, and a usable one opens the report. A retry after any error redirects to `/consent` because consent was already cleared.
+Text fallback: the user opens the camera — rear camera locked, no flip option. The user captures a photo, submits; the page checks faces in the browser, reads skin landmarks, resizes to 1024 px, and posts the JPEG as `front`. The outcome decision delegates to `lib/analyzeOutcome`. Consent is cleared only after the server responds. A retry keeps the resized blob for a consent-safe resend. A successful answer opens the report.
 
 ### Recommendations Page (current, real route)
 
@@ -310,7 +315,7 @@ sequenceDiagram
     end
 ```
 
-Text fallback: the page reads the analysis, asks the route for products, renders cards. `ProductImage` calls `productImageSrc`, which returns null for all absolute `https://` URLs — so the generic SVG drawing renders instead of the product photo. This is the active bug.
+Text fallback: the page reads the analysis, asks the route for products, renders cards. `ProductImage` calls `productImageSrc`, which returns null for all absolute `https://` URLs — so the generic SVG drawing renders instead of the product photo.
 
 ### Recommendation Service Flow (delivered, B4)
 
@@ -342,31 +347,4 @@ sequenceDiagram
     end
 ```
 
-Text fallback: the route reads the body with a size limit; the service cleans it, picks products with pure code, serves from the cache or template if the cache hits, the kill switch is on or the cap is spent, otherwise asks Gemini then Groq within one 4.5 s deadline, keeps only valid sentences and fills gaps with templates. Provider failures never fail the request.
-
-### Planned Analyze Flow (target per SPEC §8, §11; NOT BUILT)
-
-```mermaid
-sequenceDiagram
-    participant UP as UploadPage
-    participant API as /api/analyze (A3)
-    participant V as contract validator (A1)
-    participant P as vision provider (open decision)
-
-    UP->>API: POST multipart front
-    API->>API: parse and size-check the photo
-    API->>P: JSON-only prompt, temperature 0, image
-    P-->>API: JSON text
-    API->>V: validate against section 8
-    alt invalid
-        API->>P: retry once
-    end
-    alt still invalid or provider failed
-        API-->>UP: error envelope code and message
-    else valid
-        API->>P: summary from the structured result only (A4)
-        API-->>UP: section 8 JSON plus summary
-    end
-```
-
-Text fallback: the route parses the photo, asks a vision model for contract JSON at temperature 0, validates it, retries once on invalid output, then either returns a friendly error envelope or the validated result with a 2 to 4 sentence summary.
+Text fallback: the route reads the body with a size limit; the service cleans it, picks products with pure code, serves from the cache or template if the cache hits, the kill switch is on or the cap is spent, otherwise asks Gemini then Groq within one 4.5 s deadline, keeps only valid sentences and fills gaps with templates.

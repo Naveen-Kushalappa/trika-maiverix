@@ -51,9 +51,9 @@ Not in `package.json`: zod, UI kit, icon library, state library, DOM/React test 
 
 ## Images
 
-- `next/image` is used for two local files: `/logo-navbar.png` (fixed size) and `/hero-face-sample.webp` (`fill` with `sizes`). The upload preview uses a plain `<img>` with an ESLint disable, because its source is an object URL.
-- `public/` also holds five unused create-next-app SVGs. `app/_components/ProductImage.tsx` now exists; product images were not re-checked this run.
-- `next.config.ts` has no `images` block. Local `public/` files need none. For a remote `src`, Next.js 16 requires the protocol, host and path to match `images.remotePatterns` (`node_modules/next/dist/docs/messages/next-image-unconfigured-host.md`).
+- `next/image` is used for local files (`/logo-navbar.png`, `/hero-face-sample.webp`) and for product photos in `app/_components/ProductImage.tsx`. The upload preview uses a plain `<img>` with an ESLint disable, because its source is an object URL.
+- **`next.config.ts` has no `images` block.** Local `public/` files need none. For a remote `src`, Next.js 16 requires the protocol, host and path to match `images.remotePatterns` (`node_modules/next/dist/docs/messages/next-image-unconfigured-host.md`). The 26 external product image URLs in `data/catalogue.json` span 13 distinct domains — `images.remotePatterns` entries are needed for all of them before `next/image` will serve them.
+- Current product images: `productImageSrc` in `lib/recommendations.ts` accepts only in-app paths (`/...`); all 26 `image_url` values in the catalogue are absolute `https://` URLs and are rejected, so `ProductImage` always shows the generic SVG drawing. This is the active bug (intent `261217-product-image-fix`).
 - Photo upload format: the page accepts `image/jpeg,image/png` up to 10 MB, `resizeImage` always outputs JPEG with the longest edge at most 1024 px at quality 0.92.
 
 ## External Services (runtime)
@@ -65,6 +65,7 @@ Not in `package.json`: zod, UI kit, icon library, state library, DOM/React test 
 | Google Fonts | fonts.gstatic.com | Fonts via `next/font/google` |
 | Gemini API | generativelanguage.googleapis.com | Server-side only, recommend sentences (analyze later) |
 | Groq API | api.groq.com | Server-side only, fallback |
+| Product image CDNs (13 hosts) | scdn.speedsize.com, www.cetaphil.in, www.ceraveindia.com, images.ctfassets.net, www.laroche-posay.co.in, theordinary.com, plumgoodness.com, www.dotandkey.com, www.paulaschoice.in, www.cosrx.com, onemg.gumlet.io, images-static.nykaa.com, www.reequil.com | Product photos (not yet loading; blocked by IN_APP_PATH guard and missing remotePatterns) |
 
 ## Build Configuration
 
@@ -76,6 +77,7 @@ Not in `package.json`: zod, UI kit, icon library, state library, DOM/React test 
 | Next.js `cacheComponents` | true (non-standard) |
 | Next.js `partialPrefetching` | true (non-standard) |
 | Turbopack rule | `*.css` through `@tailwindcss/turbopack` |
+| `images.remotePatterns` | **absent** — must be added for the 13 product image hosts |
 
 Next 16 caveat: `README.md` and `AGENTS.md` direct readers to `node_modules/next/dist/docs/` before writing Next.js code. A new server component that reads cookies, headers or other request-derived state must follow those `cacheComponents` rules; `sessionStorage` is client-only. Route handlers read their body inside the handler.
 

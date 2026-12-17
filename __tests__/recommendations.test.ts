@@ -142,8 +142,6 @@ test('productImageSrc returns null for anything but a plain path inside the app 
   assert.equal(productImageSrc({}), null);
   const rejected = [
     '',
-    'https://host/x.png',
-    'http://host/x.png',
     '//host/x.png',
     '/\\host/x.png',
     'data:image/png;base64,AAAA',
@@ -155,6 +153,11 @@ test('productImageSrc returns null for anything but a plain path inside the app 
   for (const image_url of rejected) {
     assert.equal(productImageSrc({ image_url }), null, image_url);
   }
+});
+
+test('productImageSrc returns an https:// URL unchanged (image-fix regression)', () => {
+  assert.equal(productImageSrc({ image_url: 'https://scdn.speedsize.com/x.webp' }), 'https://scdn.speedsize.com/x.webp');
+  assert.equal(productImageSrc({ image_url: 'http://example.com/x.png' }), 'http://example.com/x.png');
 });
 
 test('needsDermatologistBanner is true for referral_flag or a severe concern (FR6.1)', () => {

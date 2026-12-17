@@ -11,7 +11,7 @@ Daily Face is a hackathon prototype (Team Maverix, Trika Hackathon Dec 14–18 2
 1. A structured **skin report** — skin type, visible concerns with severity and affected face zones, and an AI-written summary.
 2. **Product recommendations** — a curated set of real Indian skincare products matched to the user's concerns, budget tier, and ingredient compatibility, each with an AI-written explanation.
 
-## Key Functionality (refreshed at commit a80ea8f for the analyze and recommend area)
+## Key Functionality (refreshed at commit 16c84e5 for the recommendations / catalogue area)
 
 | Feature | Status |
 |---|---|
@@ -26,11 +26,11 @@ Daily Face is a hackathon prototype (Team Maverix, Trika Hackathon Dec 14–18 2
 | Recommendations page and budget selector (C3, C4) | Done; calls the real route through `lib/recommendClient.ts` |
 | POST /api/recommend (B4) | Done (`app/api/recommend/route.ts`, `lib/recommendService.ts`) |
 | Server-side LLM provider layer (Gemini first, Groq second, template fallback) | Done (`lib/llm/`), text-only; no image input yet |
-| Product catalogue (B5) | Done: `data/catalogue.json`, 44 products (cleanser 10, treatment 19, moisturiser 8, sunscreen 7; budget 22, mid 18, premium 4), validated by `scripts/validateCatalogue.ts` |
+| Product catalogue (updated) | Done: `data/catalogue.json`, **63 products** (cleanser 12, treatment 32, moisturiser 10, sunscreen 9); **26 products have `image_url` values** (all absolute `https://` URLs) |
 | Ingredient map and per-concern look-for/avoid lists (B2) | Done in `lib/ingredientMap.ts`; marked UNREVIEWED by the BA/HR/PM owners |
 | Matching functions `candidates`, `score`, `pickByStep` (B3, SPEC §10 steps 3-5) | Done in `lib/recommend.ts`; called by the recommend service |
 | Explanation guard | `lib/explanationGuard.ts` (B6) |
-| Face-zone overlay (FaceLandmarker) | `lib/faceCheck.ts` already runs a FaceLandmarker for the browser-side skin read; no zone overlay drawn on the report |
+| Product images on recommendations page | `app/_components/ProductImage.tsx` exists; **currently showing generic SVG drawings for all products** because `productImageSrc` in `lib/recommendations.ts` accepts only in-app paths and all 26 catalogue `image_url` entries are absolute `https://` URLs. Active intent `261217-product-image-fix` addresses this. |
 | Zod contract validation (PLAN A1: `lib/contract.ts`, `mocks/`) | Not started; zod is not a dependency |
 
 ## Business Rules
@@ -41,6 +41,15 @@ Daily Face is a hackathon prototype (Team Maverix, Trika Hackathon Dec 14–18 2
 - Analysis JSON follows a fixed schema (SPEC.md §8) frozen after Tue noon.
 - API keys live server-side only; never bundled into the frontend.
 - No analytics on the upload page; consent text promises the photo is not stored and not used to train AI models, which holds only if the chosen vision provider's terms allow it (SPEC §16 open decision).
+
+## Product Image Fix Intent (261217-product-image-fix — active)
+
+Request: "Recommendations page is showing generic images. Need to show product images from updated catalogue.json file."
+
+- Root cause: `productImageSrc` in `lib/recommendations.ts` enforces `IN_APP_PATH = /^\/(?![/\\])[^\s?]*$/`, which rejects all absolute `https://` URLs. The updated catalogue has 26 products with `https://` image URLs from 13 distinct brand/CDN hosts. All return `null` from `productImageSrc`, causing `ProductImage` to always render the generic SVG drawing.
+- Secondary blocker: `next.config.ts` has no `images.remotePatterns`, which Next.js 16 requires to serve `next/image` from external hosts.
+- Files to change: `lib/recommendations.ts` (extend `productImageSrc` to accept absolute `https://` URLs) and `next.config.ts` (add `images.remotePatterns` for the 13 hosts).
+- No change needed in `data/catalogue.json`, `lib/catalogue.ts`, the route layer, or any service: `image_url` already flows correctly through to the card via `{ ...product, why }`.
 
 ## Real Analyze Endpoint Intent (261217-real-analyze-endpoint)
 
@@ -64,9 +73,9 @@ Request (PLAN B4): `POST /api/recommend` plus a reusable server-only LLM provide
 Request: redesign the recommendation page with a better UI, add product images if possible, and update the spec for any change made.
 
 - SPEC US-6 AC5 lists what a card shows (name, brand, price, key ingredients, why). An image is not in that list, so adding one is a spec change.
-- SPEC §9 already allows an optional `image_url` per product. No product has one, and the repository holds no product pictures or source addresses, so images must be supplied from outside.
+- SPEC §9 already allows an optional `image_url` per product. The updated catalogue now supplies 26 `https://` image URLs. `app/_components/ProductImage.tsx` exists and shows either `next/image` or the generic drawing. The image is not yet displaying (see product-image-fix intent above).
 - Real e-commerce links are out of scope (SPEC §3).
-- The official brand palette is teal with an amber accent (`app/globals.css`); the recommendations page still used the older grey and red classes at the time of that scan. (`app/_components/ProductImage.tsx` now exists; not re-read this run.)
+- The official brand palette is teal with an amber accent (`app/globals.css`).
 
 ## Product Recommendations Intent (261216-product-recommendations)
 
@@ -105,4 +114,5 @@ In scope: guided upload, skin analysis, report, rule-based recommendations, LLM 
 Out of scope: user accounts, payments, real-time video, progress tracking, shade matching, custom ML model training, real e-commerce links.
 
 ## Responsive Spacing Intent (261216-responsive-spacing, historical)
+
 Request: make the UI responsive and fix excess whitespace and gaps. Scope is visual layout only (header, footer, homepage, content pages, consent/guide/upload/report); no behaviour or copy change. Since delivered as the shared layout classes in `lib/site.ts` (see `architecture.md`, Layout and Spacing Structure).

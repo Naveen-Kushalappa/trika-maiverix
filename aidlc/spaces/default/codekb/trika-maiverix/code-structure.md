@@ -10,8 +10,8 @@ trika-maiverix/
 │   ├── layout.tsx          # Root layout (fonts, body flex-col; SiteHeader, children, SiteFooter); metadata from lib/site.ts
 │   ├── _components/
 │   │   ├── BudgetSelector.tsx       # budget radio group (recommendations)
-│   │   ├── ProductCard.tsx          # one recommended product
-│   │   ├── ProductImage.tsx         # product picture or drawing (added after the last deep scan; not read this run)
+│   │   ├── ProductCard.tsx          # one recommended product (name, brand, price, ingredients, why, image)
+│   │   ├── ProductImage.tsx         # product photo (next/image) or generic SVG drawing fallback
 │   │   ├── ConsentGuard.tsx         # client guard redirecting to /consent
 │   │   ├── ContentPage.tsx          # shell for the five text pages
 │   │   ├── SiteHeader.tsx           # logo + nav from NAV_LINKS
@@ -34,10 +34,10 @@ trika-maiverix/
 ├── lib/                    # Helpers (no React, no Next.js dependencies)
 │   ├── site.ts             # names, links, steps, shared layout classes
 │   ├── pages.ts            # content-page text
-│   ├── catalogue.ts        # Product types, step/tier/skin/concern vocabularies, tierForPrice (pure)
+│   ├── catalogue.ts        # Product types, step/tier/skin/concern vocabularies, tierForPrice (pure); CatalogueProduct.image_url is optional string
 │   ├── ingredientMap.ts    # 34 ingredient IDs, synonyms, toIngredientId, LOOK_FOR/AVOID, lookFor, avoid (pure, 370 lines)
 │   ├── recommend.ts        # candidates, score, pickByStep (pure, B3)
-│   ├── recommendations.ts  # view logic of the recommendations page (pure)
+│   ├── recommendations.ts  # view logic: productImageSrc (IN_APP_PATH guard — BUG for https:// URLs), formatPrice, buildStepSections, etc.
 │   ├── recommendClient.ts  # browser-side fetch wrapper for /api/recommend; RecommendError
 │   ├── recommendInput.ts   # server: validate and clean the recommend body; ZONE_CODES
 │   ├── recommendWhy.ts     # server: provider prompt, answer reader, template sentence, claim-word list
@@ -51,7 +51,7 @@ trika-maiverix/
 │   ├── resizeImage.ts      # OffscreenCanvas resize (browser-only, 14 lines)
 │   └── qualityMessages.ts  # Error string maps keyed by reason codes from spec §8
 ├── data/
-│   ├── catalogue.json      # 44 products, bare JSON array
+│   ├── catalogue.json      # 63 products (up from 44); 26 have image_url as absolute https:// URLs
 │   └── CATALOGUE_NOTES.md  # sourcing notes: prices and ingredient lists approximate
 ├── scripts/
 │   ├── validateCatalogue.ts # npm run validate:catalogue
@@ -75,6 +75,7 @@ Not present (PLAN A1): `lib/contract.ts` and `mocks/analysis-*.json`.
 | app/_components/HowItWorks.tsx, StepIcon.tsx, FaceScanIllustration.tsx, Loader.tsx, ContentPage.tsx | Presentational components | No state |
 | app/_components/BudgetSelector.tsx | Client component | Controlled radio group |
 | app/_components/ProductCard.tsx | Presentational component | No directive; runs in the client because its parent does |
+| app/_components/ProductImage.tsx | Client component (`'use client'`) | Shows `next/image` when `productImageSrc` returns a non-null value, else generic SVG drawing; `failedSrc` state prevents an error loop |
 | app/recommendations/page.tsx | Page (client component) | Analysis read, budget choice, request states |
 | lib/site.ts | Config / constants | Plain module, node:test-loadable |
 | app/consent/page.tsx | Page (client component) | Consent notice and agreement |
@@ -96,32 +97,34 @@ Not present (PLAN A1): `lib/contract.ts` and `mocks/analysis-*.json`.
 | lib/faceCheck.ts | Utility — browser-only | MediaPipe singletons; `checkFace`, `analyzeSkinFromFile` |
 | lib/resizeImage.ts | Utility — browser-only | `calcScale` is unit-tested |
 | lib/qualityMessages.ts | Config / constants | Error string maps |
-| lib/catalogue.ts | Types / constants (pure) | `CatalogueProduct`, vocabularies, `tierForPrice` |
+| lib/catalogue.ts | Types / constants (pure) | `CatalogueProduct`, vocabularies, `tierForPrice`; `image_url?` is an optional string |
 | lib/ingredientMap.ts | Pure rules module | IDs, name lookup, concern look-for/avoid; frozen tables |
 | lib/recommend.ts | Pure rules module | Selection per SPEC §10 steps 3 to 5 |
-| lib/recommendations.ts | View logic (pure) | Grouping, labels, price format, banner rule |
+| lib/recommendations.ts | View logic (pure) | Grouping, labels, price format, banner rule, **`productImageSrc` (the bug location)** |
 | lib/consent.ts | Pure rules module | Consent helpers over `ConsentStorage` |
-| data/catalogue.json | Data | 44 products; shape per `CatalogueProduct` |
+| data/catalogue.json | Data | **63 products**; shape per `CatalogueProduct`; **26 have `image_url` as absolute `https://` URLs** |
 | scripts/validateCatalogue.ts | Script | Catalogue validator, run with Node type stripping |
 | __tests__/*.test.ts | Test | See `code-quality-assessment.md` |
 
 ## Code Patterns
 
-- **Client components**: Upload, report, consent and recommendations pages are `'use client'` — they use browser APIs (`useRouter`, `sessionStorage`).
+- **Client components**: Upload, report, consent, recommendations pages and `ProductImage` are `'use client'` — they use browser APIs (`useRouter`, `sessionStorage`, `useState`).
 - **Server components**: Guide page and layout have no directive and no browser API.
 - **Read after mount**: pages read `sessionStorage` in an effect and set state there, each with a short comment and an inline ESLint disable for `react-hooks/set-state-in-effect`.
 - **Lazy dynamic imports**: `import('@/lib/faceCheck')` inside `handleSubmit` avoids bundling MediaPipe at page load.
-- **State machine**: Upload page uses a `Status` union (`'idle' | 'preview' | 'submitting' | 'error' | 'camera'`); the recommendations page uses `'loading' | 'ready' | 'error'`.
+- **State machine**: Upload page uses a `Status` union (`'idle' | 'preview' | 'submitting' | 'error' | 'camera'`); the recommendations page uses `'loading' | 'ready' | 'error' | 'invalid_analysis'`.
 - **Path alias**: `@/` resolves to workspace root.
 - **Ponytail comments** mark deliberate simplifications; comments cross-reference SPEC.md sections and FR/NFR ids.
 - **No custom CSS**: Tailwind utilities only, dark mode via tokens or `dark:` variants; `data-testid` on interactive controls.
 - **Shared layout classes**: pages take their shell from `lib/site.ts` instead of repeating padding.
 - **Error handling in the upload page**: try/catch around each async step in `handleSubmit`; each catch sets a user-visible error string and status `'error'`; the upload `fetch` catch is one generic message.
 - **Pure-module pattern (lib/ingredientMap.ts, lib/recommend.ts)**: `as const` tuples plus derived union types, frozen exported tables, exhaustive `Record<Union, ...>` maps, untrusted input cleaned before use, fresh results, header comment citing FR/BR requirement IDs.
-- **Server-service pattern (B4, the model for an analyze service)**: route file is a wrapper that builds the deps once per process and owns the abort timer; the service takes `{ body, startedAt }` and a `deps` object (providers, budget, clock, `setTimer`, `log`, config limits) and returns `{ status, body }`; a fixed error table keyed by code; a closed-union log line type with no user data; adapters never throw and return one of six fixed error kinds; a catch-all returns `internal_error`.
+- **Server-service pattern (B4, the model for an analyze service)**: route file is a wrapper that builds the deps once per process and owns the abort timer; the service takes `{ body, startedAt }` and a `deps` object and returns `{ status, body }`; a fixed error table keyed by code; a closed-union log line type with no user data; adapters never throw and return one of six fixed error kinds; a catch-all returns `internal_error`.
+- **ProductImage fallback pattern**: `useState<string | null>` tracks the last failed `src`; on `onError` the state is set to that src so the same product's next render (e.g. after budget change) still tries its photo. The fallback SVG drawings are inline, one per `ProductStep`, styled with Tailwind brand classes.
 - **Conventions to preserve**: one `*.test.ts` per `lib/` module, branch naming `feat/<ID>-slug`, copy consistent with the existing disclaimer wording; `lib/llm/` and server modules import only relative files (and `node:crypto`).
 
 ## Recommendations Conventions
+
 - Logic that can be tested lives in `lib/`; pages and components stay thin, because there is no tool to test rendered markup.
 - Modules in `lib/` import siblings with the `.ts` extension (`./catalogue.ts`), no React/Next. Client pages import via `@/lib/...`. Type-only imports use `import type`.
 - Server-only code: `lib/llm/*`, `lib/recommendService.ts`, `lib/recommendWhy.ts`, `lib/recommendInput.ts`, `lib/readLimited.ts` and `app/api/`. No `server-only` package import is used; the boundary is enforced by a static test (`recommendSecurity.test.ts`, `isServerOnly` list and client-component import-graph walk).

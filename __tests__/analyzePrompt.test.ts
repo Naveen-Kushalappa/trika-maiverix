@@ -19,9 +19,14 @@ test('the system prompt names every SPEC section 8 value and asks for JSON only 
   assert.ok(/nothing else|only/i.test(system));
 });
 
-test('the prompt asks for clearly visible signs only and states the referral_flag rule (FR2.1)', () => {
+test('the prompt asks for every visible sign, faint ones as mild, nothing invented, and states the referral_flag rule (FR2.1)', () => {
   const { system } = buildAnalyzePrompt();
-  assert.ok(/clearly visible/i.test(system));
+  assert.ok(/every concern type/i.test(system));
+  assert.ok(/faint or small sign the severity "mild"/.test(system));
+  assert.ok(/Do not invent signs/.test(system));
+  for (const concern of ['acne', 'enlarged_pores', 'oiliness', 'dryness', 'dark_spots', 'pigmentation', 'redness', 'fine_lines', 'dark_circles']) {
+    assert.ok(system.includes(`${concern} =`), concern);
+  }
   assert.ok(/referral_flag/.test(system));
   for (const sign of ['lesion', 'rash', 'infection']) assert.ok(system.includes(sign), sign);
 });

@@ -341,7 +341,7 @@ function UploadContent() {
               onClick={openFileChooser}
               disabled={isSubmitting}
               data-testid="btn-choose-photo"
-              className="relative w-full aspect-square rounded-2xl border-2 border-dashed border-zinc-200 bg-zinc-50 hover:border-brand hover:bg-brand-soft dark:border-zinc-700 dark:bg-zinc-900 flex flex-col items-center justify-center gap-3 transition-colors disabled:opacity-50 overflow-hidden"
+              className="relative w-full aspect-square rounded-2xl border-2 border-dashed border-surface-border bg-surface hover:border-brand hover:bg-brand-soft flex flex-col items-center justify-center gap-3 transition-colors disabled:opacity-50 overflow-hidden"
             >
               {previewUrl ? (
                 <>

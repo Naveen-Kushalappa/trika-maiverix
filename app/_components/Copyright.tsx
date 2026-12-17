@@ -6,7 +6,7 @@ export default async function Copyright() {
   'use cache';
   cacheLife('days');
   return (
-    <p data-testid="footer-copyright" className="text-zinc-600 dark:text-zinc-400">
+    <p data-testid="footer-copyright" className="text-muted">
       {copyrightLine(new Date().getFullYear())}
     </p>
   );

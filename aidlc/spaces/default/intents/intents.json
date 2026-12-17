@@ -86,5 +86,13 @@
     "scope": "express",
     "status": "complete",
     "request": "470aebbb"
+  },
+  {
+    "uuid": "01a28282-e03c-7a0b-b042-384cd7fbc644",
+    "slug": "report-color-fix",
+    "dirName": "261217-report-color-fix",
+    "scope": "bugfix",
+    "status": "in-flight",
+    "request": "ff0527d2"
   }
 ]

@@ -166,5 +166,13 @@
     "scope": "express",
     "status": "complete",
     "request": "c4475e83"
+  },
+  {
+    "uuid": "01a28380-8611-7e8e-95ce-82092c41e086",
+    "slug": "camera-switch-fix",
+    "dirName": "261217-camera-switch-fix",
+    "scope": "bugfix",
+    "status": "in-flight",
+    "request": "1922ca19"
   }
 ]

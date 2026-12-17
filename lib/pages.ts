@@ -8,6 +8,10 @@ import { COPYRIGHT_OWNER, DISCLAIMER } from './site.ts';
 export interface PageSection {
   heading: string;
   body: string[];
+  /** Render body as a bulleted list instead of plain paragraphs. */
+  list?: boolean;
+  /** Render as a highlighted callout box with checkmark bullets (implies list). */
+  highlight?: boolean;
 }
 
 export interface PageContent {
@@ -129,12 +133,91 @@ export const PAGES: Record<PageKey, PageContent> = {
     ],
   },
   privacy: {
-    title: 'Privacy',
-    intro: 'How DailyFace uses your photo.',
+    title: 'Privacy Policy',
+    intro:
+      'Last updated: December 17, 2026. This policy explains how DailyFace, operated by Trika Technologies ("we", "us"), handles your information when you use https://trika-maiverix.vercel.app/. In short: we use your face photo for one skin analysis, then discard it. We do not store it, share it, or use it to train AI.',
     sections: [
       {
-        heading: 'Your photo',
+        heading: 'Quick summary',
+        highlight: true,
         body: [...CONSENT_NOTICE],
+      },
+      {
+        heading: 'Information we collect',
+        list: true,
+        body: [
+          'Your face photo. You provide this when you take or upload a photo for analysis.',
+          'Basic technical data. Like most websites, our hosting provider may automatically log your IP address, browser type, device type and the time of your visit. This helps us keep the service secure and working.',
+          'Messages you send us. If you email us, we keep your email address and message so we can reply.',
+          'We do not ask for your name, phone number or account details to use DailyFace.',
+        ],
+      },
+      {
+        heading: 'How we use your photo',
+        list: true,
+        body: [
+          'We use your photo only to generate your skin report. Specifically:',
+          'It is processed once, for the analysis you requested.',
+          'It is deleted as soon as your report is generated. We do not keep a copy on our servers.',
+          'It is never shown publicly or to other users.',
+          'It is never used to train or improve AI models.',
+          'It is never sold.',
+          'We do not use your photo to identify you, and we do not create a facial recognition template from it.',
+        ],
+      },
+      {
+        heading: 'Your consent',
+        body: [
+          'We ask for your clear consent before each photo is analysed. You can choose not to agree, and you can close the page at any time before uploading. Because we do not keep your photo, there is nothing to delete once your analysis is done.',
+        ],
+      },
+      {
+        heading: 'Service providers',
+        list: true,
+        body: [
+          'We use trusted providers to run DailyFace:',
+          'Hosting: Vercel, which hosts our website.',
+          'Image analysis: Google Gemini and Groq, which process your photo to produce the report. They may only use it to provide this service to us and may not keep it or use it for their own purposes.',
+          'We do not share your information with anyone else unless the law requires us to.',
+        ],
+      },
+      {
+        heading: 'Security',
+        body: [
+          'Your photo is sent over an encrypted (HTTPS) connection. We limit how long any data exists to the shortest time needed to give you your result.',
+        ],
+      },
+      {
+        heading: 'Children',
+        body: [
+          'DailyFace is for people aged 18 and over. Please do not upload a photo of anyone under 18. If you believe a child has used DailyFace, contact us at support@dailyface.com.',
+        ],
+      },
+      {
+        heading: 'Your rights',
+        body: [
+          "Under applicable law, including India's Digital Personal Data Protection Act, 2023, you may have the right to know what personal data we hold about you, correct or delete it, withdraw your consent, and raise a complaint.",
+          'Since we do not store your photo, we usually hold no personal data about you. To make a request, write to support@dailyface.com.',
+        ],
+      },
+      {
+        heading: 'Grievance officer',
+        body: [
+          'If you have a concern about how your data is handled, contact:',
+          'Trika Technologies (trikatechnologies.com)',
+          'Email: support@dailyface.com',
+          'We aim to respond within 30 days. If you are not satisfied, you may complain to the Data Protection Board of India.',
+        ],
+      },
+      {
+        heading: 'Changes to this policy',
+        body: [
+          'We may update this policy from time to time. We will change the "Last updated" date at the top when we do. Please check this page now and then.',
+        ],
+      },
+      {
+        heading: 'Contact',
+        body: ['Questions about privacy? Write to support@dailyface.com.'],
       },
     ],
   },

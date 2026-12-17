@@ -81,6 +81,33 @@ test('openCamera calls getUserMedia with facingMode environment', async () => {
   }
 });
 
+// Test 4b: openCamera passes facingMode 'user' when specified
+test('openCamera calls getUserMedia with facingMode user when specified', async () => {
+  const calls: MediaStreamConstraints[] = [];
+  const fakeStream = { getTracks: () => [] } as unknown as MediaStream;
+  const origMedia = globalThis.navigator?.mediaDevices;
+  try {
+    Object.defineProperty(globalThis, 'navigator', {
+      value: {
+        mediaDevices: {
+          getUserMedia(c: MediaStreamConstraints) {
+            calls.push(c);
+            return Promise.resolve(fakeStream);
+          },
+        },
+      },
+      configurable: true,
+    });
+    const video = { srcObject: null, play: () => Promise.resolve() } as unknown as HTMLVideoElement;
+    await openCamera(video, 'user');
+    assert.deepEqual(calls[0], { video: { facingMode: 'user' }, audio: false });
+  } finally {
+    if (origMedia !== undefined) {
+      Object.defineProperty(globalThis, 'navigator', { value: { mediaDevices: origMedia }, configurable: true });
+    }
+  }
+});
+
 // Test 5: captureFrame draws the video frame and returns a Blob
 test('captureFrame draws image and returns a Blob', async () => {
   const original = (globalThis as Record<string, unknown>).OffscreenCanvas;

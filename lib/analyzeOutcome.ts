@@ -6,6 +6,7 @@ import { isUsable, validateAnalysis, type UsableAnalysis } from './contract.ts';
 import {
   ANALYZE_ERROR_MESSAGES,
   ANALYZE_FALLBACK_MESSAGES,
+  FILTER_WARNING_MESSAGE,
   GENERIC_RETAKE_MESSAGE,
   QUALITY_MESSAGES,
   type AnalyzeErrorCode,
@@ -20,8 +21,11 @@ export type AnalyzeResponseInput =
   | { kind: 'invalid_body' };
 
 export type AnalyzeDecision =
-  /** A usable photo: store `df_analysis`, clear the consent, go to the report. */
-  | { action: 'report'; store: UsableAnalysis; clearConsent: true }
+  /**
+   * A usable photo: store `df_analysis`, clear the consent, go to the report. With a `warning`
+   * (a filtered photo, US-3 AC3) the page shows it first and the person opens the report.
+   */
+  | { action: 'report'; store: UsableAnalysis; warning: string | null; clearConsent: true }
   /** An unusable photo: show the message and offer "Choose another photo". Nothing is stored. */
   | { action: 'retake'; message: string; clearConsent: true }
   /** A failure: show the message and offer "Try again" with the same photo; keep the consent. */
@@ -69,7 +73,8 @@ export function decideAnalyzeOutcome(input: AnalyzeResponseInput): AnalyzeDecisi
     }
     const checked = validateAnalysis(body);
     if (checked.ok && isUsable(checked.analysis)) {
-      return { action: 'report', store: checked.analysis, clearConsent: true };
+      const warning = checked.analysis.photo_quality.reason === 'filter_detected' ? FILTER_WARNING_MESSAGE : null;
+      return { action: 'report', store: checked.analysis, warning, clearConsent: true };
     }
     return failure(ANALYZE_FALLBACK_MESSAGES.invalid_body);
   }

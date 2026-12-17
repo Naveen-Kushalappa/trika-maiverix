@@ -60,7 +60,8 @@
       "dryness"
     ],
     "fragrance_free": true,
-    "product_url": "https://www.simpleskincare.in/collections/face-cleanser"
+    "image_url": "https://www.simpleskincare.in/cdn/shop/files/27278-H_8909106061781_1080x1440.jpg?v=1769510079",
+    "product_url": "https://www.simpleskincare.in/products/simple-kind-to-skin-refreshing-facial-wash-150ml"
   },
   {
     "id": "c003",
@@ -88,6 +89,7 @@
       "enlarged_pores"
     ],
     "fragrance_free": true,
+    "image_url": "https://scdn.speedsize.com/56385b25-4e17-4a9a-9bec-c421c18686fb/beminimalist.co/cdn/shop/files/SalicylicCleanserNew.jpg?crop=center&height=1260&v=1756796206&width=840",
     "product_url": "https://beminimalist.co/products/salicylic-lha-2-cleanser"
   },
   {
@@ -116,6 +118,7 @@
       "oiliness"
     ],
     "fragrance_free": true,
+    "image_url": "https://thedermaco.com/cdn/shop/files/5_FOP_bd11d43b-3b2e-44e9-930e-ce210c5cb573.jpg?v=1769076793&width=713",
     "product_url": "https://thedermaco.com/products/1-salicylic-acid-gel-face-wash-with-salicylic-acid-witch-hazel-100ml-pack-of-3"
   },
   {
@@ -145,6 +148,7 @@
       "acne"
     ],
     "fragrance_free": false,
+    "image_url": "https://plumgoodness.com/cdn/shop/files/Listing_1st_Tile_GT_FW_150ml_1001x1001_px.webp?v=1779351297&width=800",
     "product_url": "https://plumgoodness.com/products/green-tea-pore-cleansing-face-wash"
   },
   {
@@ -249,6 +253,7 @@
       "redness"
     ],
     "fragrance_free": true,
+    "image_url": "https://www.laroche-posay.us/dw/image/v2/AANG_PRD/on/demandware.static/-/Sites-acd-laroche-posay-master-catalog/default/dwb5f2733c/img/tolerianehydratinggentlefacialcleanser/TolerianeHydratingGentleCleanser-Allure25.webp?sw=1440&sh=1440&sm=cut&sfrm=jpg&q=70",
     "product_url": "https://www.laroche-posay.us/our-products/face/face-wash/toleriane-hydrating-gentle-facial-cleanser-tolerianehydratinggentlefacialcleanser.html"
   },
   {
@@ -275,6 +280,7 @@
       "oiliness"
     ],
     "fragrance_free": false,
+    "image_url": "https://images.ctfassets.net/3zfcttr0ztpr/6VC8vvmJIlvWJ0hxWdxDOj/10a401602f8b4e88e036d1411e9ead67/oil_free_acne_wash_175ml-min-en-in?fm=avif&w=1080&q=80",
     "product_url": "https://www.neutrogena.in/face/facial-cleansers-and-scrubs/oil-free-acne-wash-175ml"
   },
   {
@@ -305,6 +311,7 @@
       "oiliness"
     ],
     "fragrance_free": false,
+    "image_url": "https://m.media-amazon.com/images/W/BW_MEDIAX_AVIF_MEASUREMENT_1306696-T4/images/I/61VtSHnh4dL._SL1500_.jpg",
     "product_url": "https://www.amazon.in/Watermelon-Cucumber-Pigmentation-Reduction-Combination/dp/B0CTQ9YH4J"
   },
   {
@@ -336,6 +343,7 @@
       "dark_spots"
     ],
     "fragrance_free": true,
+    "image_url": "https://thedermaco.com/cdn/shop/files/10__Niacinamide_Serum_30ml.jpg?v=1796897962&width=713",
     "product_url": "https://thedermaco.com/products/10-percent-niacinamide-serum"
   },
   {
@@ -366,6 +374,7 @@
       "enlarged_pores"
     ],
     "fragrance_free": true,
+    "image_url": "https://scdn.speedsize.com/56385b25-4e17-4a9a-9bec-c421c18686fb/beminimalist.co/cdn/shop/files/Nia10New.png?crop=center&height=1260&v=1721398127&width=840",
     "product_url": "https://beminimalist.co/products/niacinamide-10-with-matmarine"
   },
   {
@@ -394,6 +403,7 @@
       "oiliness"
     ],
     "fragrance_free": true,
+    "image_url": "https://thedermaco.com/cdn/shop/files/2__SALICYLIC_ACID_SERUM_30_ml.jpg?v=1796898062&width=713",
     "product_url": "https://thedermaco.com/products/2-salicylic-acid-serum"
   },
   {
@@ -420,6 +430,7 @@
       "enlarged_pores"
     ],
     "fragrance_free": true,
+    "image_url": "https://scdn.speedsize.com/56385b25-4e17-4a9a-9bec-c421c18686fb/beminimalist.co/cdn/shop/products/SalicylicAcid2_1200-1-min.png?crop=center&height=1260&v=1646458899&width=840",
     "product_url": "https://beminimalist.co/products/salicylic-acid-2"
   },
   {
@@ -452,6 +463,7 @@
       "pigmentation"
     ],
     "fragrance_free": true,
+    "image_url": "https://thedermaco.com/cdn/shop/files/10__Vitamin_C_Face_Serum_30ml.jpg?v=1796897829&width=713",
     "product_url": "https://thedermaco.com/products/10-vitamin-c-face-serum-with-niacinamide-hyaluronic-acid-for-skin-radiance-30ml"
   },
   {
@@ -520,6 +532,7 @@
       "pigmentation"
     ],
     "fragrance_free": false,
+    "image_url": "https://m.media-amazon.com/images/I/614RKPwdPwL._AC_AIweblab1392912,T4_FMavif_SF1358,1358_PQ60_.jpg?aicid=detailPage-mediaBlock",
     "product_url": "https://www.amazon.in/Vitamin-Niacinamide-Glowing-Fights-Pigmentation/dp/B0BCQ5RJH1?th=1"
   },
   {
@@ -550,6 +563,7 @@
       "dark_spots"
     ],
     "fragrance_free": true,
+    "image_url": "https://scdn.speedsize.com/56385b25-4e17-4a9a-9bec-c421c18686fb/beminimalist.co/cdn/shop/files/AlphaArNew.png?crop=center&height=1260&v=1721397838&width=840",
     "product_url": "https://beminimalist.co/products/alpha-arbutin-2"
   },
   {
@@ -581,12 +595,13 @@
       "dark_spots"
     ],
     "fragrance_free": true,
+    "image_url": "https://thedermaco.com/cdn/shop/files/2__Kojic_Acid_Face_Serum.jpg?v=1796897870&width=713",
     "product_url": "https://thedermaco.com/products/2-kojic-acid-face-serum-with-1-alpha-arbutin-niacinamide-30-ml"
   },
   {
     "id": "t010",
-    "name": "10% Azelaic Acid Serum",
-    "brand": "Minimalist",
+    "name": "Azelaic Acid Suspension 10%",
+    "brand": "The Ordinary",
     "step": "treatment",
     "price_inr": 549,
     "tier": "mid",
@@ -610,7 +625,8 @@
       "pigmentation"
     ],
     "fragrance_free": true,
-    "product_url": "https://beminimalist.co/blogs/skin-care/azelaic-acid-for-skin-uses-benefits-risks"
+    "image_url": "https://images-static.nykaa.com/media/catalog/product/2/f/2f64156769915195682_1.jpg?tr=w-344,h-344,cm-pad_resize",
+    "product_url": "https://www.nykaa.com/the-ordinary-azelaic-acid-suspension-10percent/p/5003158?ptype=product&skuId=5003158"
   },
   {
     "id": "t011",
@@ -639,6 +655,7 @@
       "pigmentation"
     ],
     "fragrance_free": true,
+    "image_url": "https://thedermaco.com/cdn/shop/files/tran-zelaic-pigmentation-corrector-serum-front.jpg?v=1772452253&width=713",
     "product_url": "https://thedermaco.com/products/tran-zelaic-pigmentation-corrector-serum-with-tranexamic-acid-azelaic-acid-30-g"
   },
   {
@@ -701,6 +718,7 @@
       "fine_lines"
     ],
     "fragrance_free": true,
+    "image_url": "https://thedermaco.com/cdn/shop/files/0.3__RETINOL_SERUM_30_ml.jpg?v=1796899177&width=1080",
     "product_url": "https://thedermaco.com/products/0-3-retinol-serum"
   },
   {
@@ -728,6 +746,7 @@
       "fine_lines"
     ],
     "fragrance_free": true,
+    "image_url": "https://scdn.speedsize.com/56385b25-4e17-4a9a-9bec-c421c18686fb/beminimalist.co/cdn/shop/files/MultiNew.png?crop=center&height=1260&v=1721398128&width=840",
     "product_url": "https://beminimalist.co/products/multi-peptide-serum-7-matrixyl-3000-3-bio-placenta"
   },
   {
@@ -756,12 +775,13 @@
       "fine_lines"
     ],
     "fragrance_free": false,
+    "image_url": "https://images-static.nykaa.com/media/catalog/product/0/f/0f128974902430736435a_ab1.jpg?tr=w-344,h-344,cm-pad_resize",
     "product_url": "https://www.nykaa.com/olay-regenerist-micro-sculpting-serum-new-pack/p/245658"
   },
   {
     "id": "t016",
-    "name": "5% Centella Asiatica Serum",
-    "brand": "Minimalist",
+    "name": "12% Barrier Boost Serum (Hyaluronic + Ceramides)",
+    "brand": "Dot & Key",
     "step": "treatment",
     "price_inr": 425,
     "tier": "budget",
@@ -771,23 +791,25 @@
       "combination"
     ],
     "key_ingredients": [
-      "centella_asiatica"
+      "hyaluronic_acid"
     ],
     "all_ingredients": [
       "aqua",
-      "centella_asiatica",
-      "panthenol",
+      "hyaluronic_acid",
+      "ceramides",
       "glycerin"
     ],
     "targets": [
-      "redness"
+      "redness",
+      "dryness"
     ],
     "fragrance_free": true,
-    "product_url": ""
+    "image_url": "https://www.dotandkey.com/cdn/shop/files/1-30ml.jpg?format=webp&quality=85&v=1784205186&width=640",
+    "product_url": "https://www.dotandkey.com/products/barrier-repair-serum"
   },
   {
     "id": "t017",
-    "name": "Centella Soothing Serum",
+    "name": "The Derma Co 10% Cica Glow Face Serum with Tranexamic Acid & Kojic Acid",
     "brand": "The Derma Co",
     "step": "treatment",
     "price_inr": 399,
@@ -798,19 +820,20 @@
       "combination"
     ],
     "key_ingredients": [
-      "centella_asiatica"
+      "tranexamic_acid"
     ],
     "all_ingredients": [
-      "aqua",
-      "centella_asiatica",
-      "panthenol",
-      "glycerin"
+      "tranexamic_acid",
+      "cica_extract",
+      "kojic_acid"
     ],
     "targets": [
-      "redness"
+      "hyperpigmentation",
+      "dark_spots"
     ],
     "fragrance_free": true,
-    "product_url": ""
+    "image_url": "https://m.media-amazon.com/images/I/41JOoGsU7OL._AC_SL640_.jpg",
+    "product_url": "https://www.desertcart.in/products/445703391-the-derma-co-10-cica-glow-face-serum-with-tranexamic"
   },
   {
     "id": "t018",
@@ -839,6 +862,7 @@
       "dark_circles"
     ],
     "fragrance_free": true,
+    "image_url": "https://scdn.speedsize.com/56385b25-4e17-4a9a-9bec-c421c18686fb/beminimalist.co/cdn/shop/files/KRetinalNew.png?crop=center&height=1260&v=1721632054&width=840",
     "product_url": "https://beminimalist.co/products/vitamin-k-retinal-01-eye-cream"
   },
   {
@@ -869,7 +893,8 @@
       "fine_lines"
     ],
     "fragrance_free": true,
-    "product_url": ""
+    "image_url": "https://smytten-image.gumlet.io/shop_item/TDC0082AB5V1.jpg",
+    "product_url": "https://smytten.com/shop/product/serums-and-essence/5-caffeine-under-eye-serum-for-dark-circles-and-puffiness/TDC0082AB5"
   },
   {
     "id": "m001",
@@ -894,6 +919,7 @@
       "dryness"
     ],
     "fragrance_free": true,
+    "image_url": "https://www.cetaphil.in/dw/image/v2/bggn_prd/on/demandware.static/-/Sites-galderma-in-m-catalog/default/dw1ee5a892/CML%20Revive%20A+/236ml/ATF/1.%20FoP.png?sw=900&sh=900&sm=fit&q=85",
     "product_url": "https://www.cetaphil.in/products-1/cetaphil-moisturising-lotion/8906005271623.html"
   },
   {
@@ -923,7 +949,8 @@
       "dryness"
     ],
     "fragrance_free": true,
-    "product_url": "https://www.ceraveindia.com/"
+    "image_url": "https://images-static.nykaa.com/media/catalog/product/4/8/480b2a7CERAV00000013_2.jpg?tr=w-344,h-344,cm-pad_resize",
+    "product_url": "https://www.nykaa.com/cerave-moisturizing-lotion-for-dry-skin-with-ceramides-hyaluronic-acid-fragrance-free/p/13169475?ptype=product&skuId=13169469"
   },
   {
     "id": "m003",
@@ -954,7 +981,8 @@
       "oiliness"
     ],
     "fragrance_free": true,
-    "product_url": "https://www.ceraveindia.com/"
+    "image_url": "https://res.cloudinary.com/pmf4k2sa/image/upload/f_auto,c_limit,w_384,q_auto/v1796784097/chosenwell/blog/f8ektaxv0ulzccwdjkzt.jpg",
+    "product_url": "https://www.chosenwell.co.in/products/cerave-facial-moisturising-lotion-pm"
   },
   {
     "id": "m004",
@@ -982,6 +1010,7 @@
       "redness"
     ],
     "fragrance_free": true,
+    "image_url": "https://scdn.speedsize.com/56385b25-4e17-4a9a-9bec-c421c18686fb/beminimalist.co/cdn/shop/files/Ceramide_Madecassoside.png?crop=center&height=1260&v=1721398128&width=840",
     "product_url": "https://beminimalist.co/products/ceramides-0-3-madecassoside"
   },
   {
@@ -1010,6 +1039,7 @@
       "acne"
     ],
     "fragrance_free": true,
+    "image_url": "https://thedermaco.com/cdn/shop/files/Oil-Free_Daily_Face_Moisturizer_100g.jpg?v=1796899285&width=713",
     "product_url": "https://thedermaco.com/products/oil-free-daily-face-moisturizer-with-hyaluronic-acid-ceramides-multivitamins-for-non-greasy-hydrated-skin-100g"
   },
   {
@@ -1073,6 +1103,7 @@
       "acne"
     ],
     "fragrance_free": false,
+    "image_url": "https://plumgoodness.com/cdn/shop/files/Listing_1st_Tile_GTOFM_1001x1001_px_b3122998-de05-4161-9645-057264e3eaa2.webp?v=1782458593&width=800",
     "product_url": "https://plumgoodness.com/products/green-tea-oil-free-moisturizer-for-oily-skin"
   },
   {
@@ -1137,6 +1168,7 @@
       "pigmentation"
     ],
     "fragrance_free": false,
+    "image_url": "https://images.ctfassets.net/3zfcttr0ztpr/4oa6YGDxctTkbVmX3sVA9i/04a3782033eea8daf13fd981e4ef3f26/neutrogena-ultra-sheer-dry-touch-sunblock-spf-50-front1-en-in?fm=avif&w=1080&q=80",
     "product_url": "https://www.neutrogena.in/sun/ultra-sheer-sunscreen"
   },
   {
@@ -1167,6 +1199,7 @@
       "pigmentation"
     ],
     "fragrance_free": true,
+    "image_url": "https://scdn.speedsize.com/56385b25-4e17-4a9a-9bec-c421c18686fb/beminimalist.co/cdn/shop/files/SPF50New.jpg?crop=center&height=1260&v=1756795782&width=840",
     "product_url": "https://beminimalist.co/products/multi-vitamin-spf-50"
   },
   {
@@ -1197,6 +1230,7 @@
       "pigmentation"
     ],
     "fragrance_free": false,
+    "image_url": "https://aqualogica.in/cdn/shop/files/Glow_SS_VIS_50g.jpg?v=1786347685&width=600",
     "product_url": "https://aqualogica.in/products/glow-dewy-sunscreen-50g"
   },
   {
@@ -1227,7 +1261,8 @@
       "pigmentation"
     ],
     "fragrance_free": false,
-    "product_url": ""
+    "image_url": "https://www.dotandkey.com/cdn/shop/files/VitaminCSunscreenListing-80ml.jpg?format=webp&quality=85&v=1793442264&width=640",
+    "product_url": "https://www.dotandkey.com/products/dot-key-vitamin-c-e-spf-50-pa-face-sunscreen-for-glowing-skin-uv-protection-for-dull-skin"
   },
   {
     "id": "s005",
@@ -1257,6 +1292,7 @@
       "dryness"
     ],
     "fragrance_free": true,
+    "image_url": "https://www.thedermaco.com/cdn/shop/products/1-hyaluronic-sunscreen-aqua-gel.jpg?crop=center&height=1260&v=1756796206&width=840",
     "product_url": "https://thedermaco.com/products/1-hyaluronic-sunscreen-aqua-gel"
   },
   {
@@ -1287,6 +1323,7 @@
       "pigmentation"
     ],
     "fragrance_free": true,
+    "image_url": "https://images-static.nykaa.com/media/catalog/product/8/8/880a45aLAROC00000001_n1.jpg?tr=w-344,h-344,cm-pad_resize",
     "product_url": "https://www.nykaa.com/la-roche-posay-anthelios-uvmune-400-invisible-fluid-spf-50-ultra-light-sunscreen/p/23326361"
   },
   {
@@ -1316,6 +1353,7 @@
       "dark_spots"
     ],
     "fragrance_free": true,
+    "image_url": "https://www.reequil.com/cdn/shop/files/Ultra_matte_6278aa7e-da43-4cf5-8456-daf2aaa6b6e5.webp?v=1788196293&width=810",
     "product_url": "https://www.reequil.com/products/ultra-matte-dry-touch-sunscreen-gel-spf-50-pa"
   },
   {
@@ -1865,7 +1903,7 @@
       "PM"
     ],
     "step_order": 4,
-    "product_url": ""
+    "product_url": "https://www.dotandkey.com/products/dot-key-ceramides-hyaluronic-hydrating-face-cream-i-repairs-skin-barrier-intense-moisturization-sensitive-dry-skin-fragrance-free"
   },
   {
     "id": "s008",

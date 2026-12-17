@@ -128,6 +128,14 @@
     "request": "70891209"
   },
   {
+    "uuid": "01a2834f-75be-7da7-b289-4510ae9a2381",
+    "slug": "filter-warning",
+    "dirName": "261217-filter-warning",
+    "scope": "express",
+    "status": "complete",
+    "request": "e941bf79"
+  },
+  {
     "uuid": "01a28335-53df-7472-8b23-f5415f3e8f3a",
     "slug": "browser-only-mode",
     "dirName": "261217-browser-only-mode",
@@ -168,11 +176,27 @@
     "request": "c4475e83"
   },
   {
+    "uuid": "01a28385-ceac-7ae0-ae8f-dcffdaeb4ba8",
+    "slug": "consent-checkbox-logo",
+    "dirName": "261217-consent-checkbox-logo",
+    "scope": "bugfix",
+    "status": "complete",
+    "request": "e089f134"
+  },
+  {
+    "uuid": "01a28392-e62f-7a61-a9ae-d6dbeff15a84",
+    "slug": "skin-analysis-alignment",
+    "dirName": "261217-skin-analysis-alignment",
+    "scope": "bugfix",
+    "status": "complete",
+    "request": "d084f410"
+  },
+  {
     "uuid": "01a28380-8611-7e8e-95ce-82092c41e086",
     "slug": "camera-switch-fix",
     "dirName": "261217-camera-switch-fix",
     "scope": "bugfix",
-    "status": "in-flight",
+    "status": "complete",
     "request": "1922ca19"
   },
   {

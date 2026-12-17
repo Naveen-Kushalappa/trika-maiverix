@@ -15,7 +15,7 @@ export default function GuidePage() {
     <ConsentGuard>
     <main className={CARD_MAIN_CLASS}>
       <div className={CARD_CLASS}>
-        <Link href="/" className="text-sm text-muted hover:text-brand">
+        <Link href="/consent" className="text-sm text-muted hover:text-brand">
           ← Back
         </Link>
 

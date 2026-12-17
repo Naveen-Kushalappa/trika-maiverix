@@ -367,6 +367,17 @@ test('an unusable photo gives the fixed quality-fail shape with 200 and no summa
   }
 });
 
+test('a usable filtered photo keeps its full result and its reason, from one attempt', async () => {
+  const photoQuality = { usable: true, reason: 'filter_detected' };
+  const s = setup({ text: modelAnswer({ photo_quality: photoQuality }) }, good);
+  const result = await run(s);
+  assert.equal(result.status, 200);
+  assert.deepEqual(result.body, { ...JSON.parse(modelAnswer()), photo_quality: photoQuality });
+  assert.equal(s.gemini.calls.length, 1);
+  assert.equal(s.groq.calls.length, 0);
+  assert.deepEqual(s.logs, [{ source: 'gemini', outcome: 'ok', attempts: 1, ms: 0 }]);
+});
+
 test('a failing summary is replaced by the template summary, with no extra call', async () => {
   const bad = ['This cream will cure your acne. Really.', 'One sentence only.', 'a'.repeat(700), '', 'You have rosacea. It is clear.'];
   for (const summary of bad) {

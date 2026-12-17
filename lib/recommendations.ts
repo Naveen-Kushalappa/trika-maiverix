@@ -94,14 +94,15 @@ export function buildStepSections(products: readonly RecommendedProduct[]): Step
 // `/\host` are addresses on another website, and next/image throws on a query
 // string or a trailing space, which would take the whole page down.
 const IN_APP_PATH = /^\/(?![/\\])[^\s?]*$/;
+const EXTERNAL_URL = /^https?:\/\//;
 
 /**
- * The product's photo when `image_url` is a path inside the app, for example
- * /products/c003.webp (SPEC.md §9). Null means the page shows a drawing.
+ * The product's photo when `image_url` is a path inside the app or an
+ * absolute https:// URL (SPEC.md §9). Null means the page shows a drawing.
  */
 export function productImageSrc(product: Pick<CatalogueProduct, 'image_url'>): string | null {
   const url = product.image_url;
-  return url && IN_APP_PATH.test(url) ? url : null;
+  return url && (IN_APP_PATH.test(url) || EXTERNAL_URL.test(url)) ? url : null;
 }
 
 /**

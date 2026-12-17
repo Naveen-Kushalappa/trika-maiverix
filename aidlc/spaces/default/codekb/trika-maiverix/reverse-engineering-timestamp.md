@@ -5,6 +5,7 @@
 - Date: 2026-12-17
 - Commit: b1238a8b0934b8360181103c429568e94a20fc29
 - Run type: focused scan merged into a STALE store (last built by intent real-analyze-endpoint at a80ea8f). This run (intent 261217-about-us-content) deeply analyzed the About Us and Privacy pages, the shared `ContentPage`, `lib/pages.ts`, `lib/site.ts`, `lib/consent.ts` and the two tests that pin them. Prior prose outside this area is preserved, and the store's earlier deep coverage was demoted to shallow.
+- Previous run: 16c84e57b565aa5f7c3553e1be417a1ed5340355 (intent product-image-fix) deeply analyzed the recommendations page, the recommend API route, the product card and image components, the catalogue and the recommend service. Its findings are kept in the other files; its paths are listed as shallow here, because the scope below describes one run. The two runs were joined when main was merged into fix/aboutus.
 - Known stale prose: the analyze, upload, report and provider-layer sections describe commit a80ea8f, before PR #13 (PLAN A3-A5) replaced the `/api/analyze` stub and PR #14 moved the report page to brand tokens. Rescan that area before relying on it.
 
 ## Scope of Analysis

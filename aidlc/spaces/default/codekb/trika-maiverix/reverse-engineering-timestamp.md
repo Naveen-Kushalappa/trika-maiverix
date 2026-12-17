@@ -3,68 +3,95 @@
 ## Run Record
 
 - Date: 2026-12-17
-- Commit: b1238a8b0934b8360181103c429568e94a20fc29
-- Run type: focused scan merged into a STALE store (last built by intent real-analyze-endpoint at a80ea8f). This run (intent 261217-about-us-content) deeply analyzed the About Us and Privacy pages, the shared `ContentPage`, `lib/pages.ts`, `lib/site.ts`, `lib/consent.ts` and the two tests that pin them. Prior prose outside this area is preserved, and the store's earlier deep coverage was demoted to shallow.
-- Previous run: 16c84e57b565aa5f7c3553e1be417a1ed5340355 (intent product-image-fix) deeply analyzed the recommendations page, the recommend API route, the product card and image components, the catalogue and the recommend service. Its findings are kept in the other files; its paths are listed as shallow here, because the scope below describes one run. The two runs were joined when main was merged into fix/aboutus.
-- Known stale prose: the analyze, upload, report and provider-layer sections describe commit a80ea8f, before PR #13 (PLAN A3-A5) replaced the `/api/analyze` stub and PR #14 moved the report page to brand tokens. Rescan that area before relying on it.
+- Commit: 4bf67511bc93bdfc6990d33d2926ef1d89b40b4b
+- Run type: focused scan merged into a STALE store (last built by intent about-us-content at b1238a8). This run (intent 261217-filter-warning) deeply analyzed the photo analysis path: the analyze route and its modules, the contract validator, the provider layer, the upload and report pages, and the tests that pin them. Prior prose outside this area is preserved, with outdated statements about the product images, About Us, AM/PM routine and allergies corrected from a light read. The store's earlier deep coverage was demoted to shallow.
+- Previous runs: b1238a8 (about-us-content), 16c84e5 (product-image-fix), a80ea8f (real-analyze-endpoint).
+- Less certain prose: the homepage, layout, catalogue data and recommend service sections come from earlier scans and were not fully re-read.
 
 ## Scope of Analysis
 
 ```yaml
 scope_version: 1
 kind: partial
-intent: about-us-content
-fingerprint: 100ca9102f59ade26c232710a8cbe3b7028f6ff2
+intent: filter-warning
+fingerprint: ceee2300490643aee329a16b2e43ebeeaecf4c1b
 analyzed:
   paths:
+    - app/api/analyze/
+    - app/upload/
+    - app/report/
+    - lib/analyzeOutcome.ts
+    - lib/analyzePrompt.ts
+    - lib/analyzeService.ts
+    - lib/analyzeSummary.ts
+    - lib/analyzeUpload.ts
+    - lib/contract.ts
+    - lib/qualityMessages.ts
+    - lib/reportRows.ts
+    - lib/faceCheck.ts
+    - lib/userEdits.ts
+    - lib/recommendInput.ts
+    - lib/llm/
+    - __tests__/analyzeFakes.ts
+    - __tests__/analyzeOutcome.test.ts
+    - __tests__/analyzePrompt.test.ts
+    - __tests__/analyzeService.test.ts
+    - __tests__/analyzeSummary.test.ts
+    - __tests__/contract.test.ts
+    - __tests__/qualityMessages.test.ts
+    - __tests__/reportRows.test.ts
+  components:
+    - AnalyzeAPIRoute
+    - analyzeService
+    - analyzeUpload
+    - analyzePrompt
+    - analyzeSummary
+    - contract
+    - analyzeOutcome
+    - UploadPage
+    - GuidePage
+    - ReportPage
+    - reportRows
+    - userEdits
+    - recommendInput
+    - llmProviderLayer
+    - faceCheck
+    - qualityMessages
+shallow:
+  paths:
     - app/about/
-    - app/_components/ContentPage.tsx
     - app/privacy/
+    - app/_components/ContentPage.tsx
     - lib/pages.ts
     - lib/site.ts
     - lib/consent.ts
     - __tests__/pages.test.ts
     - __tests__/site.test.ts
-  components:
-    - AboutPage
-    - PrivacyPage
-    - ContentPage
-    - pagesContent
-    - siteConfig
-    - consent
-shallow:
-  paths:
     - app/api/
-    - app/upload/page.tsx
-    - app/report/page.tsx
-    - lib/llm/
-    - lib/qualityMessages.ts
+    - app/recommendations/
+    - app/_components/BudgetSelector.tsx
+    - app/_components/ProductCard.tsx
+    - app/_components/ProductImage.tsx
+    - app/_components/
+    - app/globals.css
+    - app/layout.tsx
+    - app/
     - lib/resizeImage.ts
     - lib/readLimited.ts
     - lib/recommendService.ts
-    - lib/recommendInput.ts
-    - lib/faceCheck.ts
-    - package.json
-    - __tests__/recommendSecurity.test.ts
-    - __tests__/qualityMessages.test.ts
     - lib/recommend.ts
     - lib/recommendations.ts
     - lib/recommendWhy.ts
     - lib/recommendClient.ts
+    - lib/routine.ts
     - lib/catalogue.ts
     - lib/ingredientMap.ts
     - lib/explanationGuard.ts
     - lib/cameraCapture.ts
     - lib/
-    - app/recommendations/
-    - app/_components/BudgetSelector.tsx
-    - app/_components/ProductCard.tsx
-    - app/_components/
-    - app/globals.css
-    - app/layout.tsx
-    - app/
     - data/
     - public/
+    - __tests__/recommendSecurity.test.ts
     - __tests__/recommend.test.ts
     - __tests__/explanationGuard.test.ts
     - __tests__/recommendationsPage.test.ts
@@ -87,11 +114,12 @@ shallow:
     - next.config.ts
     - tsconfig.json
     - eslint.config.mjs
+    - package.json
+    - package-lock.json
     - SPEC.md
     - PLAN.md
     - tasks.csv
     - README.md
-    - package-lock.json
     - .gitignore
     - .gitattributes
     - .env.example

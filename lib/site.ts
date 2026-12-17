@@ -12,9 +12,9 @@ export const DISCLAIMER = 'DailyFace gives cosmetic guidance, not a medical diag
 export const CONTAINER_CLASS = 'mx-auto w-full max-w-5xl px-4';
 export const PAGE_MAIN_CLASS =
   'mx-auto w-full max-w-5xl px-4 flex flex-col gap-4 py-4 sm:gap-6 sm:py-6';
-export const CARD_MAIN_CLASS = 'mx-auto w-full max-w-5xl px-4 py-4 sm:py-6';
+export const CARD_MAIN_CLASS = 'mx-auto w-full max-w-7xl px-4 py-4 sm:py-6';
 export const CARD_CLASS =
-  'mx-auto w-full max-w-sm space-y-4 rounded-3xl border border-black/5 bg-background p-6 shadow-sm dark:border-white/10 sm:max-w-md sm:p-8';
+  'mx-auto w-full max-w-lg space-y-4 rounded-3xl border border-black/5 bg-background p-6 shadow-sm dark:border-white/10 sm:max-w-lg sm:p-8';
 
 export interface SiteLink {
   label: string;

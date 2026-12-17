@@ -36,11 +36,10 @@ async function getLandmarker(): Promise<FaceLandmarkerType> {
       modelAssetPath:
         'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',
     },
-    runningMode: 'VIDEO',
+      runningMode: 'IMAGE',
     numFaces: 1,
     minFaceDetectionConfidence: 0.5,
     minFacePresenceConfidence: 0.5,
-    minTrackingConfidence: 0.5,
     outputFaceBlendshapes: false,
     outputFacialTransformationMatrixes: false,
   });
@@ -86,12 +85,13 @@ export type SkinAnalysis = {
  *  Expanded zones average over more landmarks to avoid hair/shadow/single-pixel artifacts.
  *  Order prioritized: forehead > cheeks (most reliable for skin tone) > nose/chin.
  */
-const ZONE_LANDMARKS: Record<string, number[]> = {
+export const ZONE_LANDMARKS: Record<string, number[]> = {
   // Forehead: wide band across upper face, avoids hairline edges
   forehead: [10, 338, 297, 332, 284, 251, 389, 356, 365, 374, 380, 388],
-  // Cheeks: central cheek areas, reliable for skin color (less hair/Shadow)
-  left_cheek: [234, 93, 132, 58, 172, 152, 148, 176, 317, 402],
-  right_cheek: [454, 323, 361, 288, 397, 331, 291, 389, 447, 55],
+  // Cheeks: mid-cheek bone area only — excludes jawline, chin, neck and under-eye.
+  // These are the bare skin points where acne / pores / dark spots actually appear.
+  left_cheek: [234, 93, 132, 58],
+  right_cheek: [454, 323, 361, 288],
   // Nose: expanded to cover full nose including tip, bridge and sides
   nose: [1, 2, 98, 327, 298, 330, 338, 345, 352, 360, 368, 376, 384],
   // Lips: upper and lower lip areas for color analysis
@@ -230,10 +230,9 @@ function classifySkinColor(r: number, g: number, b: number): string {
   // Medium: average
   // Light-dark: slightly darker than medium
   // Dark: deeper skin tones
-  if (lum > 210 && warmth > 1.05) return 'white';
-  if (lum > 165 && warmth > 0.85) return 'fair';   // more generous: fair skin shouldn't fall to dark
-  if (lum > 135) return 'medium';                  // lowered from 145
-  if (lum > 100) return 'light-dark';              // lowered from 115
+  console.log('Tone', { lum, warmth})
+  if (lum > 145 && warmth > 1) return 'fair';   // more generous: fair skin shouldn't fall to dark
+  if (lum > 110 || warmth > 0.9) return 'dusky';                  // lowered from 145             // lowered from 115
   return 'dark';
 }
 
@@ -253,7 +252,7 @@ export async function detectFaceLandmarks(
   image: HTMLImageElement | HTMLVideoElement | OffscreenCanvas,
 ): Promise<FaceLandmarkerResult> {
   const lm = await getLandmarker();
-  return lm.detectForVideo(image, 0); // using VIDEO mode; timestamp 0 for initial frame
+  return lm.detect(image); // IMAGE mode — static uploaded photos, no timestamps needed
 }
 
 /**
@@ -385,7 +384,7 @@ export async function analyzeSkinFromLandmarks(
   }
   const redness = { present: present(rednessScore), severity: severity(rednessScore), zones: rednessZones };
 
-  // ---- Acne across all zones (major + under eye) + texture boost ----
+  // ---- Acne across bare zones (forehead + both cheeks) + texture boost ----
   let acneScore = 0;
   const acneZones: string[] = [];
   const checkAcne = (zone: string, c: { r: number; g: number; b: number } | null) => {
@@ -397,7 +396,8 @@ export async function analyzeSkinFromLandmarks(
       acneScore = Math.max(acneScore, score);
     }
   };
-  for (const zone of ALL_ZONES) {
+  // Acne only on the bare major skin zones — never under the eyes.
+  for (const zone of MAJOR_ZONES) {
     checkAcne(zone, zoneColour[zone]);
   }
   // Texture variance boost on the three major zones.
@@ -415,33 +415,39 @@ export async function analyzeSkinFromLandmarks(
   }
   const pores = { present: present(poresScore), severity: severity(poresScore), zones: poresZones };
 
-  // ---- Dark spots: darker pixels within each zone vs its own average ----
+  // ---- Dark spots: broader sampling patch around each zone landmark ----
+  // Samples a 5x5 neighbourhood around each landmark (wider than acne/pores single-pixel
+  // sampling) so dark spots between landmarks are caught too. A landmark counts as
+  // "has dark spot" when any pixel in its patch is visibly darker than the zone average.
+  // Restricted to the bare major zones so dark spots don't bleed into under-eye.
   let darkSpotsScore = 0;
   const darkSpotsZones: string[] = [];
-  for (const zone of ALL_ZONES) {
+  const darkSpotPatchRadius = 3; // 7x7 patch — ~15% broader radius than acne/pores single pixel
+  for (const zone of MAJOR_ZONES) {
     const c = zoneColour[zone];
     const pts = zonePoints[zone];
     if (!c || pts.length === 0) continue;
-    let darkerCount = 0;
-    let sampled = 0;
+    const zoneLum = 0.299 * c.r + 0.587 * c.g + 0.114 * c.b;
+    let darkLandmarks = 0;
     for (const p of pts) {
-      const px = Math.round(p.x * width);
-      const py = Math.round(p.y * height);
-      if (px < 0 || px >= width || py < 0 || py >= height) continue;
-      try {
-        const d = ctx.getImageData(px, py, 1, 1).data;
-        const lum = 0.299 * d[0] + 0.587 * d[1] + 0.114 * d[2];
-        const zoneLum = 0.299 * c.r + 0.587 * c.g + 0.114 * c.b;
-        sampled++;
-        // Increased luminance delta: only count as "dark spot" if visibly darker than zone average
-        // (not minor shadow/lighting gradients). Was 25, now 35 for better tolerance.
-        if (lum < zoneLum - 35) darkerCount++;
-      } catch {}
+      const cx = Math.round(p.x * width);
+      const cy = Math.round(p.y * height);
+      let hasDarkPixel = false;
+      for (let dy = -darkSpotPatchRadius; dy <= darkSpotPatchRadius && !hasDarkPixel; dy++) {
+        for (let dx = -darkSpotPatchRadius; dx <= darkSpotPatchRadius && !hasDarkPixel; dx++) {
+          const px = cx + dx;
+          const py = cy + dy;
+          if (px < 0 || px >= width || py < 0 || py >= height) continue;
+          try {
+            const d = ctx.getImageData(px, py, 1, 1).data;
+            const lum = 0.299 * d[0] + 0.587 * d[1] + 0.114 * d[2];
+            if (lum < zoneLum - 35) hasDarkPixel = true;
+          } catch {}
+        }
+      }
+      if (hasDarkPixel) darkLandmarks++;
     }
-    if (sampled > 0 && darkerCount / sampled > 0.35) {
-      // Increased threshold: only flag dark spots when a clear majority of sampled pixels
-      // are significantly darker than the zone average (not due to minor lighting variation).
-      // Luminance difference also increased below.
+    if (pts.length > 0 && darkLandmarks / pts.length > 0.3) {
       darkSpotsScore = Math.min(1, darkSpotsScore + 0.3);
       darkSpotsZones.push(zone);
     }

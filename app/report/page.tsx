@@ -59,12 +59,17 @@ function zoneLabel(zones: string[]): string {
   return zones.map(z => z.replace(/_/g, ' ')).join(', ');
 }
 
+function concernLabel(type: string): string {
+  return type === 'swellness' ? 'swelling' : type.replace(/_/g, ' ');
+}
+
 export default function ReportPage() {
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [skinAnalysis, setSkinAnalysis] = useState<SkinAnalysis | null>(null);
   // What the user changed (skin type, wrong concerns, allergies); saved for the recommendations page.
   const [edits, setEdits] = useState<UserEdits>({ removed_concerns: [], allergies: [] });
   const [draft, setDraft] = useState<UserEdits | null>(null); // non-null while the edit panel is open
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
 
   useEffect(() => {
     const raw = sessionStorage.getItem('df_analysis');
@@ -84,6 +89,18 @@ export default function ReportPage() {
     // Read after mount for the same reason as df_analysis above.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setEdits(readEdits(sessionStorage.getItem(EDITS_KEY)));
+  }, []);
+
+  useEffect(() => {
+    // The upload page saves the analysed photo as a data URL under df_skin_image.
+    let url: string | null = null;
+    try {
+      url = localStorage.getItem('df_skin_image');
+    } catch {
+      url = null;
+    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (url) setPhotoUrl(url);
   }, []);
 
   function saveEdits(next: UserEdits) {
@@ -127,6 +144,19 @@ export default function ReportPage() {
           <h1 className="text-2xl font-semibold tracking-tight">Your skin report</h1>
           <p className="text-xs text-muted mt-1">Confidence: {headline?.confidence}</p>
         </div>
+
+        {/* Analysed photo */}
+        {photoUrl && (
+          <div className="relative w-full aspect-square overflow-hidden rounded-2xl border border-surface-border bg-surface shadow-sm">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={photoUrl}
+              alt="The photo you uploaded for analysis"
+              data-testid="report-photo"
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+          </div>
+        )}
 
         {/* Referral banner */}
         {analysis?.referral_flag && (
@@ -367,14 +397,14 @@ export default function ReportPage() {
             {otherConcerns.map((c) => (
               <div key={c.type} className="rounded-xl border border-surface-border bg-surface px-4 py-3 space-y-1 shadow-sm">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium capitalize">{c.type.replace('_', ' ')}</span>
+                  <span className="text-sm font-medium capitalize">{concernLabel(c.type)}</span>
                   <span className={`text-xs font-medium uppercase tracking-wide px-2 py-0.5 rounded-full ${SEVERITY_COLOUR[c.severity]}`}>
                     {c.severity}
                   </span>
                 </div>
-                <p className="text-xs text-muted">
-                  Zones: {c.zones.map(z => z.replace('_', ' ')).join(', ')}
-                </p>
+                {c.zones.length > 0 && (
+                  <p className="text-xs text-muted">Zones: {zoneLabel(c.zones)}</p>
+                )}
               </div>
             ))}
           </section>

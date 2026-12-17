@@ -20,6 +20,15 @@ const ANALYZE_CLIENT_TIMEOUT_MS = 22000;
 
 type Status = 'idle' | 'preview' | 'submitting' | 'error' | 'camera';
 
+function fileToDataUrl(f: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = reject;
+    reader.readAsDataURL(f);
+  });
+}
+
 // Which action the error box offers: the general one resets to the preview, 'retake' asks for
 // another photo (the photo was unusable), 'retry' resends the same photo (the analysis failed).
 type ErrorKind = 'general' | 'retake' | 'retry';
@@ -214,12 +223,35 @@ function UploadContent() {
     }
 
     let skinAnalysis;
+    let landmarks: Record<string, { x: number; y: number }[]> | null = null;
 
     // 1b. Landmarker skin analysis (runs after face check passes)
     try {
       const { analyzeSkinFromFile } = await import('@/lib/faceCheck');
-      const { analysis } = await analyzeSkinFromFile(file);
+      const { analysis, landmarks: lmResult } = await analyzeSkinFromFile(file);
       skinAnalysis = analysis;
+
+      // Convert FaceLandmarkerResult.faceLandmarks into zone-based landmark records.
+      // The report expects: Record<zoneName, {x, y}[]> keyed by zone name using ZONE_LANDMARKS indices.
+      if (lmResult.faceLandmarks && lmResult.faceLandmarks.length > 0) {
+        const lm = lmResult.faceLandmarks[0]; // first (and only) face
+        const zoneLandmarks: Record<string, { x: number; y: number }[]> = {};
+        // ZONE_LANDMARKS is available from the same import; we reference its keys.
+        for (const zone of ['forehead', 'left_cheek', 'right_cheek', 'under_eyes', 'nose', 'lips', 'chin']) {
+          const indices = (await import('@/lib/faceCheck')).ZONE_LANDMARKS[zone];
+          if (indices) {
+            zoneLandmarks[zone] = indices
+              .map(i => {
+                const p = lm[i];
+                return p ? { x: p.x, y: p.y } : null;
+              })
+              .filter((p): p is { x: number; y: number } => p != null);
+          }
+        }
+        landmarks = zoneLandmarks;
+        // Persist landmarks to sessionStorage for the report page to read
+        sessionStorage.setItem('df_skin_landmarks', JSON.stringify(landmarks));
+      }
       console.log("LandMarker Skin Analysis Result", skinAnalysis);
     } catch (e) {
       console.error('Landmarker skin analysis failed', e);
@@ -236,7 +268,15 @@ function UploadContent() {
       return;
     }
 
-    // 3. Upload + handle the server's answer. Keep the resized photo so a failure can be retried.
+    // 3. Save the photo as a data URL in localStorage so /report can show it.
+    //    Non-fatal: a full or blocked storage only means the report has no picture.
+    try {
+      localStorage.setItem('df_skin_image', await fileToDataUrl(file));
+    } catch (e) {
+      console.error('Could not save the photo for the report', e);
+    }
+
+    // 4. Upload + handle the server's answer. Keep the resized photo so a failure can be retried.
     resizedRef.current = blob;
     skinAnalysisRef.current = skinAnalysis;
     await sendPhoto(blob, skinAnalysis);

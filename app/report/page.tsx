@@ -59,7 +59,9 @@ export default function ReportPage() {
     if (raw) setSkinAnalysis(JSON.parse(raw));
   }, []);
 
-  if (!analysis) {
+  // The AI result is the report. The browser-side face analysis is only a fallback for when
+  // there is no AI result, so the two can never disagree on screen.
+  if (!analysis && !skinAnalysis) {
     return (
       <main className={CARD_MAIN_CLASS}>
         <p className="text-muted text-sm">
@@ -77,11 +79,11 @@ export default function ReportPage() {
         {/* Header */}
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Your skin report</h1>
-          <p className="text-xs text-muted mt-1">Confidence: {analysis.confidence}</p>
+          <p className="text-xs text-muted mt-1">Confidence: {analysis ? analysis.confidence : skinAnalysis?.confidence}</p>
         </div>
 
         {/* Referral banner */}
-        {analysis.referral_flag && (
+        {analysis?.referral_flag && (
           <div className="rounded-xl bg-accent-soft border border-accent/40 px-4 py-3 text-sm text-accent">
             Some signs may need a professional opinion. Please consider seeing a dermatologist.
           </div>
@@ -90,11 +92,11 @@ export default function ReportPage() {
         {/* Skin type */}
         <section className="rounded-xl border border-surface-border bg-surface px-5 py-4 space-y-1 shadow-sm">
           <p className="text-xs font-medium text-muted uppercase tracking-wide">Skin type</p>
-          <p className="text-xl font-semibold capitalize">{analysis.skin_type}</p>
+          <p className="text-xl font-semibold capitalize">{analysis ? analysis.skin_type : skinAnalysis?.skin_type}</p>
         </section>
 
         {/* Skin analysis - skin color, acne, pores, dark spots, redness, swellness */}
-        {skinAnalysis && (
+        {!analysis && skinAnalysis && (
           <section className="space-y-4">
             <p className="text-xs font-medium text-zinc-400 dark:text-zinc-500 uppercase tracking-wide">Skin analysis</p>
 
@@ -160,7 +162,7 @@ export default function ReportPage() {
         )}
 
         {/* Summary */}
-        {analysis.summary && (
+        {analysis?.summary && (
           <section className="space-y-1">
             <p className="text-xs font-medium text-muted uppercase tracking-wide">Summary</p>
             <p className="text-sm text-foreground leading-relaxed">{analysis.summary}</p>
@@ -168,7 +170,7 @@ export default function ReportPage() {
         )}
 
         {/* Concerns */}
-        {analysis.concerns.length > 0 && (
+        {analysis && analysis.concerns.length > 0 && (
           <section className="space-y-3">
             <p className="text-xs font-medium text-muted uppercase tracking-wide">Concerns</p>
             {analysis.concerns.map((c) => (
@@ -188,7 +190,7 @@ export default function ReportPage() {
         )}
 
         {/* Sensitivity */}
-        {analysis.sensitivity_flags.length > 0 && analysis.sensitivity_flags[0] !== 'none' && (
+        {analysis && analysis.sensitivity_flags.length > 0 && analysis.sensitivity_flags[0] !== 'none' && (
           <section className="space-y-1">
             <p className="text-xs font-medium text-muted uppercase tracking-wide">Sensitivity</p>
             <div className="flex flex-wrap gap-2">
@@ -206,14 +208,16 @@ export default function ReportPage() {
           Daily Face gives cosmetic guidance, not a medical diagnosis.
         </p>
 
-        {/* Recommendations */}
-        <Link
-          href="/recommendations"
-          data-testid="recommendations-link"
-          className="flex h-11 w-full items-center justify-center rounded-full bg-brand text-sm font-medium text-brand-foreground transition-opacity hover:opacity-90"
-        >
-          See product recommendations
-        </Link>
+        {/* Recommendations: they need the AI result */}
+        {analysis && (
+          <Link
+            href="/recommendations"
+            data-testid="recommendations-link"
+            className="flex h-11 w-full items-center justify-center rounded-full bg-brand text-sm font-medium text-brand-foreground transition-opacity hover:opacity-90"
+          >
+            See product recommendations
+          </Link>
+        )}
 
         {/* Retake */}
         <Link

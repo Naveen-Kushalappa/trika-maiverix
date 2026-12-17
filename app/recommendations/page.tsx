@@ -12,6 +12,7 @@ import {
   buildStepSections,
   needsDermatologistBanner,
 } from '@/lib/recommendations';
+import { EDITS_KEY, applyEdits, readEdits, type UserEdits } from '@/lib/userEdits';
 import { buildRoutine } from '@/lib/routine';
 import type { BudgetChoice, RecommendAnalysis, RecommendedProduct } from '@/lib/recommendations';
 
@@ -24,12 +25,16 @@ export default function RecommendationsPage() {
   const [status, setStatus] = useState<Status>('loading');
   const [products, setProducts] = useState<RecommendedProduct[]>([]);
   const [attempt, setAttempt] = useState(0);
+  // What the user changed on the report page: skin type, wrong concerns, allergies.
+  const [edits, setEdits] = useState<UserEdits>({ removed_concerns: [], allergies: [] });
 
   useEffect(() => {
     const raw = sessionStorage.getItem('df_analysis');
     // sessionStorage exists only in the browser, so it is read after mount, not during render.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (raw) setAnalysis(JSON.parse(raw));
+    // Set in the same pass as the analysis, so the first request already carries the edits.
+    setEdits(readEdits(sessionStorage.getItem(EDITS_KEY)));
   }, []);
 
   useEffect(() => {
@@ -38,7 +43,7 @@ export default function RecommendationsPage() {
     // A new choice or a retry starts a new request; show the pending text until it answers.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setStatus('loading');
-    getRecommendations(analysis, choice)
+    getRecommendations(applyEdits(analysis, edits), choice, undefined, edits.allergies)
       .then((response) => {
         if (!current) return;
         setProducts(response.products);
@@ -52,7 +57,7 @@ export default function RecommendationsPage() {
     return () => {
       current = false;
     };
-  }, [analysis, choice, attempt]);
+  }, [analysis, edits, choice, attempt]);
 
   if (!analysis) {
     return (

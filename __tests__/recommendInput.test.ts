@@ -34,6 +34,18 @@ test('a valid analysis is accepted with and without a budget tier', () => {
   assert.equal(without.budgetTier, undefined);
 });
 
+// FR3.1
+
+test('allergies: known ids are kept once in list order, unknown values are dropped, absent gives an empty list', () => {
+  const clean = (allergies: unknown) =>
+    (ok({ analysis: valid, allergies }) as unknown as { allergies: string[] }).allergies;
+  assert.deepEqual(clean(['retinol', 'fragrance', 'retinol', 'lava', 7, '<script>']), ['fragrance', 'retinol']);
+  assert.deepEqual(clean('retinol'), []);
+  assert.deepEqual((ok({ analysis: valid }) as unknown as { allergies: string[] }).allergies, []);
+  // The analysis itself is the same with or without allergies.
+  assert.deepEqual(ok({ analysis: valid, allergies: ['retinol'] }).analysis, ok({ analysis: valid }).analysis);
+});
+
 test('invalid JSON text is refused as invalid_json', () => {
   assert.deepEqual(parseRecommendBody('{not json'), { ok: false, code: 'invalid_json' });
   assert.equal(parseRecommendBody('').ok, false);

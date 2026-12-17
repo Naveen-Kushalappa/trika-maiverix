@@ -73,10 +73,13 @@ export function candidates(
   analysis: AnalysisInput,
   catalogue: readonly CatalogueProduct[],
   budgetTier?: PriceTier,
+  allergies: readonly string[] = [],
 ): CatalogueProduct[] {
-  const avoided: ReadonlySet<string> = new Set<string>(
-    avoid([...safeConcerns(analysis).keys()], flagsOf(analysis)),
-  );
+  // `allergies` are ingredient ids the user flagged; they are avoided like any other (US-6 AC4).
+  const avoided: ReadonlySet<string> = new Set<string>([
+    ...avoid([...safeConcerns(analysis).keys()], flagsOf(analysis)),
+    ...allergies,
+  ]);
   const noFragrance = avoided.has('fragrance');
   const out: CatalogueProduct[] = [];
   for (const product of catalogue) {

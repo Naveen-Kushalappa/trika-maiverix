@@ -12,6 +12,7 @@ import {
   type SkinType,
 } from './catalogue.ts';
 import type { Severity } from './recommend.ts';
+import { cleanAllergies } from './userEdits.ts';
 
 /** The body zone codes of SPEC section 8. */
 export const ZONE_CODES = [
@@ -44,7 +45,7 @@ export interface CleanAnalysis {
 export type InputErrorCode = 'invalid_json' | 'invalid_analysis' | 'invalid_budget_tier';
 
 export type InputResult =
-  | { ok: true; analysis: CleanAnalysis; budgetTier: PriceTier | undefined }
+  | { ok: true; analysis: CleanAnalysis; budgetTier: PriceTier | undefined; allergies: string[] }
   | { ok: false; code: InputErrorCode };
 
 const MAX_CONCERNS = 9;
@@ -119,6 +120,8 @@ export function cleanRecommendBody(body: unknown): InputResult {
   return {
     ok: true,
     budgetTier,
+    // Optional closed list of ingredient ids to avoid; anything else is dropped (FR3.1).
+    allergies: cleanAllergies((body as Record<string, unknown>).allergies),
     analysis: {
       skin_type: analysis.skin_type,
       concerns: cleanConcerns(analysis.concerns ?? []),

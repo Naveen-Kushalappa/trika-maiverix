@@ -118,6 +118,17 @@ No circular imports were found in the area read this run. `lib/recommendInput.ts
 
 Navigation links: `/` → `/consent`; consent → `/upload/guide`; guide → `/` ("Back"), `/upload`, `/consent`; report → `/recommendations`, `/consent`; recommendations (no analysis) → `/consent`; upload error "Try again" stays on `/upload`, but the next submit redirects to `/consent` once consent has been cleared.
 
+## Change Impact: content page text (About Us)
+
+| Change | Also affects |
+|---|---|
+| `PAGES.about` text in `lib/pages.ts` | Only the `/about` page; `__tests__/pages.test.ts:31-37` checks the text |
+| `COPYRIGHT_OWNER` in `lib/site.ts` | Footer copyright on every page, the About text, `pages.test.ts:34`, `site.test.ts:51-56` |
+| `PageSection` type or `ContentPage` markup (list or link support) | All five content pages; `pages.test.ts` joins `body` as strings; `layout.test.ts` and `brand-colors.test.ts` read the `ContentPage` source |
+| `CONSENT_NOTICE` in `lib/consent.ts` | The consent page and the Privacy page; `NOTICE_VERSION` exists so a changed notice can require fresh consent |
+
+Import graph of the area: `app/about/page.tsx` and `app/privacy/page.tsx` → `ContentPage`, `lib/pages.ts` (privacy also `next/link`); the rest is in the lists above. No circular imports.
+
 ## Change Impact: product image fix (active intent)
 
 | Change | Also affects |
@@ -127,6 +138,8 @@ Navigation links: `/` → `/consent`; consent → `/upload/guide`; guide → `/`
 | No change to `data/catalogue.json`, `lib/catalogue.ts`, or the route/service layer | Image URLs already flow through; fix is display-layer only |
 
 ## Change Impact: analyze endpoint (PLAN A3-A5)
+
+Written before PR #13 delivered this change; kept as prior prose.
 
 | Change | Also affects |
 |---|---|

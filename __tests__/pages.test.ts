@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { PAGES } from '../lib/pages.ts';
 import { CONSENT_NOTICE } from '../lib/consent.ts';
-import { COPYRIGHT_OWNER, DISCLAIMER } from '../lib/site.ts';
+import { DISCLAIMER } from '../lib/site.ts';
 
 const allText = (key: keyof typeof PAGES) => {
   const p = PAGES[key];
@@ -28,12 +28,68 @@ test('FAQ covers the five questions (FR3.1)', () => {
   }
 });
 
-test('About Us names the maker and invents no contact details (FR3.2)', () => {
+test('About Us shows the supplied copy', () => {
+  assert.equal(PAGES.about.title, 'About Us');
+  assert.deepEqual(PAGES.about.sections, [
+    {
+      heading: 'Know your skin before you buy for it',
+      body: [
+        'DailyFace helps you understand your skin in about a minute. Upload a clear photo of your face, and we give you a plain-language read on your skin type and any visible concerns. You can then choose skincare products with more confidence and less guesswork.',
+        'DailyFace is built by Trika Technologies.',
+      ],
+    },
+    {
+      heading: 'Why we built DailyFace',
+      body: [
+        'Most people pick skincare by trial and error. They buy a product, wait weeks, and often find it was wrong for their skin. Professional skin consultations help, but they are not always easy to reach or afford. We wanted to give everyone a quick, free first step.',
+      ],
+    },
+    {
+      heading: 'What we believe',
+      list: 'bullets',
+      body: [
+        'Privacy first. Your photo is used for one analysis and then discarded. We do not store it, share it publicly or with other users, or use it to train AI models.',
+        'Honest guidance. DailyFace gives cosmetic guidance, not a medical diagnosis. We say this clearly, every time.',
+        'Plain language. Your report should make sense without a dictionary.',
+        'Free to use. No payment and no sign-up needed to get your result.',
+      ],
+      link: { text: 'Privacy first', href: '/privacy' },
+    },
+    {
+      heading: 'How it works',
+      list: 'numbers',
+      body: [
+        'Read how your photo is used and agree.',
+        'Follow a few quick tips on lighting and framing.',
+        'Take a photo or upload one from your device.',
+        'Read your skin report.',
+      ],
+    },
+    {
+      heading: 'Contact us',
+      body: [
+        'Questions, feedback or partnership ideas? Write to us at support@dailyface.com.'
+      ],
+      link: { text: 'support@dailyface.com', href: 'mailto:support@dailyface.com' },
+    },
+  ]);
+});
+
+test('every section link has its words in the text, and ContentPage renders it', () => {
+  for (const [key, page] of Object.entries(PAGES)) {
+    for (const { body, link } of page.sections) {
+      if (link) assert.ok(body.some((t) => t.includes(link.text)), `${key}: "${link.text}"`);
+    }
+  }
+  const src = readFileSync(new URL('../app/_components/ContentPage.tsx', import.meta.url), 'utf8');
+  assert.match(src, /<Link\s[^>]*href=\{link\.href\}/);
+});
+
+test('About Us shows only the supplied contact address, and no old draft text', () => {
   const text = allText('about');
-  assert.ok(text.includes('DailyFace by Trika Technologies'));
-  assert.equal(COPYRIGHT_OWNER, 'DailyFace by Trika Technologies');
-  assert.doesNotMatch(text, /@/);
+  assert.deepEqual(text.match(/\S+@\S+\w/g), ['support@dailyface.com']);
   assert.doesNotMatch(text, /\d{3}/);
+  assert.doesNotMatch(text, /Contact details will be added/);
 });
 
 test('Terms says it is a draft pending legal review (FR3.3)', () => {

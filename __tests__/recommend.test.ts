@@ -296,7 +296,7 @@ const T4_CASES: Array<[string, Analysis]> = [
 ];
 
 test('T4: no picked product has an avoided ingredient and sunscreen is always present', () => {
-  assert.equal(REAL.length, 44);
+  assert.equal(REAL.length, 63);
   for (const [label, a] of T4_CASES) {
     const avoided = new Set<string>(
       avoid(

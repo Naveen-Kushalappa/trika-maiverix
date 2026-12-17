@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import { resizeImage } from '@/lib/resizeImage';
 import { FACE_CHECK_MESSAGES, QUALITY_MESSAGES } from '@/lib/qualityMessages';
 import { isCameraSupported, openCamera, captureFrame, stopStream } from '@/lib/cameraCapture';
@@ -10,6 +10,8 @@ import { clearConsent, hasConsent } from '@/lib/consent';
 import ConsentGuard from '@/app/_components/ConsentGuard';
 import Loader from '@/app/_components/Loader';
 import { CARD_CLASS, CARD_MAIN_CLASS } from '@/lib/site';
+// imported lazily inside handleSpikeLandmarks to avoid bundling MediaPipe Wasm upfront
+// landmarker skin analysis imported lazily inside handleSubmit to avoid bundling MediaPipe Wasm upfront
 
 const MAX_BYTES = 10 * 1024 * 1024;
 
@@ -25,6 +27,7 @@ export default function UploadPage() {
 
 function UploadContent() {
   const router = useRouter();
+  const pathname = usePathname();
   const inputRef = useRef<HTMLInputElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -61,6 +64,28 @@ function UploadContent() {
     if (!requireConsent()) return;
     inputRef.current?.click();
   }
+  // Revoke the object URL whenever the preview changes or the component
+  // unmounts (including soft navigation away) to avoid memory leaks.
+  useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [previewUrl]);
+
+  // Flush photo state when arriving at /upload via soft navigation so a stale
+  // preview never persists across visits to this page.
+  useEffect(() => {
+    if (pathname === '/upload') {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setFile(null);
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setPreviewUrl(null);
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setError(null);
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setStatus('idle');
+    }
+  }, [pathname]);
 
   function handleFile(f: File) {
     if (!requireConsent()) return;
@@ -146,6 +171,19 @@ function UploadContent() {
       return;
     }
 
+    let skinAnalysis;
+
+    // 1b. Landmarker skin analysis (runs after face check passes)
+    try {
+      const { analyzeSkinFromFile } = await import('@/lib/faceCheck');
+      const { analysis } = await analyzeSkinFromFile(file);
+      skinAnalysis = analysis;
+      console.log("LandMarker Skin Analysis Result", skinAnalysis);
+    } catch (e) {
+      console.error('Landmarker skin analysis failed', e);
+      // Non-fatal: continue with server-side analysis only
+    }
+
     // 2. Resize client-side
     let blob: Blob;
     try {
@@ -166,6 +204,9 @@ function UploadContent() {
       if (!res.ok) throw new Error('server_error');
       const data = await res.json();
       sessionStorage.setItem('df_analysis', JSON.stringify(data));
+      if (skinAnalysis) {
+        sessionStorage.setItem('df_skin_analysis', JSON.stringify(skinAnalysis));
+      }
       if (!data.photo_quality?.usable) {
         const reason = data.photo_quality?.reason as PhotoQualityReason | null;
         setError(

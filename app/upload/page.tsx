@@ -278,6 +278,7 @@ function UploadContent() {
     if (decision.action === 'report') {
       try {
         sessionStorage.setItem('df_analysis', JSON.stringify(decision.store));
+        sessionStorage.removeItem('df_edits'); // edits belong to the previous result
         if (skinAnalysis) {
           sessionStorage.setItem('df_skin_analysis', JSON.stringify(skinAnalysis));
         }

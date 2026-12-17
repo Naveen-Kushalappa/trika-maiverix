@@ -6,6 +6,7 @@ import { createBudget } from '../lib/llm/budget.ts';
 import { createWhyCache } from '../lib/llm/cache.ts';
 import { templateSentence } from '../lib/recommendWhy.ts';
 import { candidates, pickByStep } from '../lib/recommend.ts';
+import { toIngredientId } from '../lib/ingredientMap.ts';
 import type { Catalogue, CatalogueProduct, PriceTier } from '../lib/catalogue.ts';
 import type { RecommendDeps } from '../lib/recommendService.ts';
 import { fakeClock, fakeFetch, fakeProvider, jsonResponse, type FakeBehaviour } from './recommendFakes.ts';
@@ -312,6 +313,47 @@ test('a complete AI answer is served from the cache next time; another tier is a
   // A different analysis is a miss too.
   await run(s, { body: body({}, { ...rawAnalysis, skin_type: 'dry' }) });
   assert.equal(s.gemini.calls.length, 3);
+});
+
+// ---- allergies (FR3.3) ----
+
+test('allergies: a flagged ingredient is never in an answer, and the picks match B3 with the same allergies', async () => {
+  const s = setup({ fail: 'http_error' }, { fail: 'http_error' });
+  const before = (await run(s)).body.products as { id: string; all_ingredients: string[] }[];
+  const flagged = toIngredientId(before.flatMap((p) => p.all_ingredients).find((n) => toIngredientId(n) === 'salicylic_acid') ?? '');
+  assert.equal(flagged, 'salicylic_acid', 'the default oily acne picks use salicylic acid');
+  const after = (await run(s, { body: body({ allergies: ['salicylic_acid'] }) })).body.products as typeof before;
+  assert.ok(after.length >= 3);
+  for (const p of after) assert.ok(!p.all_ingredients.map(toIngredientId).includes('salicylic_acid'), p.id);
+  assert.deepEqual(
+    after.map((p) => p.id),
+    pickByStep(candidates(cleanAnalysis, catalogue, undefined, ['salicylic_acid']), cleanAnalysis).map((p) => p.id),
+  );
+});
+
+test('allergies: different allergies never share a cache entry, equal ones do', async () => {
+  const s = setup({ writer }, { writer });
+  await run(s);
+  assert.equal(s.gemini.calls.length, 1);
+  // kojic acid is not in the picked products, so the picks are the same; only the key differs.
+  await run(s, { body: body({ allergies: ['kojic_acid'] }) });
+  assert.equal(s.gemini.calls.length, 2);
+  await run(s, { body: body({ allergies: ['kojic_acid'] }) });
+  assert.equal(s.gemini.calls.length, 2);
+  await run(s, { body: body({ allergies: ['kojic_acid', 'alpha_arbutin'] }) });
+  assert.equal(s.gemini.calls.length, 3);
+});
+
+test('allergies are not sent to the model and are not in its prompt', async () => {
+  const s = setup({ writer }, { writer });
+  await run(s, { body: body({ allergies: ['kojic_acid', 'fragrance'] }) });
+  assert.ok(s.gemini.calls.length >= 1);
+  for (const call of s.gemini.calls) {
+    const text = `${call.system}\n${call.user}`;
+    for (const word of ['kojic', 'allerg', 'fragrance']) {
+      assert.equal(text.toLowerCase().includes(word), false, word);
+    }
+  }
 });
 
 test('a changed summary or changed zones is a cache miss (R-05 of the design review)', async () => {

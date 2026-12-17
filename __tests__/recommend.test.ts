@@ -11,6 +11,7 @@ import {
   type PriceTier,
 } from '../lib/catalogue.ts';
 import { avoid, toIngredientId, type SensitivityFlag } from '../lib/ingredientMap.ts';
+import { ALLERGENS } from '../lib/userEdits.ts';
 
 // ---- Fixtures (small inline catalogue; every product satisfies CatalogueProduct) ----
 
@@ -332,4 +333,60 @@ test('T4: a requested budget tier is respected unless outside_budget says otherw
   const a = analysis('oily', [{ type: 'acne', severity: 'moderate' }]);
   const picked = pickByStep(candidates(a, REAL), a, { budgetTier: 'budget' });
   assert.ok(picked.every((p) => p.tier === 'budget' && p.outside_budget === false));
+});
+
+// ---- allergies (FR3.2, NFR4) ----
+
+test('allergies: a flagged ingredient is never in a candidate; no allergies changes nothing', () => {
+  const a = analysis('oily', []);
+  const withRetinol = product({ id: 'r', all_ingredients: ['aqua', 'retinol'] });
+  const plain = product({ id: 'p', all_ingredients: ['aqua', 'glycerin'] });
+  const shop = [withRetinol, plain];
+  assert.deepEqual(candidates(a, shop, undefined, ['retinol']).map((p) => p.id), ['p']);
+  assert.deepEqual(candidates(a, shop).map((p) => p.id), ['r', 'p']);
+  assert.deepEqual(candidates(a, shop, undefined, []).map((p) => p.id), ['r', 'p']);
+  assert.deepEqual(candidates(a, shop, 'budget', ['retinol']).map((p) => p.id), ['p']);
+});
+
+test('allergies: a flagged ingredient is matched through the ingredient lookup, not the raw text', () => {
+  const a = analysis('oily', []);
+  const vitC = product({ id: 'v', all_ingredients: ['aqua', 'Ascorbic Acid'] });
+  assert.deepEqual(candidates(a, [vitC], undefined, ['vitamin_c']), []);
+});
+
+test('allergies: a flagged fragrance also drops products not marked fragrance-free', () => {
+  const a = analysis('oily', []);
+  const scented = product({ id: 's', fragrance_free: false, all_ingredients: ['aqua'] });
+  const free = product({ id: 'f', fragrance_free: true, all_ingredients: ['aqua'] });
+  assert.deepEqual(candidates(a, [scented, free], undefined, ['fragrance']).map((p) => p.id), ['f']);
+  assert.deepEqual(candidates(a, [scented, free]).map((p) => p.id), ['s', 'f']);
+});
+
+test('allergies: on the real catalogue no pick holds a flagged ingredient, for every skin type and budget tier', () => {
+  const sets: string[][] = [
+    ['fragrance'],
+    ['salicylic_acid', 'niacinamide'],
+    ['retinol', 'vitamin_c', 'avobenzone'],
+    ['zinc_oxide', 'shea_butter', 'tea_tree_oil'],
+    ALLERGENS.map((x) => x.id),
+  ];
+  for (const skin of ['oily', 'dry', 'combination', 'normal'] as const) {
+    const a = analysis(skin, [{ type: 'acne', severity: 'moderate' }, { type: 'dark_spots', severity: 'mild' }]);
+    for (const allergies of sets) {
+      for (const tier of [undefined, ...PRICE_TIERS] as const) {
+        const picked = pickByStep(
+          candidates(a, REAL, undefined, allergies),
+          a,
+          tier ? { budgetTier: tier } : undefined,
+        );
+        for (const p of picked) {
+          const where = `${skin}/${tier}/${allergies.join('+')}: ${p.id}`;
+          for (const name of p.all_ingredients) {
+            assert.equal(allergies.includes(toIngredientId(name)), false, `${where} has ${name}`);
+          }
+          if (allergies.includes('fragrance')) assert.equal(p.fragrance_free, true, where);
+        }
+      }
+    }
+  }
 });

@@ -53,6 +53,21 @@ test('the tier is left out of the body for "all", which is also the default', as
   }
 });
 
+// FR2.2
+
+test('the request carries allergies only when some are given', async () => {
+  const f = fakeFetch(() => reply({ products: [] }));
+  await getRecommendations(analysis, 'mid', f.fetchImpl, ['retinol', 'fragrance']);
+  await getRecommendations(analysis, 'all', f.fetchImpl, ['retinol']);
+  await getRecommendations(analysis, 'all', f.fetchImpl, []);
+  await getRecommendations(analysis, 'all', f.fetchImpl);
+  const bodies = f.seen.map((s) => JSON.parse(String(s.init.body)));
+  assert.deepEqual(bodies[0], { analysis, budget_tier: 'mid', allergies: ['retinol', 'fragrance'] });
+  assert.deepEqual(bodies[1], { analysis, allergies: ['retinol'] });
+  assert.deepEqual(Object.keys(bodies[2]), ['analysis']);
+  assert.deepEqual(Object.keys(bodies[3]), ['analysis']);
+});
+
 test('a 200 answer returns the products', async () => {
   const products = [{ id: 'c001', why: 'A sentence.', outside_budget: false }];
   const f = fakeFetch(() => reply({ products }));

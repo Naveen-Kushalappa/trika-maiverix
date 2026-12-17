@@ -35,8 +35,13 @@ export async function getRecommendations(
   analysis: RecommendAnalysis,
   budgetTier: BudgetChoice = 'all',
   fetchImpl: typeof fetch = (input, init) => fetch(input, init),
+  allergies: readonly string[] = [],
 ): Promise<RecommendResponse> {
-  const payload = budgetTier === 'all' ? { analysis } : { analysis, budget_tier: budgetTier };
+  const payload = {
+    analysis,
+    ...(budgetTier === 'all' ? {} : { budget_tier: budgetTier }),
+    ...(allergies.length > 0 ? { allergies } : {}),
+  };
 
   let response: Response;
   try {

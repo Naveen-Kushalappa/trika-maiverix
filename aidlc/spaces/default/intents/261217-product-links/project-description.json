@@ -1,0 +1,1 @@
+"Product links: on the recommendations page, link each recommended product to a Google search so users can see where to buy it right after clicking. The link is built dynamically from the product's brand and name (plus the word buy), opens in a new tab, and contains no user data."

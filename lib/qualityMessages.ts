@@ -21,7 +21,7 @@ export const QUALITY_MESSAGES: Record<PhotoQualityReason, string> = {
  * photo that could not be analysed gets the retake message above instead.
  */
 export const FILTER_WARNING_MESSAGE =
-  'Your photo seems to have a filter, so these results may vary. For the best results, use a photo without filters.';
+  'Your photo may not be fully clear, or it may have a filter, so these results may vary. For the best results, use a clear photo without filters.';
 
 /** Shown when the server calls the photo unusable but gives no known reason (A5). */
 export const GENERIC_RETAKE_MESSAGE =

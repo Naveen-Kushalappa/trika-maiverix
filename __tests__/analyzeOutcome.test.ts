@@ -33,7 +33,7 @@ test('a usable filtered photo: the analysis is stored with its reason and the ex
     store: filtered,
     // Written out here so that the test does not trust the module's own text.
     warning:
-      'Your photo seems to have a filter, so these results may vary. For the best results, use a photo without filters.',
+      'Your photo may not be fully clear, or it may have a filter, so these results may vary. For the best results, use a clear photo without filters.',
     clearConsent: true,
   });
 });

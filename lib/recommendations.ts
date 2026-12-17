@@ -6,15 +6,28 @@ import type { CatalogueProduct, PriceTier, ProductStep } from './catalogue.ts';
 
 export type BudgetChoice = 'all' | PriceTier;
 
-/** A catalogue product as the recommend response returns it (SPEC.md §11). */
-export type RecommendedProduct = CatalogueProduct & { why: string };
+/**
+ * A catalogue product as the recommend response returns it (SPEC.md §11): the catalogue entry,
+ * a `why` sentence, and `outside_budget`, true when it comes from a tier other than the chosen one.
+ */
+export type RecommendedProduct = CatalogueProduct & { why: string; outside_budget: boolean };
+
+/** The skin analysis the page sends to the recommend route (SPEC.md §8). */
+export interface RecommendAnalysis {
+  skin_type: string;
+  concerns: { type: string; severity: string; zones: string[] }[];
+  sensitivity_flags: string[];
+  referral_flag: boolean;
+  confidence: string;
+  summary: string | null;
+}
 
 export const DEFAULT_BUDGET: BudgetChoice = 'all';
 
 /** The most products the page shows in total (US-6 AC2). */
 export const MAX_PRODUCTS = 6;
 
-export const EMPTY_STEP_NOTE = 'No product in this budget';
+export const EMPTY_STEP_NOTE = 'No safe product found for this step';
 
 export interface BudgetOption {
   value: BudgetChoice;
@@ -92,11 +105,14 @@ export function productImageSrc(product: Pick<CatalogueProduct, 'image_url'>): s
 }
 
 /**
- * The price band to show on a product from a tier other than the chosen one,
- * for example "Mid range (₹500–1,500)". Null when no label is needed.
+ * The price band to show on a product the route marked `outside_budget`, for example
+ * "Mid range (₹500–1,500)". Null when no tier was chosen or the product is inside it.
  */
-export function outOfTierLabel(product: Pick<CatalogueProduct, 'tier'>, choice: BudgetChoice): string | null {
-  if (choice === 'all' || product.tier === choice) return null;
+export function outOfTierLabel(
+  product: Pick<RecommendedProduct, 'tier' | 'outside_budget'>,
+  choice: BudgetChoice,
+): string | null {
+  if (choice === 'all' || !product.outside_budget) return null;
   return TIER_LABELS[product.tier];
 }
 

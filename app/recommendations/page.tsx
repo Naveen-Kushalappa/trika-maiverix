@@ -5,17 +5,17 @@ import Link from 'next/link';
 import BudgetSelector from '@/app/_components/BudgetSelector';
 import ProductCard from '@/app/_components/ProductCard';
 import { CARD_MAIN_CLASS } from '@/lib/site';
-import { getRecommendations } from '@/lib/mockRecommend';
-import type { RecommendAnalysis } from '@/lib/mockRecommend';
+import { RecommendError, getRecommendations } from '@/lib/recommendClient';
 import {
   DEFAULT_BUDGET,
   EMPTY_STEP_NOTE,
   buildStepSections,
   needsDermatologistBanner,
 } from '@/lib/recommendations';
-import type { BudgetChoice, RecommendedProduct } from '@/lib/recommendations';
+import type { BudgetChoice, RecommendAnalysis, RecommendedProduct } from '@/lib/recommendations';
 
-type Status = 'loading' | 'ready' | 'error';
+// 'invalid_analysis' means the saved analysis was refused: trying again cannot help (FR8.2).
+type Status = 'loading' | 'ready' | 'error' | 'invalid_analysis';
 
 export default function RecommendationsPage() {
   const [analysis, setAnalysis] = useState<RecommendAnalysis | null>(null);
@@ -43,8 +43,10 @@ export default function RecommendationsPage() {
         setProducts(response.products);
         setStatus('ready');
       })
-      .catch(() => {
-        if (current) setStatus('error');
+      .catch((error: unknown) => {
+        if (!current) return;
+        const refused = error instanceof RecommendError && error.code === 'invalid_analysis';
+        setStatus(refused ? 'invalid_analysis' : 'error');
       });
     return () => {
       current = false;
@@ -138,6 +140,24 @@ export default function RecommendationsPage() {
             >
               Try again
             </button>
+          </div>
+        )}
+
+        {status === 'invalid_analysis' && (
+          <div
+            className="space-y-3 rounded-2xl border border-accent/40 bg-accent-soft p-4"
+            data-testid="recommendations-invalid-analysis"
+          >
+            <p className="text-sm text-foreground" role="alert">
+              We could not use this skin analysis. Please retake your photo to get products.
+            </p>
+            <Link
+              href="/upload"
+              data-testid="retake-photo-link"
+              className="flex h-11 w-full items-center justify-center rounded-full bg-brand px-6 text-sm font-medium text-brand-foreground transition-opacity hover:opacity-90 sm:w-auto"
+            >
+              Retake photo
+            </Link>
           </div>
         )}
 

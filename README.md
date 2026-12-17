@@ -17,6 +17,8 @@ npm run build
 
 Secrets (AI provider keys) go in `.env.local` (gitignored), read only in server code. Never import them into client components or commit them.
 
+**AI providers.** `POST /api/recommend` asks Gemini first, then Groq, and falls back to template sentences, so it always answers. It reads seven variables, listed with empty values in `.env.example`: `GEMINI_API_KEY`, `GROQ_API_KEY`, `GEMINI_MODEL`, `GROQ_MODEL`, `LLM_MAX_OUTPUT_TOKENS`, `LLM_DAILY_CALL_CAP` and `LLM_DISABLED`. The keys are server-only: never prefix them with `NEXT_PUBLIC_`. The daily cap and cache live in server memory, so they are a best-effort guard, not a hard limit. Before the demo, check that the Google spend cap and the prepaid balance are set; `LLM_DISABLED=1` is the kill switch and makes every answer use the template sentences. The route logs no request data, but the host's own logs may record caller IP addresses.
+
 ## Where things live
 
 | Path | What |

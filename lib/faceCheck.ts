@@ -4,6 +4,7 @@ import type {
   FaceLandmarkerResult,
   NormalizedLandmark,
 } from '@mediapipe/tasks-vision';
+import { countFaces } from './faceCount.ts';
 
 // ponytail: singleton detectors — one per model, reinstantiate if multi-user SSR ever needed
 let detector: FaceDetectorType | null = null;
@@ -36,7 +37,9 @@ async function getLandmarker(): Promise<FaceLandmarkerType> {
       modelAssetPath:
         'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',
     },
-    runningMode: 'VIDEO',
+    // A photo is a single still image. VIDEO mode keeps tracking state between calls and needs
+    // timestamps that always increase, so the second photo of a session came back empty or failed.
+    runningMode: 'IMAGE',
     numFaces: 1,
     minFaceDetectionConfidence: 0.5,
     minFacePresenceConfidence: 0.5,
@@ -65,8 +68,10 @@ export async function checkFace(file: File): Promise<FaceCheckResult> {
   const det = await getDetector();
   const img = await fileToImage(file);
   const { detections } = det.detect(img);
-  if (detections.length === 0) return { ok: false, reason: 'no_face' };
-  if (detections.length > 1) return { ok: false, reason: 'multiple_faces' };
+  // The raw list can hold the same face twice or a weak background hit: count real faces only.
+  const faces = countFaces(detections);
+  if (faces === 0) return { ok: false, reason: 'no_face' };
+  if (faces > 1) return { ok: false, reason: 'multiple_faces' };
   return { ok: true };
 }
 
@@ -253,7 +258,7 @@ export async function detectFaceLandmarks(
   image: HTMLImageElement | HTMLVideoElement | OffscreenCanvas,
 ): Promise<FaceLandmarkerResult> {
   const lm = await getLandmarker();
-  return lm.detectForVideo(image, 0); // using VIDEO mode; timestamp 0 for initial frame
+  return lm.detect(image);
 }
 
 /**
@@ -275,19 +280,9 @@ export async function analyzeSkinFromLandmarks(
   const result = await detectFaceLandmarks(image);
   const faces = result.faceLandmarks;
 
-  // Defaults when no face is found.
-  const empty: SkinAnalysis = {
-    skin_type: 'normal',
-    skin_color: 'medium',
-    acne: { present: false, severity: 'mild', zones: [] },
-    pores: { present: false, severity: 'mild', zones: [] },
-    dark_spots: { present: false, severity: 'mild', zones: [] },
-    redness: { present: false, severity: 'mild', zones: [] },
-    swellness: { present: false, severity: 'mild', zones: [] },
-    confidence: 'low',
-  };
-
-  if (faces.length === 0) return { analysis: empty, landmarks: result };
+  // No landmarks is not a clean skin result: say so, so no page shows "None detected" for a face
+  // that was never read (the upload page treats a thrown error as "no browser analysis").
+  if (faces.length === 0) throw new Error('no_face_landmarks');
 
   const lm = faces[0];
 

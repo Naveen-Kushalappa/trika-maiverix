@@ -1,0 +1,7 @@
+{
+  "requirements": [
+    { "id": "FR1", "source": "desc", "summary": "Header always renders above hero badges on scroll" },
+    { "id": "FR2", "source": "desc", "summary": "Site renders light-mode palette regardless of OS/browser colour-scheme" },
+    { "id": "NFR1", "source": "memory:reverse-engineering", "summary": "No new dark: Tailwind variants introduced" }
+  ]
+}

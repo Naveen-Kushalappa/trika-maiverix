@@ -1,0 +1,4 @@
+- Full suite: 333 tests, 331 pass, 2 fail (pre-existing, unrelated: `recommendSecurity.test.ts`, `recommendationsPage.test.ts`).
+- New: `__tests__/consentPageContent.test.ts` (4/4 pass — FR3 checkbox testids, FR3 disabled condition, FR3 consent-notice retained, NFR2 banned-phrase check).
+- `__tests__/pages.test.ts` (FR1 terms, FR2 disclaimer, including FR3.3/FR3.4 pre-existing regressions) and `__tests__/consent.test.ts` all green.
+- Lint: 0 errors. Build: `next build` succeeds, all routes compile.

@@ -1,0 +1,12 @@
+{
+  "stage": "code-generation",
+  "upstream_ids": ["FR1", "FR2", "FR3", "NFR1", "NFR2", "NFR3"],
+  "coverage": [
+    { "id": "FR1", "status": "OK", "target": "__tests__/pages.test.ts" },
+    { "id": "FR2", "status": "OK", "target": "__tests__/pages.test.ts" },
+    { "id": "FR3", "status": "OK", "target": "__tests__/consentPageContent.test.ts" },
+    { "id": "NFR1", "status": "OK", "target": "__tests__/pages.test.ts" },
+    { "id": "NFR2", "status": "OK", "target": "__tests__/consentPageContent.test.ts" },
+    { "id": "NFR3", "status": "OK", "target": "__tests__/pages.test.ts" }
+  ]
+}

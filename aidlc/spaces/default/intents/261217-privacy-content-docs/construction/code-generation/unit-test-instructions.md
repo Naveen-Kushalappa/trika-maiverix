@@ -1,0 +1,1 @@
+No new tests. Re-run the existing suite to confirm `__tests__/pages.test.ts` FR3.5 (every `CONSENT_NOTICE` line verbatim in the privacy page) still passes, and the full suite stays green aside from the 2 known pre-existing unrelated failures.

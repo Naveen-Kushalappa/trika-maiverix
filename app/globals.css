@@ -45,22 +45,10 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #11211d;
-    --foreground: #faf9f6;
-    --brand: #4fbfa6;
-    --brand-dark: #7ad6c0;
-    --brand-foreground: #0d1a17;
-    --brand-soft: rgba(79, 191, 166, 0.14);
-    --muted: #9aa7a3;
-    --sage: #86a397;
-    --accent: #f59e0b;
-    --accent-soft: rgba(245, 158, 11, 0.16);
-    --surface: #182822;
-    --surface-border: rgba(255, 255, 255, 0.08);
-  }
-}
+/*
+ * Daily Face is light-mode only by design: the brand guide's palette above
+ * always applies, whatever the visitor's OS/browser colour-scheme setting.
+ */
 
 body {
   background: var(--background);

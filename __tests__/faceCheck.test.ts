@@ -9,6 +9,8 @@ import {
   turnedAwayCheek,
   classifySkinColor,
   isMediapipeInfoLine,
+  onPersonSides,
+  toPersonSide,
   itaOf,
   rgbToLab,
   ACNE_MIN_SPOTS,
@@ -244,4 +246,18 @@ test('reference photo with visible pores: moderate pores on the forehead and rig
   assert.equal(r.pores.severity, 'moderate');
   assert.deepEqual(r.pores.zones, ['forehead', 'right_cheek']);
   assert.equal(r.acne.present, false);
+});
+
+// ---- Cheek sides ----
+
+test('a cheek on the left of the photo is the person\'s own right cheek, and the other way round', () => {
+  assert.equal(toPersonSide('left_cheek'), 'right_cheek');
+  assert.equal(toPersonSide('right_cheek'), 'left_cheek');
+  for (const zone of ['forehead', 'under_eyes', 'nose', 'chin']) assert.equal(toPersonSide(zone), zone);
+});
+
+test('findings are reported on the person\'s own cheeks', () => {
+  const found = { present: true, severity: 'mild' as const, zones: ['forehead', 'left_cheek'] };
+  assert.deepEqual(onPersonSides(found), { present: true, severity: 'mild', zones: ['forehead', 'right_cheek'] });
+  assert.deepEqual(found.zones, ['forehead', 'left_cheek']); // the input is not changed
 });

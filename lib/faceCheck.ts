@@ -846,6 +846,25 @@ export function swellingOf(asymmetry: number | null): Finding {
   return { present: present(score), severity: severity(score), zones: [asymmetry > 0 ? 'left_cheek' : 'right_cheek'] };
 }
 
+// ---- Cheek sides -----------------------------------------------------------------------------
+//
+// Inside this file 'left_cheek' and 'right_cheek' are the LEFT and RIGHT SIDES OF THE PHOTO (the
+// landmark lists are picked that way). Photos are not mirrored, so the photo's left side shows
+// the person's own right cheek. The report talks to the person about their own face, so every
+// finding's zones are switched to the person's sides on the way out.
+
+/** The person's own cheek for a zone named by photo side; other zones are unchanged. */
+export function toPersonSide(zone: string): string {
+  if (zone === 'left_cheek') return 'right_cheek';
+  if (zone === 'right_cheek') return 'left_cheek';
+  return zone;
+}
+
+/** A finding with its zones named by the person's own sides. */
+export function onPersonSides<T extends { zones: string[] }>(finding: T): T {
+  return { ...finding, zones: finding.zones.map(toPersonSide) };
+}
+
 /** Severity from a 0-1 score. More conservative thresholds to avoid false positives on normal skin variations. */
 function severity(score: number): 'mild' | 'moderate' | 'severe' {
   if (score > 0.7) return 'severe';
@@ -1005,14 +1024,15 @@ export async function analyzeSkinFromLandmarks(
     confidence = 'high';
   }
 
+  // Zones are measured by photo side; the report names the person's own cheeks.
   const analysis: SkinAnalysis = {
     skin_type,
     skin_color,
-    acne,
-    pores,
-    dark_spots,
-    redness,
-    swellness,
+    acne: onPersonSides(acne),
+    pores: onPersonSides(pores),
+    dark_spots: onPersonSides(dark_spots),
+    redness: onPersonSides(redness),
+    swellness: onPersonSides(swellness),
     confidence,
   };
 

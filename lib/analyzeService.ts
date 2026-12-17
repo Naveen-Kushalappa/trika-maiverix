@@ -4,8 +4,9 @@
 // `deps` (providers, budget, clock, timer, logger), so tests need no key, network or real
 // waiting. Server only.
 //
-// The route never invents an analysis (NFR4.1): when no provider gives a valid answer within two
-// attempts it answers with a friendly error. The photo is held in memory for this call only and
+// The route never invents an analysis (NFR4.1): when no provider gives a valid answer within the
+// attempts (two, or three when Gemini and Groq both failed and time is left) it answers with a
+// friendly error. The photo is held in memory for this call only and
 // never reaches a log line, an error message or a cache (NFR2.1).
 
 import { buildAnalyzePrompt, ANALYSIS_JSON_SCHEMA } from './analyzePrompt.ts';
@@ -38,8 +39,14 @@ const PROVIDER_LIMITS: Record<ProviderName, { maxMs: number; minLeftMs: number }
   groq: { maxMs: 6000, minLeftMs: 3000 },
 };
 
-/** Never more than two provider calls for one photo (FR2.2). */
+/** Each usable provider is tried once; with only one usable provider it is tried twice (FR2.2). */
 const MAX_ATTEMPTS = 2;
+
+/**
+ * After Gemini and then Groq both failed, one more Gemini call is made when at least this much of
+ * the deadline is left (FR2.6). At most three provider calls for one photo.
+ */
+const RETRY_MIN_LEFT_MS = 6000;
 
 // ---- log lines (NFR5.1): closed unions, so no user data can be added ----
 
@@ -148,7 +155,7 @@ async function callProvider(
 /**
  * The providers to try, in order: each usable provider once. With only one usable provider (the
  * other has no key) that provider is tried twice, so the answer is retried once (FR2.2). At most
- * two attempts either way.
+ * two attempts either way; the extra Gemini call of FR2.6 is added later, only with two providers.
  */
 function attemptPlan(providers: readonly LlmProvider[]): LlmProvider[] {
   const usable = providers.filter((provider) => provider.enabled);
@@ -187,8 +194,15 @@ async function analyze(
   let attempts = 0;
   let capped = false;
   let lastFailure: AnalyzeAttemptOutcome = 'timeout'; // nothing could start: the time was gone
+  let geminiFailed = false;
+  let groqFailed = false;
 
-  for (const provider of plan) {
+  // The extra Gemini call (FR2.6) joins the plan only once Gemini and Groq have both failed and
+  // enough time is left; it goes through the same budget and deadline as every other call.
+  const queue = [...plan];
+  let retryQueued = false;
+  for (let index = 0; index < queue.length; index += 1) {
+    const provider = queue[index];
     const limit = PROVIDER_LIMITS[provider.name];
     const left = deadline - deps.now();
     if (left < limit.minLeftMs) continue;
@@ -213,6 +227,22 @@ async function analyze(
     }
     lastFailure = attemptOutcome(failure);
     deps.log({ provider: provider.name, outcome: lastFailure, ms });
+
+    if (provider.name === 'gemini') geminiFailed = true;
+    else groqFailed = true;
+    if (
+      !retryQueued &&
+      geminiFailed &&
+      groqFailed &&
+      index === queue.length - 1 &&
+      deadline - deps.now() >= RETRY_MIN_LEFT_MS
+    ) {
+      const gemini = plan.find((candidate) => candidate.name === 'gemini');
+      if (gemini) {
+        queue.push(gemini);
+        retryQueued = true;
+      }
+    }
   }
 
   // 4. No valid answer: a friendly error, never an invented analysis (NFR4.1).

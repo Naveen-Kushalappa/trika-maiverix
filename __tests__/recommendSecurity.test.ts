@@ -224,3 +224,18 @@ test(
     assert.equal(/x-forwarded-for|x-real-ip/i.test(source), false);
   },
 );
+
+// FR3.1: explicit Vercel time limits, in seconds, as the Next.js route segment config
+test('both routes export maxDuration: 30 s for the photo analysis, 10 s for the recommendations (FR3.1)', () => {
+  assert.ok(/^export const maxDuration = 30;$/m.test(read('app/api/analyze/route.ts')));
+  assert.ok(/^export const maxDuration = 10;$/m.test(read('app/api/recommend/route.ts')));
+});
+
+// FR5.4, NFR4: the load test script holds no key name and reads no environment or env file
+test('the load test scripts name no key variable and read no environment (FR5.4, NFR4)', () => {
+  for (const file of ['scripts/loadTestCore.mjs', 'scripts/load-test.mjs']) {
+    assert.ok(existsSync(file), `${file} is missing`);
+    const source = read(file);
+    assert.equal(/GEMINI_API_KEY|GROQ_API_KEY|API_KEY|process\.env|\.env/.test(source), false, file);
+  }
+});

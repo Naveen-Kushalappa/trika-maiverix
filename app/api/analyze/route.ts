@@ -4,6 +4,9 @@
 import { ANALYZE_DEADLINE_MS, createAnalyzeDeps, handleAnalyze } from '@/lib/analyzeService';
 import { readPhoto } from '@/lib/analyzeUpload';
 
+// Vercel time limit in seconds: above the 18 s analysis deadline, so the route can still answer.
+export const maxDuration = 30;
+
 // One instance for the life of the process, so the daily analysis cap persists between calls.
 const deps = createAnalyzeDeps();
 

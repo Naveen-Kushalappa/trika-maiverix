@@ -20,8 +20,9 @@ export type EnvLike = Readonly<Record<string, string | undefined>>;
 const DEFAULT_GEMINI_MODEL = 'gemini-3.8-flash';
 const DEFAULT_GROQ_MODEL = 'qwen/qwen3.8-27b';
 const DEFAULT_MAX_OUTPUT_TOKENS = 600;
-const DEFAULT_DAILY_CALL_CAP = 300;
-const DEFAULT_ANALYZE_DAILY_CAP = 150;
+// Demo-sized: about 50 people at once must not hit the cap (counters are per server instance).
+const DEFAULT_DAILY_CALL_CAP = 1000;
+const DEFAULT_ANALYZE_DAILY_CAP = 400;
 
 function text(value: string | undefined): string | null {
   const trimmed = value?.trim();

@@ -28,11 +28,15 @@ import type {
 } from './llm/types.ts';
 
 /** The route's whole time budget, counted from the moment the handler starts (FR5.2). */
-export const DEADLINE_MS = 4500;
+export const DEADLINE_MS = 6500;
 
-/** Time limit of one call, and the least time that must be left to make it. */
+/**
+ * Time limit of one call, and the least time that must be left to make it. Gemini gets most of
+ * the deadline (5.8 s) because it is the provider that carries the load; Groq (about 10 requests
+ * a minute) is only the backup and gets what is left.
+ */
 const PROVIDER_LIMITS: Record<ProviderName, { maxMs: number; minLeftMs: number }> = {
-  gemini: { maxMs: 2500, minLeftMs: 1 },
+  gemini: { maxMs: 5800, minLeftMs: 1 },
   groq: { maxMs: 1500, minLeftMs: 500 },
 };
 

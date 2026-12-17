@@ -30,7 +30,8 @@ test('config: defaults for models, token cap, daily cap and kill switch', () => 
   assert.equal(config.geminiModel, 'gemini-3.8-flash');
   assert.equal(config.groqModel, 'qwen/qwen3.8-27b');
   assert.equal(config.maxOutputTokens, 600);
-  assert.equal(config.dailyCallCap, 300);
+  assert.equal(config.dailyCallCap, 1000); // demo-sized default (FR4.1)
+  assert.equal(config.analyzeDailyCap, 400); // demo-sized default (FR4.1)
   assert.equal(config.disabled, false);
 });
 
@@ -50,11 +51,11 @@ test('config: LLM_MAX_OUTPUT_TOKENS accepts 200 to 1200, otherwise the default 6
   }
 });
 
-test('config: LLM_ANALYZE_DAILY_CAP is a whole number from 1, otherwise the default 150 (NFR3.1)', () => {
-  assert.equal(readLlmConfig({}).analyzeDailyCap, 150);
+test('config: LLM_ANALYZE_DAILY_CAP is a whole number from 1, otherwise the default 400 (NFR3.1, FR4.1)', () => {
+  assert.equal(readLlmConfig({}).analyzeDailyCap, 400);
   for (const [value, expected] of [
     ['1', 1], ['150', 150], ['5000', 5000],
-    ['0', 150], ['-3', 150], ['2.5', 150], ['x', 150], ['', 150], [' ', 150],
+    ['0', 400], ['-3', 400], ['2.5', 400], ['x', 400], ['', 400], [' ', 400],
   ] as const) {
     assert.equal(readLlmConfig({ LLM_ANALYZE_DAILY_CAP: value }).analyzeDailyCap, expected, value);
   }
@@ -63,10 +64,11 @@ test('config: LLM_ANALYZE_DAILY_CAP is a whole number from 1, otherwise the defa
   assert.deepEqual([config.analyzeDailyCap, config.dailyCallCap, config.disabled], [7, 9, true]);
 });
 
-test('config: LLM_DAILY_CALL_CAP is a whole number from 1, otherwise the default 300', () => {
+test('config: LLM_DAILY_CALL_CAP is a whole number from 1, otherwise the default 1000 (FR4.1)', () => {
+  assert.equal(readLlmConfig({}).dailyCallCap, 1000);
   for (const [value, expected] of [
-    ['1', 1], ['50', 50], ['100000', 100000],
-    ['0', 300], ['-3', 300], ['1.5', 300], ['x', 300], ['', 300], [' ', 300],
+    ['1', 1], ['50', 50], ['300', 300], ['100000', 100000],
+    ['0', 1000], ['-3', 1000], ['1.5', 1000], ['x', 1000], ['', 1000], [' ', 1000],
   ] as const) {
     assert.equal(readLlmConfig({ LLM_DAILY_CALL_CAP: value }).dailyCallCap, expected, value);
   }

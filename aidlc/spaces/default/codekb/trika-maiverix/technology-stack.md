@@ -26,35 +26,38 @@
 | eslint + eslint-config-next | ^10 / 16.5.1 | Linting (core-web-vitals + typescript presets) |
 | @types/node, @types/react, @types/react-dom | ^20 / ^19 / ^19 | Types |
 
-`package.json` (re-read this run) lists exactly these: four runtime dependencies (`@mediapipe/tasks-vision`, `next`, `react`, `react-dom`) and the dev dependencies above.
+`package.json` lists exactly these: four runtime dependencies (`@mediapipe/tasks-vision`, `next`, `react`, `react-dom`) and the dev dependencies above.
 
-Not in `package.json`: zod, UI kit, icon library, state library, DOM/React test tooling (jsdom, Testing Library), any LLM SDK. `node_modules/zod` 4.6.7 exists only as a dev-only transitive dependency of `eslint-plugin-react-hooks` (`package-lock.json:3548`, `:6667-6671`); it is not a project dependency, so importing it would need `npm install zod`. SPEC §15 states a "zero new dependencies" posture; SPEC §8 asks for validation "with a schema library (e.g. zod / Pydantic)", so the two statements conflict for PLAN A1/A3 and the team has to decide.
+Not in `package.json`: zod, UI kit, icon library, state library, DOM/React test tooling (jsdom, Testing Library), any LLM SDK. `node_modules/zod` 4.6.7 exists only as a dev-only transitive dependency of `eslint-plugin-react-hooks`; it is not a project dependency. SPEC §15 states a "zero new dependencies" posture; SPEC §8 asks for validation "with a schema library (e.g. zod / Pydantic)", so the two statements conflict for PLAN A1/A3 and the team has to decide.
 
 ## LLM Providers (B4, delivered)
 
 - Gemini (primary) and Groq (fallback) through plain `fetch`, no SDK; adapters in `lib/llm/gemini.ts` and `lib/llm/groq.ts`.
 - Defaults in `lib/llm/config.ts`: Gemini model `gemini-3.8-flash`, Groq model `qwen/qwen3.8-27b`, both overridable by `GEMINI_MODEL` and `GROQ_MODEL`. Whether either default accepts image input is not established by the code; both adapters send text only.
-- Request settings fixed in the adapters: temperature 0.2; Gemini `thinkingLevel: 'low'` and `responseMimeType: 'application/json'` with optional `responseJsonSchema`; Groq `response_format: json_object`, `reasoning_effort: 'none'`.
+- Request settings fixed in the adapters: temperature 0.2; Gemini `thinkingLevel: 'low'` and `responseMimeType: 'application/json'`; Groq `response_format: json_object`, `reasoning_effort: 'none'`.
 - Limits: `maxOutputTokens` 600 by default (200 to 1200 accepted), 300 provider calls a day, kill switch `LLM_DISABLED=1`.
-- Vision provider choice and its data-retention terms remain an open decision (SPEC §16).
+
+## Browser Camera API
+
+`lib/cameraCapture.ts` uses `navigator.mediaDevices.getUserMedia`. The `openCamera` function currently requests `{ video: { facingMode: 'environment' }, audio: false }`, which locks the stream to the rear-facing camera on mobile devices. The browser-level camera-flip button is suppressed as a result. The fix requires changing or parameterising the `facingMode` constraint. No new dependency is needed — `getUserMedia` with `facingMode: 'user'` or no constraint achieves the front-camera or OS-choice outcome.
 
 ## Test Runtime and Scripts
 
-`node:test` + `node:assert/strict`. `npm test` calls `node --experimental-transform-types --test '__tests__/**/*.test.ts'` directly; `scripts/run-tests.mjs` is a wrapper that adds that flag only when the Node version still accepts it (newer Node strips types by default) and takes file paths, but no npm script uses it. `npm run validate:catalogue` runs `scripts/validateCatalogue.ts`. `npm run lint` is `eslint`. package.json has no `"type": "module"`, so Node warns about reparsing `.ts` as ES modules. Tests import `../lib/*.ts` directly. Pure `lib/` logic is testable; page behaviour is not without new tooling. Server modules are tested with injected fakes (provider, clock, timer, log) or a fake `FetchLike`, so no key or network is needed.
+`node:test` + `node:assert/strict`. `npm test` calls `node --experimental-transform-types --test '__tests__/**/*.test.ts'` directly. `npm run validate:catalogue` runs `scripts/validateCatalogue.ts`. `npm run lint` is `eslint`. Tests import `../lib/*.ts` directly. Pure `lib/` logic is testable; page behaviour is not without new tooling.
 
 ## Styling
 
-- Tailwind CSS 4.3.3 via `@import "tailwindcss"` in `app/globals.css`, with no config file; tokens in `@theme inline` (values in `component-inventory.md`, GlobalStyles). Dark mode follows `prefers-color-scheme`.
+- Tailwind CSS 4.3.3 via `@import "tailwindcss"` in `app/globals.css`, with no config file; tokens in `@theme inline`. Dark mode follows `prefers-color-scheme`.
 - Default Tailwind breakpoints (sm 640, md 768, lg 1024); only `sm:` and `lg:` are used.
 - Fonts: Plus Jakarta Sans (body) and Geist Mono through `next/font/google`.
-- Rules: Tailwind classes only; no CSS modules, styled-components, other UI libraries or inline `style` (runtime-only values excepted); shared colours go in `app/globals.css`. The written rule names black as the brand colour in README while the code and the project rule use the official teal palette.
+- Rules: Tailwind classes only; no CSS modules, styled-components, other UI libraries or inline `style` (runtime-only values excepted); shared colours go in `app/globals.css`.
 
 ## Images
 
 - `next/image` is used for local files (`/logo-navbar.png`, `/hero-face-sample.webp`) and for product photos in `app/_components/ProductImage.tsx`. The upload preview uses a plain `<img>` with an ESLint disable, because its source is an object URL.
-- **`next.config.ts` has no `images` block.** Local `public/` files need none. For a remote `src`, Next.js 16 requires the protocol, host and path to match `images.remotePatterns` (`node_modules/next/dist/docs/messages/next-image-unconfigured-host.md`). The 26 external product image URLs in `data/catalogue.json` span 13 distinct domains — `images.remotePatterns` entries are needed for all of them before `next/image` will serve them.
-- Current product images: `productImageSrc` in `lib/recommendations.ts` accepts only in-app paths (`/...`); all 26 `image_url` values in the catalogue are absolute `https://` URLs and are rejected, so `ProductImage` always shows the generic SVG drawing. This is the active bug (intent `261217-product-image-fix`).
-- Photo upload format: the page accepts `image/jpeg,image/png` up to 10 MB, `resizeImage` always outputs JPEG with the longest edge at most 1024 px at quality 0.92.
+- **`next.config.ts` has no `images` block.** For a remote `src`, Next.js 16 requires the protocol, host and path to match `images.remotePatterns`. The 26 external product image URLs in `data/catalogue.json` span 13 distinct domains — `images.remotePatterns` entries are needed for all of them before `next/image` will serve them.
+- Current product images: `productImageSrc` in `lib/recommendations.ts` accepts only in-app paths (`/...`); all 26 `image_url` values in the catalogue are absolute `https://` URLs and are rejected.
+- Photo upload format: the page accepts `image/jpeg,image/png` up to 10 MB; `resizeImage` always outputs JPEG with the longest edge at most 1024 px at quality 0.92.
 
 ## External Services (runtime)
 
@@ -63,7 +66,7 @@ Not in `package.json`: zod, UI kit, icon library, state library, DOM/React test 
 | MediaPipe WASM CDN | cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/wasm | FilesetResolver WASM (unpinned `@latest`) |
 | MediaPipe models | storage.googleapis.com/mediapipe-models/ | BlazeFace face detector and FaceLandmarker |
 | Google Fonts | fonts.gstatic.com | Fonts via `next/font/google` |
-| Gemini API | generativelanguage.googleapis.com | Server-side only, recommend sentences (analyze later) |
+| Gemini API | generativelanguage.googleapis.com | Server-side only, recommend sentences (and analyze since PR #13) |
 | Groq API | api.groq.com | Server-side only, fallback |
 | Product image CDNs (13 hosts) | scdn.speedsize.com, www.cetaphil.in, www.ceraveindia.com, images.ctfassets.net, www.laroche-posay.co.in, theordinary.com, plumgoodness.com, www.dotandkey.com, www.paulaschoice.in, www.cosrx.com, onemg.gumlet.io, images-static.nykaa.com, www.reequil.com | Product photos (not yet loading; blocked by IN_APP_PATH guard and missing remotePatterns) |
 
@@ -79,7 +82,7 @@ Not in `package.json`: zod, UI kit, icon library, state library, DOM/React test 
 | Turbopack rule | `*.css` through `@tailwindcss/turbopack` |
 | `images.remotePatterns` | **absent** — must be added for the 13 product image hosts |
 
-Next 16 caveat: `README.md` and `AGENTS.md` direct readers to `node_modules/next/dist/docs/` before writing Next.js code. A new server component that reads cookies, headers or other request-derived state must follow those `cacheComponents` rules; `sessionStorage` is client-only. Route handlers read their body inside the handler.
+Next 16 caveat: `README.md` and `AGENTS.md` direct readers to `node_modules/next/dist/docs/` before writing Next.js code. A new server component that reads cookies, headers or other request-derived state must follow those `cacheComponents` rules; `sessionStorage` is client-only.
 
 ## Data
 
@@ -87,7 +90,7 @@ Catalogue data is a static JSON file (`data/catalogue.json`); no database. Photo
 
 ## Environment and Secrets
 
-- `process.env` is read only in `lib/llm/config.ts` (pinned by `recommendSecurity.test.ts`). `.env.example` lists seven server-only names with empty values. `.env.local` is gitignored; its contents were not opened this run, and the earlier note that it carried `NEXT_PUBLIC_`-prefixed keys is unverified now.
+- `process.env` is read only in `lib/llm/config.ts` (pinned by `recommendSecurity.test.ts`). `.env.example` lists seven server-only names with empty values. `NEXT_PUBLIC_REPORT_SOURCE` is a new client-visible env variable read by `lib/reportRows.ts`; it controls whether the browser-only analysis path is used.
 - Server code can use Node's global `fetch`. The Next.js `server-only` package is not installed; the server-only boundary is a static test over import graphs.
 
 ## Deployment (planned)

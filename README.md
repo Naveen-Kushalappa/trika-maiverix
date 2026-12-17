@@ -19,6 +19,8 @@ Secrets (AI provider keys) go in `.env.local` (gitignored), read only in server 
 
 **AI providers.** `POST /api/recommend` asks Gemini first, then Groq, and falls back to template sentences, so it always answers. It reads seven variables, listed with empty values in `.env.example`: `GEMINI_API_KEY`, `GROQ_API_KEY`, `GEMINI_MODEL`, `GROQ_MODEL`, `LLM_MAX_OUTPUT_TOKENS`, `LLM_DAILY_CALL_CAP` and `LLM_DISABLED`. The keys are server-only: never prefix them with `NEXT_PUBLIC_`. The daily cap and cache live in server memory, so they are a best-effort guard, not a hard limit. Before the demo, check that the Google spend cap and the prepaid balance are set; `LLM_DISABLED=1` is the kill switch and makes every answer use the template sentences. The route logs no request data, but the host's own logs may record caller IP addresses.
 
+**Photo analysis.** `POST /api/analyze` sends the photo to Gemini first, then Groq (vision input), to be analysed; the app never stores the photo. It has its own daily cap, `LLM_ANALYZE_DAILY_CAP` (150 per UTC day, counted per provider call, held in server memory), separate from the recommendation cap, and `LLM_DISABLED=1` stops photo analysis too (the page then shows a friendly "try again later" message, since there is no template for a photo). The vision model names and Groq's image support are checked in the live check before the demo.
+
 ## Where things live
 
 | Path | What |

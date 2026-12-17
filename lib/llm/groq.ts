@@ -55,9 +55,22 @@ export function createGroqProvider(options: GroqOptions): LlmProvider {
         model: options.model,
         messages: [
           { role: 'system', content: request.system },
-          { role: 'user', content: request.user },
+          {
+            role: 'user',
+            // With a picture the content is a list of parts (OpenAI style, data URL); without
+            // one it stays the plain string B4 sends.
+            content: request.image
+              ? [
+                  { type: 'text', text: request.user },
+                  {
+                    type: 'image_url',
+                    image_url: { url: `data:${request.image.mimeType};base64,${request.image.base64}` },
+                  },
+                ]
+              : request.user,
+          },
         ],
-        temperature: 0.2,
+        temperature: request.temperature ?? 0.2,
         max_completion_tokens: request.maxOutputTokens,
         response_format: { type: 'json_object' },
         reasoning_effort: 'none',

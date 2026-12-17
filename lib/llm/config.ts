@@ -9,6 +9,8 @@ export interface LlmConfig {
   groqModel: string;
   maxOutputTokens: number;
   dailyCallCap: number;
+  /** Daily provider-call cap of the photo analysis (A3), separate from `dailyCallCap`. */
+  analyzeDailyCap: number;
   /** The kill switch: LLM_DISABLED set to exactly "1". */
   disabled: boolean;
 }
@@ -19,6 +21,7 @@ const DEFAULT_GEMINI_MODEL = 'gemini-3.8-flash';
 const DEFAULT_GROQ_MODEL = 'qwen/qwen3.8-27b';
 const DEFAULT_MAX_OUTPUT_TOKENS = 600;
 const DEFAULT_DAILY_CALL_CAP = 300;
+const DEFAULT_ANALYZE_DAILY_CAP = 150;
 
 function text(value: string | undefined): string | null {
   const trimmed = value?.trim();
@@ -33,6 +36,7 @@ function wholeNumber(value: string | undefined): number | null {
 export function readLlmConfig(env: EnvLike = process.env): LlmConfig {
   const tokens = wholeNumber(env.LLM_MAX_OUTPUT_TOKENS);
   const cap = wholeNumber(env.LLM_DAILY_CALL_CAP);
+  const analyzeCap = wholeNumber(env.LLM_ANALYZE_DAILY_CAP);
   return {
     geminiKey: text(env.GEMINI_API_KEY),
     groqKey: text(env.GROQ_API_KEY),
@@ -42,6 +46,8 @@ export function readLlmConfig(env: EnvLike = process.env): LlmConfig {
     maxOutputTokens:
       tokens !== null && tokens >= 200 && tokens <= 1200 ? tokens : DEFAULT_MAX_OUTPUT_TOKENS,
     dailyCallCap: cap !== null && cap >= 1 ? cap : DEFAULT_DAILY_CALL_CAP,
+    analyzeDailyCap:
+      analyzeCap !== null && analyzeCap >= 1 ? analyzeCap : DEFAULT_ANALYZE_DAILY_CAP,
     disabled: env.LLM_DISABLED === '1',
   };
 }

@@ -102,8 +102,13 @@ const CLAIM_PATTERN = new RegExp(
   'iu',
 );
 
+/** True when the text holds a medical-claim word as a whole word (also used by the A4 summary). */
+export function containsClaimWord(text: string): boolean {
+  return CLAIM_PATTERN.test(text);
+}
+
 /** A . ! or ? followed by whitespace or the end; a period between digits (0.3%) is not one. */
-function countEndings(text: string): number {
+export function countEndings(text: string): number {
   // An ending may be followed by a closing quote or bracket, as in: "(Gentle.) Light."
   return (text.match(/[.!?]+["'”’)\]]*(?=\s|$)/g) ?? []).length;
 }
@@ -162,7 +167,7 @@ export function checkSentence(
   if (countEndings(text) > MAX_SENTENCE_ENDINGS) return 'endings';
   if (!guardExplanation(product, text, catalogue).ok) return 'guard';
   if (namesOtherProduct(product, text, catalogue)) return 'other_product';
-  if (CLAIM_PATTERN.test(text)) return 'claim';
+  if (containsClaimWord(text)) return 'claim';
   return null;
 }
 

@@ -3,9 +3,9 @@
 import { useRef, useState, useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { resizeImage } from '@/lib/resizeImage';
-import { FACE_CHECK_MESSAGES, QUALITY_MESSAGES } from '@/lib/qualityMessages';
+import { FACE_CHECK_MESSAGES } from '@/lib/qualityMessages';
 import { isCameraSupported, openCamera, captureFrame, stopStream } from '@/lib/cameraCapture';
-import type { PhotoQualityReason } from '@/lib/qualityMessages';
+import { decideAnalyzeOutcome, type AnalyzeResponseInput } from '@/lib/analyzeOutcome';
 import { clearConsent, hasConsent } from '@/lib/consent';
 import ConsentGuard from '@/app/_components/ConsentGuard';
 import Loader from '@/app/_components/Loader';
@@ -15,7 +15,14 @@ import { CARD_CLASS, CARD_MAIN_CLASS } from '@/lib/site';
 
 const MAX_BYTES = 10 * 1024 * 1024;
 
+// The page gives up on /api/analyze after 22 s (the server's own deadline is 18 s).
+const ANALYZE_CLIENT_TIMEOUT_MS = 22000;
+
 type Status = 'idle' | 'preview' | 'submitting' | 'error' | 'camera';
+
+// Which action the error box offers: the general one resets to the preview, 'retake' asks for
+// another photo (the photo was unusable), 'retry' resends the same photo (the analysis failed).
+type ErrorKind = 'general' | 'retake' | 'retry';
 
 export default function UploadPage() {
   return (
@@ -35,6 +42,11 @@ function UploadContent() {
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [errorKind, setErrorKind] = useState<ErrorKind>('general');
+  // The resized photo and the landmarker result of the last attempt, kept so "Try again" can
+  // resend them without the face check and without asking for consent again.
+  const resizedRef = useRef<Blob | null>(null);
+  const skinAnalysisRef = useRef<unknown>(undefined);
   const [isCameraAvailable, setIsCameraAvailable] = useState(false);
 
   useEffect(() => {
@@ -82,6 +94,7 @@ function UploadContent() {
       setPreviewUrl(null);
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setError(null);
+      setErrorKind('general');
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setStatus('idle');
     }
@@ -95,10 +108,38 @@ function UploadContent() {
       return;
     }
     if (previewUrl) URL.revokeObjectURL(previewUrl);
+    resizedRef.current = null;
+    skinAnalysisRef.current = undefined;
     setFile(f);
     setPreviewUrl(URL.createObjectURL(f));
     setStatus('preview');
     setError(null);
+    setErrorKind('general');
+  }
+
+  // After an unusable photo: forget it and go back to the start.
+  function handleChooseAnother() {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    resizedRef.current = null;
+    skinAnalysisRef.current = undefined;
+    setFile(null);
+    setPreviewUrl(null);
+    setError(null);
+    setErrorKind('general');
+    setStatus('idle');
+  }
+
+  // After a failed analysis: resend the same resized photo (consent is still valid).
+  function handleRetry() {
+    const blob = resizedRef.current;
+    if (!blob) {
+      setError(null);
+      setErrorKind('general');
+      setStatus(file ? 'preview' : 'idle');
+      return;
+    }
+    if (!requireConsent()) return;
+    void sendPhoto(blob, skinAnalysisRef.current);
   }
 
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -155,6 +196,7 @@ function UploadContent() {
     if (!requireConsent()) return;
     setStatus('submitting');
     setError(null);
+    setErrorKind('general');
 
     // 1. Face check (lazy-loaded — avoids bundling MediaPipe until needed)
     try {
@@ -194,34 +236,64 @@ function UploadContent() {
       return;
     }
 
-    // 3. Upload + handle server-side quality check
+    // 3. Upload + handle the server's answer. Keep the resized photo so a failure can be retried.
+    resizedRef.current = blob;
+    skinAnalysisRef.current = skinAnalysis;
+    await sendPhoto(blob, skinAnalysis);
+  }
+
+  // Sends the resized photo to /api/analyze and acts on the decision of lib/analyzeOutcome.
+  async function sendPhoto(blob: Blob, skinAnalysis: unknown) {
+    setStatus('submitting');
+    setError(null);
+    setErrorKind('general');
+
+    const controller = new AbortController();
+    let timedOut = false;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, ANALYZE_CLIENT_TIMEOUT_MS);
+
+    let input: AnalyzeResponseInput;
     try {
       const form = new FormData();
       form.append('front', blob, 'front.jpg');
-      // Consent covers one analysis only: clear it as the request goes out.
-      clearConsent(sessionStorage);
-      const res = await fetch('/api/analyze', { method: 'POST', body: form });
-      if (!res.ok) throw new Error('server_error');
-      const data = await res.json();
-      sessionStorage.setItem('df_analysis', JSON.stringify(data));
-      if (skinAnalysis) {
-        sessionStorage.setItem('df_skin_analysis', JSON.stringify(skinAnalysis));
+      const res = await fetch('/api/analyze', { method: 'POST', body: form, signal: controller.signal });
+      try {
+        input = { kind: 'response', status: res.status, body: await res.json() };
+      } catch {
+        input = timedOut ? { kind: 'timeout' } : { kind: 'invalid_body' };
       }
-      if (!data.photo_quality?.usable) {
-        const reason = data.photo_quality?.reason as PhotoQualityReason | null;
-        setError(
-          reason && reason in QUALITY_MESSAGES
-            ? QUALITY_MESSAGES[reason]
-            : 'Your photo could not be used. Please try again with a clearer photo.'
-        );
+    } catch {
+      input = timedOut ? { kind: 'timeout' } : { kind: 'network' };
+    } finally {
+      clearTimeout(timer);
+    }
+
+    const decision = decideAnalyzeOutcome(input);
+    // Consent covers one analysis: it is cleared only once the server has answered about the photo.
+    if (decision.clearConsent) clearConsent(sessionStorage);
+
+    if (decision.action === 'report') {
+      try {
+        sessionStorage.setItem('df_analysis', JSON.stringify(decision.store));
+        if (skinAnalysis) {
+          sessionStorage.setItem('df_skin_analysis', JSON.stringify(skinAnalysis));
+        }
+      } catch {
+        setError('Could not save your result in this browser. Please try again.');
+        setErrorKind('general');
         setStatus('error');
         return;
       }
       router.push('/report');
-    } catch {
-      setError('Something went wrong. Check your connection and try again.');
-      setStatus('error');
+      return;
     }
+
+    setError(decision.message);
+    setErrorKind(decision.action === 'retake' ? 'retake' : 'retry');
+    setStatus('error');
   }
 
   const isSubmitting = status === 'submitting';
@@ -348,20 +420,40 @@ function UploadContent() {
             className="rounded-xl bg-accent-soft border border-accent/40 px-4 py-3 space-y-1"
           >
             <p className="text-sm text-accent">{error}</p>
-            <button
-              type="button"
-              onClick={() => { setError(null); setStatus(file ? 'preview' : 'idle'); }}
-              className="text-xs font-medium text-accent underline"
-            >
-              Try again
-            </button>
+            {errorKind === 'retake' ? (
+              <button
+                type="button"
+                onClick={handleChooseAnother}
+                data-testid="btn-choose-another"
+                className="text-xs font-medium text-accent underline"
+              >
+                Choose another photo
+              </button>
+            ) : errorKind === 'retry' ? (
+              <button
+                type="button"
+                onClick={handleRetry}
+                data-testid="btn-retry-analysis"
+                className="text-xs font-medium text-accent underline"
+              >
+                Try again
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => { setError(null); setStatus(file ? 'preview' : 'idle'); }}
+                className="text-xs font-medium text-accent underline"
+              >
+                Try again
+              </button>
+            )}
           </div>
         )}
 
         <button
           type="button"
           onClick={handleSubmit}
-          disabled={!file || isSubmitting}
+          disabled={!file || isSubmitting || errorKind === 'retake'}
           data-testid="btn-submit"
           className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-brand text-brand-foreground text-sm font-semibold shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-dark hover:shadow-md disabled:translate-y-0 disabled:opacity-40 disabled:shadow-none disabled:cursor-not-allowed"
         >

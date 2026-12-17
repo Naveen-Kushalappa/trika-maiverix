@@ -74,7 +74,9 @@ export type FakeBehaviour =
   | { text: string }
   | { fail: ProviderErrorKind }
   | { hang: true }
-  | { throws: string };
+  | { throws: string }
+  /** One behaviour per call, in order; the last one repeats (used by the analysis tests). */
+  | { sequence: FakeBehaviour[] };
 
 export interface FakeProvider extends LlmProvider {
   calls: ProviderRequest[];
@@ -94,19 +96,25 @@ export function fakeProvider(
     async generateJson(request): Promise<ProviderResult> {
       calls.push(request);
       if (options.cost && options.advance) options.advance(options.cost);
-      if ('hang' in behaviour) return new Promise<ProviderResult>(() => {});
-      if ('throws' in behaviour) throw new Error(behaviour.throws);
-      if ('fail' in behaviour) return { ok: false, kind: behaviour.fail };
-      if ('text' in behaviour) return { ok: true, text: behaviour.text };
-      if ('writer' in behaviour) {
+      let current: FakeBehaviour = behaviour;
+      if ('sequence' in behaviour) {
+        current = behaviour.sequence[Math.min(calls.length, behaviour.sequence.length) - 1];
+      }
+      if ('hang' in current) return new Promise<ProviderResult>(() => {});
+      if ('throws' in current) throw new Error(current.throws);
+      if ('fail' in current) return { ok: false, kind: current.fail };
+      if ('text' in current) return { ok: true, text: current.text };
+      if ('writer' in current) {
+        const write = current.writer;
         const line = /^Products: (.*)$/m.exec(request.user)?.[1] ?? '[]';
         const ids = (JSON.parse(line) as { id: string }[]).map((p) => p.id);
         return {
           ok: true,
-          text: JSON.stringify({ why: Object.fromEntries(ids.map((id) => [id, behaviour.writer(id)])) }),
+          text: JSON.stringify({ why: Object.fromEntries(ids.map((id) => [id, write(id)])) }),
         };
       }
-      return { ok: true, text: JSON.stringify({ why: behaviour.answer }) };
+      if ('answer' in current) return { ok: true, text: JSON.stringify({ why: current.answer }) };
+      throw new Error('a sequence cannot contain another sequence');
     },
   };
 }

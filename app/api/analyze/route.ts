@@ -1,34 +1,21 @@
-// ponytail: stub — replace with real vision AI call when provider is confirmed (spec open decision #2)
-import type { NextRequest } from 'next/server';
+// POST /api/analyze (SPEC.md §8). A thin wrapper: all the logic is in lib/analyzeService.ts and
+// lib/analyzeUpload.ts. Server only; the provider keys are read in lib/llm/config.ts and nowhere else.
 
-const HAPPY_ANALYSIS = {
-  photo_quality: { usable: true, reason: null },
-  skin_type: 'combination',
-  concerns: [
-    { type: 'acne', severity: 'mild', zones: ['chin', 'forehead'] },
-    { type: 'dark_spots', severity: 'moderate', zones: ['left_cheek', 'right_cheek'] },
-  ],
-  sensitivity_flags: ['redness'],
-  referral_flag: false,
-  confidence: 'medium',
-  summary:
-    'Your skin is combination type with mild acne on the chin and forehead, and moderate dark spots on the cheeks. The slight redness suggests some sensitivity to watch for.',
-};
+import { ANALYZE_DEADLINE_MS, createAnalyzeDeps, handleAnalyze } from '@/lib/analyzeService';
+import { readPhoto } from '@/lib/analyzeUpload';
 
-const QUALITY_FAIL = {
-  photo_quality: { usable: false, reason: 'too_dark' },
-  skin_type: null,
-  concerns: [],
-  sensitivity_flags: [],
-  referral_flag: false,
-  confidence: 'low',
-  summary: null,
-};
+// One instance for the life of the process, so the daily analysis cap persists between calls.
+const deps = createAnalyzeDeps();
 
-export async function POST(req: NextRequest) {
-  // ?fail=quality triggers the error case — for dev/QA testing only
-  const fail = req.nextUrl.searchParams.get('fail');
-  const data = fail === 'quality' ? QUALITY_FAIL : HAPPY_ANALYSIS;
-  await new Promise((r) => setTimeout(r, 800)); // simulate processing
-  return Response.json(data);
+export async function POST(request: Request) {
+  const startedAt = Date.now(); // the 18 s deadline counts from here (NFR1.1)
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ANALYZE_DEADLINE_MS);
+  try {
+    const photo = await readPhoto(request, { signal: controller.signal });
+    const result = await handleAnalyze({ photo, startedAt }, deps);
+    return Response.json(result.body, { status: result.status });
+  } finally {
+    clearTimeout(timer);
+  }
 }

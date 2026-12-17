@@ -62,12 +62,23 @@ export function createGeminiProvider(options: GeminiOptions): LlmProvider {
       if (apiKey === null) return { ok: false, kind: 'no_key' };
       const body = {
         systemInstruction: { parts: [{ text: request.system }] },
-        contents: [{ role: 'user', parts: [{ text: request.user }] }],
+        // The picture, when there is one, goes first as an inlineData part (REST field names).
+        contents: [
+          {
+            role: 'user',
+            parts: [
+              ...(request.image
+                ? [{ inlineData: { mimeType: request.image.mimeType, data: request.image.base64 } }]
+                : []),
+              { text: request.user },
+            ],
+          },
+        ],
         generationConfig: {
           responseMimeType: 'application/json',
           ...(request.jsonSchema ? { responseJsonSchema: request.jsonSchema } : {}),
           maxOutputTokens: request.maxOutputTokens,
-          temperature: 0.2,
+          temperature: request.temperature ?? 0.2,
           // Lowest reasoning setting; Google does not promise it is fully off (NFR5.3).
           thinkingConfig: { thinkingLevel: 'low' },
         },

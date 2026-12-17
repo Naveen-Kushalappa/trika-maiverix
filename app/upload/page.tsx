@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState, useEffect } from 'react';
+import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 import { resizeImage } from '@/lib/resizeImage';
 import { FACE_CHECK_MESSAGES } from '@/lib/qualityMessages';
@@ -35,9 +36,10 @@ function fileToDataUrl(f: File): Promise<string> {
   });
 }
 
-// Which action the error box offers: the general one resets to the preview, 'retake' asks for
-// another photo (the photo was unusable), 'retry' resends the same photo (the analysis failed).
-type ErrorKind = 'general' | 'retake' | 'retry';
+// Which action the amber box offers: the general one resets to the preview, 'retake' asks for
+// another photo (the photo was unusable), 'retry' resends the same photo (the analysis failed),
+// 'warning' opens the report that is already stored or asks for another photo (a filtered photo, US-3 AC3).
+type ErrorKind = 'general' | 'retake' | 'retry' | 'warning';
 
 export default function UploadPage() {
   return (
@@ -63,6 +65,7 @@ function UploadContent() {
   const resizedRef = useRef<Blob | null>(null);
   const skinAnalysisRef = useRef<unknown>(undefined);
   const [isCameraAvailable, setIsCameraAvailable] = useState(false);
+  const [facingMode, setFacingMode] = useState<'user' | 'environment'>('environment');
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -132,7 +135,7 @@ function UploadContent() {
     setErrorKind('general');
   }
 
-  // After an unusable photo: forget it and go back to the start.
+  // After an unusable or filtered photo: forget it and go back to the start.
   function handleChooseAnother() {
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     resizedRef.current = null;
@@ -165,12 +168,20 @@ function UploadContent() {
 
   async function handleOpenCamera() {
     if (!requireConsent()) return;
+    // Opening the camera replaces any photo chosen before, so a cancelled or failed
+    // camera can never bring the earlier photo back.
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    resizedRef.current = null;
+    skinAnalysisRef.current = undefined;
+    setFile(null);
+    setPreviewUrl(null);
+    setErrorKind('general');
     try {
       // The <video> only mounts in 'camera' status, so render it before attaching the stream.
       setError(null);
       setStatus('camera');
       await new Promise(requestAnimationFrame);
-      streamRef.current = await openCamera(videoRef.current!);
+      streamRef.current = await openCamera(videoRef.current!, facingMode);
     } catch (e) {
       console.error('openCamera failed', e);
       stopStream(streamRef.current);
@@ -204,6 +215,24 @@ function UploadContent() {
     stopStream(streamRef.current);
     streamRef.current = null;
     setStatus('idle');
+  }
+
+  async function handleFlipCamera() {
+    stopStream(streamRef.current);
+    streamRef.current = null;
+    const nextMode: 'user' | 'environment' = facingMode === 'environment' ? 'user' : 'environment';
+    setFacingMode(nextMode);
+    try {
+      streamRef.current = await openCamera(videoRef.current!, nextMode);
+    } catch (e) {
+      const name = e instanceof DOMException ? e.name : '';
+      if (name === 'NotFoundError' || name === 'NotAllowedError') {
+        console.warn('handleFlipCamera: camera not available, reverting to environment', e);
+        setFacingMode('environment');
+      } else {
+        console.error('handleFlipCamera failed', e);
+      }
+    }
   }
 
   async function handleSubmit() {
@@ -352,6 +381,13 @@ function UploadContent() {
         setStatus('error');
         return;
       }
+      if (decision.warning !== null) {
+        // The result is saved; the person reads the warning and then opens the report.
+        setError(decision.warning);
+        setErrorKind('warning');
+        setStatus('preview');
+        return;
+      }
       router.push('/report');
       return;
     }
@@ -366,6 +402,15 @@ function UploadContent() {
   return (
     <main className={CARD_MAIN_CLASS}>
       <div className={CARD_CLASS}>
+        {/* Hidden while analysing: the answer would open the report after the person had left. */}
+        <Link
+          href="/consent"
+          data-testid="link-back"
+          className={`text-sm text-muted hover:text-brand ${isSubmitting ? 'invisible' : ''}`}
+        >
+          ← Back
+        </Link>
+
         <h1 className="text-2xl font-semibold tracking-tight">Upload your photo</h1>
 
         {status === 'camera' ? (
@@ -387,6 +432,14 @@ function UploadContent() {
                 className="flex-1 h-12 rounded-lg bg-brand text-brand-foreground text-sm font-semibold shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-dark hover:shadow-md"
               >
                 Take Photo
+              </button>
+              <button
+                type="button"
+                onClick={handleFlipCamera}
+                data-testid="btn-flip-camera"
+                className="flex-1 h-12 rounded-lg border border-sage/50 bg-surface text-brand hover:bg-brand-soft text-sm font-medium transition-colors"
+              >
+                Flip camera
               </button>
               <button
                 type="button"
@@ -478,7 +531,7 @@ function UploadContent() {
           aria-label="Choose a photo"
         />
 
-        {/* Inline error + retry */}
+        {/* Inline error or filter warning, with its action */}
         {error && (
           <div
             role="alert"
@@ -503,6 +556,25 @@ function UploadContent() {
               >
                 Try again
               </button>
+            ) : errorKind === 'warning' ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => router.push('/report')}
+                  data-testid="btn-continue-report"
+                  className="mt-2 h-12 w-full rounded-lg bg-brand text-brand-foreground text-sm font-semibold shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-dark hover:shadow-md"
+                >
+                  Continue to report
+                </button>
+                <button
+                  type="button"
+                  onClick={handleChooseAnother}
+                  data-testid="btn-choose-another"
+                  className="min-h-11 w-full text-xs font-medium text-accent underline"
+                >
+                  Choose another photo
+                </button>
+              </>
             ) : (
               <button
                 type="button"
@@ -518,7 +590,7 @@ function UploadContent() {
         <button
           type="button"
           onClick={handleSubmit}
-          disabled={!file || isSubmitting || errorKind === 'retake'}
+          disabled={!file || isSubmitting || errorKind === 'retake' || errorKind === 'warning'}
           data-testid="btn-submit"
           className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-brand text-brand-foreground text-sm font-semibold shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-dark hover:shadow-md disabled:translate-y-0 disabled:opacity-40 disabled:shadow-none disabled:cursor-not-allowed"
         >

@@ -56,7 +56,7 @@ test('copyrightLine gives the exact line (FR3.1)', () => {
 });
 
 test('disclaimer text is the cosmetic-guidance line (FR3.2)', () => {
-  assert.equal(DISCLAIMER, 'DailyFace gives cosmetic guidance, not a medical diagnosis.');
+  assert.equal(DISCLAIMER, 'Daily Face only gives cosmetic guidance, not medical diagnosis.');
 });
 
 test('app name is DailyFace and description is not the starter text (FR5.1)', () => {

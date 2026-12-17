@@ -61,7 +61,7 @@ As a user, I want to know how my photo is used before I upload it.
 As a user, I want clear guidance so my photo gives a good result.
 - AC1: Guidance shows: face the light (window/daylight), no filters, no makeup, hair off face, face centred.
 - AC2: User can capture via camera or upload a file (JPEG/PNG, max 10 MB).
-- AC3: Front photo required; left and right side photos optional.
+- AC3: Front photo required; left and right side photos optional. *Side photos are not part of this release; only the front photo is taken.*
 - AC4: Images are resized client-side to max 1024 px on the long edge before upload.
 
 ### US-3 Photo quality check
@@ -79,7 +79,7 @@ As the system, I need the analysis to return structured data so the report and r
 ### US-5 Skin report
 As a user, I want to understand my skin in plain language.
 - AC1: Shows skin type, each concern with severity (mild / moderate / severe), and the face zones affected.
-- AC2: A face diagram (or the user's photo with a landmark overlay) colours each affected zone by severity.
+- AC2: A face diagram (or the user's photo with a landmark overlay) colours each affected zone by severity. *Deferred, not built in this release: the affected zones are listed as text beside each severity pill (see section 16).*
 - AC3: A 2–4 sentence plain-language summary written by the LLM from the structured result only.
 - AC4: If any concern is `severe`, or `referral_flag` is true, a visible banner says: "Some signs may need a professional opinion. Please consider seeing a dermatologist."
 - AC5: A disclaimer is always visible: "Daily Face only gives cosmetic guidance, not medical diagnosis."
@@ -295,23 +295,12 @@ Record where AI drove and where Maverix decided. One line per decision.
 | Code (browser-only mode) | With `NEXT_PUBLIC_REPORT_SOURCE=browser` the upload page skips `/api/analyze` and stores an analysis built from the MediaPipe result in the section 8 shape (`lib/browserAnalysis.ts`: pores to `enlarged_pores`, redness to the `redness` flag, severe acne to `referral_flag`, no summary); the vision model runs only when that result is missing or unusable | Owner asked for it to save AI usage; the existing flag is reused, section 8 is unchanged, and no model judges photo quality in this mode (only the no-face and two-face checks run); done as a plain commit without AI-DLC | The vision call is the main cost; the browser analysis is lower quality but free |
 | Code (product links) | A "Where to buy" link on each product card to a Google search built in the browser from brand + name + "buy" by `lib/productLinks.ts`, opening in a new tab with `noopener noreferrer` and no user data | A plain search link, not a retailer or affiliate integration (a SPEC non-goal); the word "buy" added to bias results towards shops; the recommend response is unchanged | Users want to see where to buy a product right after clicking on it |
 | Code (demo load readiness) | More time for Gemini on `/api/recommend` (5.8 s of a 6.5 s deadline, Groq stays the backup; the owner accepted a recommendation window up to 6.5 s, a deliberate step over the SPEC section 7 target of under 5 s, for the demo); one extra Gemini attempt on `/api/analyze` when Gemini and Groq both failed and at least 6 s remain (at most three provider calls per photo); the browser-side MediaPipe analysis as the last backup when the photo analysis fails (non-photo errors only); explicit Vercel `maxDuration` on both routes; demo-sized default daily caps (1,000 recommend, 400 analyze); `scripts/load-test.mjs` for 50 concurrent users | Groq (about 10 requests a minute) is never relied on for load; the counters are per server instance and the Google spend cap is the hard backstop | About 50 people use the demo at once and a provider failure must degrade, not error |
+| Spec update (section 16, US-2 AC3, US-5 AC2 and AC4) | The report banner now follows US-5 AC4 (any `severe` concern or `referral_flag`); open decisions closed; the zone diagram and side photos are recorded as deferred | The owner chose the differentiator (brand-neutral, ingredient-based recommendations across many shops); a diagram and side photos are not built for this release, so the spec now says so instead of promising them; the banner was fixed in code to match the spec | A judge should find the spec and the build saying the same thing; section 16 was duplicated and had a broken table fragment, now removed |
 
 ## 16. Open decisions
 
-- [x] Tech stack (section 7) — Next.js 16 / TypeScript / Tailwind v4
-- [x] Which vision AI provider/model — Gemini first, Groq as fallback (paid Gemini account); Groq's data-retention terms and image support are confirmed in the live check before Groq sees a photo
-- [ ] Face diagram vs overlay on the user's own photo for the report
-- [ ] Our one differentiator vs existing skin-analysis apps (pin down after a 1-hour competitor scan)
-- [ ] Who presents which part on Friday
-| Requirements | | | |
-| Design | | | |
-| Code | | | |
-| Tests | | | |
-
-## 16. Open decisions
-
-- [ ] Tech stack (section 7)
-- [ ] Which vision AI provider/model, and confirm its data-retention terms
-- [ ] Face diagram vs overlay on the user's own photo for the report
-- [ ] Our one differentiator vs existing skin-analysis apps (pin down after a 1-hour competitor scan)
-- [ ] Who presents which part on Friday
+- [x] Tech stack (section 7): Next.js 16 / TypeScript / Tailwind v4
+- [x] Which vision AI provider/model: Gemini first, Groq as fallback (paid Gemini account). Groq allows only about 10 requests a minute, so it is a backup and never carries load. If both fail on the photo, the on-device MediaPipe analysis takes over. Groq's data-retention terms and image support are confirmed in the live check before Groq sees a photo.
+- [x] Face diagram vs overlay on the user's own photo for the report: **neither in this build.** The report lists the affected zones as text beside each severity pill (US-5 AC1); the coloured zone diagram of US-5 AC2 is deferred.
+- [x] Our one differentiator vs existing skin-analysis apps (decided by the owner on 17 Dec): **brand-neutral, ingredient-based recommendations.** Products are chosen from the whole catalogue by ingredients and the user's concerns and allergies only, never by brand, and the user can look each product up across many shops (a search link, not one retailer) instead of being tied to a single site.
+- [ ] Who presents which part on Friday: to be filled in by the team before the demo.

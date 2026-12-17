@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { CARD_CLASS, CARD_MAIN_CLASS } from '@/lib/site';
 import { buildSkinRows, readReportSource, reportConcerns } from '@/lib/reportRows';
 import { SKIN_TYPES, type SkinType } from '@/lib/catalogue';
+import { needsDermatologistBanner } from '@/lib/recommendations';
 import {
   ALLERGENS,
   EDITS_KEY,
@@ -174,8 +175,9 @@ export default function ReportPage() {
           </div>
         )}
 
-        {/* Referral banner */}
-        {analysis?.referral_flag && (
+        {/* Referral banner: any severe concern or the referral flag (US-5 AC4). It reads the analysis
+            as found, never the user's edited copy, so removing a concern cannot hide it. */}
+        {analysis && needsDermatologistBanner(analysis) && (
           <div className="rounded-xl bg-accent-soft border border-accent/40 px-4 py-3 text-sm text-accent">
             Some signs may need a professional opinion. Please consider seeing a dermatologist.
           </div>

@@ -25,6 +25,10 @@ if (typeof window !== 'undefined' && !(window as { __mpInfoFiltered?: boolean })
   };
 }
 
+// The engine files come from the CDN, so the version in the address must be the installed one
+// (package-lock pins 1.4.0). A moving `@latest` could change the engine under a running demo.
+const MEDIAPIPE_WASM_URL = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/wasm';
+
 // ponytail: singleton detectors — one per model, reinstantiate if multi-user SSR ever needed
 let detector: FaceDetectorType | null = null;
 let landmarker: FaceLandmarkerType | null = null;
@@ -32,9 +36,7 @@ let landmarker: FaceLandmarkerType | null = null;
 async function getDetector(): Promise<FaceDetectorType> {
   if (detector) return detector;
   const { FaceDetector, FilesetResolver } = await import('@mediapipe/tasks-vision');
-  const vision = await FilesetResolver.forVisionTasks(
-    'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/wasm'
-  );
+  const vision = await FilesetResolver.forVisionTasks(MEDIAPIPE_WASM_URL);
   detector = await FaceDetector.createFromOptions(vision, {
     baseOptions: {
       modelAssetPath:
@@ -48,9 +50,7 @@ async function getDetector(): Promise<FaceDetectorType> {
 async function getLandmarker(): Promise<FaceLandmarkerType> {
   if (landmarker) return landmarker;
   const { FaceLandmarker, FilesetResolver } = await import('@mediapipe/tasks-vision');
-  const vision = await FilesetResolver.forVisionTasks(
-    'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/wasm'
-  );
+  const vision = await FilesetResolver.forVisionTasks(MEDIAPIPE_WASM_URL);
   landmarker = await FaceLandmarker.createFromOptions(vision, {
     baseOptions: {
       modelAssetPath:

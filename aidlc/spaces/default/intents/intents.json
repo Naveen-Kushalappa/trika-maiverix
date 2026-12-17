@@ -100,7 +100,7 @@
     "slug": "report-color-fix",
     "dirName": "261217-report-color-fix",
     "scope": "bugfix",
-    "status": "in-flight",
+    "status": "complete",
     "request": "ff0527d2"
   },
   {
@@ -140,7 +140,7 @@
     "slug": "browser-only-mode",
     "dirName": "261217-browser-only-mode",
     "scope": "express",
-    "status": "in-flight",
+    "status": "complete",
     "request": "31c5333d"
   },
   {

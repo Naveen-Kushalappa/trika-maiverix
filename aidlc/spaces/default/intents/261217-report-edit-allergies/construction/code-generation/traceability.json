@@ -1,0 +1,22 @@
+{
+  "stage": "code-generation",
+  "upstream_ids": ["FR1.1", "FR1.2", "FR1.3", "FR1.4", "FR1.5", "FR1.6", "FR2.1", "FR2.2", "FR3.1", "FR3.2", "FR3.3", "FR4.1", "NFR1", "NFR2", "NFR3", "NFR4"],
+  "coverage": [
+    { "id": "FR1.1", "status": "OK", "target": "app/report/page.tsx" },
+    { "id": "FR1.2", "status": "OK", "target": "app/report/page.tsx" },
+    { "id": "FR1.3", "status": "OK", "target": "app/report/page.tsx" },
+    { "id": "FR1.4", "status": "OK", "target": "lib/userEdits.ts" },
+    { "id": "FR1.5", "status": "OK", "target": "app/report/page.tsx" },
+    { "id": "FR1.6", "status": "OK", "target": "app/report/page.tsx" },
+    { "id": "FR2.1", "status": "OK", "target": "lib/userEdits.ts" },
+    { "id": "FR2.2", "status": "OK", "target": "app/recommendations/page.tsx" },
+    { "id": "FR3.1", "status": "OK", "target": "lib/recommendInput.ts" },
+    { "id": "FR3.2", "status": "OK", "target": "lib/recommend.ts" },
+    { "id": "FR3.3", "status": "OK", "target": "lib/recommendService.ts" },
+    { "id": "FR4.1", "status": "OK", "target": "lib/userEdits.ts" },
+    { "id": "NFR1", "status": "OK", "target": "__tests__/recommendInput.test.ts" },
+    { "id": "NFR2", "status": "OK", "target": "app/report/page.tsx" },
+    { "id": "NFR3", "status": "OK", "target": "app/report/page.tsx" },
+    { "id": "NFR4", "status": "OK", "target": "__tests__/userEdits.test.ts" }
+  ]
+}

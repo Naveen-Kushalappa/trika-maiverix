@@ -4,6 +4,16 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { CARD_CLASS, CARD_MAIN_CLASS } from '@/lib/site';
 import { buildSkinRows, readReportSource } from '@/lib/reportRows';
+import { SKIN_TYPES, type SkinType } from '@/lib/catalogue';
+import {
+  ALLERGENS,
+  EDITS_KEY,
+  applyEdits,
+  hasEdits,
+  readEdits,
+  type AllergenId,
+  type UserEdits,
+} from '@/lib/userEdits';
 
 type Concern = { type: string; severity: 'mild' | 'moderate' | 'severe'; zones: string[] };
 
@@ -52,6 +62,9 @@ function zoneLabel(zones: string[]): string {
 export default function ReportPage() {
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [skinAnalysis, setSkinAnalysis] = useState<SkinAnalysis | null>(null);
+  // What the user changed (skin type, wrong concerns, allergies); saved for the recommendations page.
+  const [edits, setEdits] = useState<UserEdits>({ removed_concerns: [], allergies: [] });
+  const [draft, setDraft] = useState<UserEdits | null>(null); // non-null while the edit panel is open
 
   useEffect(() => {
     const raw = sessionStorage.getItem('df_analysis');
@@ -67,10 +80,30 @@ export default function ReportPage() {
     if (raw) setSkinAnalysis(JSON.parse(raw));
   }, []);
 
-  const otherConcerns = (analysis?.concerns ?? []).filter((c) => !ROWED_TYPES.includes(c.type));
-  const skinRows = buildSkinRows(analysis ? analysis.concerns : null, skinAnalysis, REPORT_SOURCE);
+  useEffect(() => {
+    // Read after mount for the same reason as df_analysis above.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setEdits(readEdits(sessionStorage.getItem(EDITS_KEY)));
+  }, []);
+
+  function saveEdits(next: UserEdits) {
+    setEdits(next);
+    setDraft(null);
+    try {
+      if (hasEdits(next)) sessionStorage.setItem(EDITS_KEY, JSON.stringify(next));
+      else sessionStorage.removeItem(EDITS_KEY);
+    } catch {
+      // The edits still show on this page; they just will not reach the next one.
+    }
+  }
+
+  // The report shows the analysis with the user's edits applied (the same view the products use).
+  const shown = analysis ? applyEdits(analysis, edits) : null;
+  const otherConcerns = (shown?.concerns ?? []).filter((c) => !ROWED_TYPES.includes(c.type));
+  const skinRows = buildSkinRows(shown ? shown.concerns : null, skinAnalysis, REPORT_SOURCE);
   // The headline (skin type, confidence) follows the same order as the rows.
-  const headline = REPORT_SOURCE === 'browser' && skinAnalysis ? skinAnalysis : (analysis ?? skinAnalysis);
+  const headline = REPORT_SOURCE === 'browser' && skinAnalysis ? skinAnalysis : (shown ?? skinAnalysis);
+  const skinTypeEdited = edits.skin_type !== undefined && !(REPORT_SOURCE === 'browser' && skinAnalysis);
 
   // The AI result is the report. The browser-side face analysis is only a fallback for when
   // there is no AI result, so the two can never disagree on screen.
@@ -105,8 +138,188 @@ export default function ReportPage() {
         {/* Skin type */}
         <section className="rounded-xl border border-surface-border bg-surface px-5 py-4 space-y-1 shadow-sm">
           <p className="text-xs font-medium text-muted uppercase tracking-wide">Skin type</p>
-          <p className="text-xl font-semibold capitalize">{headline?.skin_type}</p>
+          <p className="text-xl font-semibold capitalize" data-testid="skin-type">
+            {headline?.skin_type}
+            {skinTypeEdited && (
+              <span className="ml-2 text-xs font-normal normal-case text-muted">(edited by you)</span>
+            )}
+          </p>
+          {analysis && (
+            <p className="text-xs text-muted">
+              One photo can be misleading, for example after sweating or washing your face.
+            </p>
+          )}
         </section>
+
+        {/* Edit and allergies: only with an AI result, because products are matched from it. */}
+        {analysis && draft === null && (
+          <section className="space-y-3" data-testid="your-details">
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-xs font-medium text-muted uppercase tracking-wide">Your details</p>
+              <button
+                type="button"
+                data-testid="edit-button"
+                onClick={() =>
+                  setDraft({
+                    ...edits,
+                    removed_concerns: [...edits.removed_concerns],
+                    allergies: [...edits.allergies],
+                  })
+                }
+                className="min-h-11 rounded-full border border-sage/50 px-4 text-sm font-medium text-brand hover:bg-brand-soft"
+              >
+                Edit details and allergies
+              </button>
+            </div>
+            {edits.allergies.length > 0 ? (
+              <div className="flex flex-wrap gap-2" data-testid="allergy-pills">
+                {edits.allergies.map((id) => (
+                  <span key={id} className="rounded-full bg-accent-soft px-2 py-1 text-xs text-accent">
+                    No {ALLERGENS.find((a) => a.id === id)?.label}
+                  </span>
+                ))}
+              </div>
+            ) : (
+              <p className="text-xs text-muted">No allergies flagged. Products are not filtered for allergies yet.</p>
+            )}
+            {edits.removed_concerns.length > 0 && (
+              <p className="text-xs text-muted">
+                Removed by you: {edits.removed_concerns.map((c) => c.replace(/_/g, ' ')).join(', ')}
+              </p>
+            )}
+          </section>
+        )}
+
+        {analysis && draft !== null && (
+          <section
+            className="space-y-5 rounded-xl border border-surface-border bg-surface px-5 py-4 shadow-sm"
+            data-testid="edit-panel"
+          >
+            <fieldset className="space-y-2">
+              <legend className="text-xs font-medium text-muted uppercase tracking-wide">Skin type</legend>
+              <div className="flex flex-wrap gap-2">
+                {(SKIN_TYPES as readonly SkinType[]).map((t) => {
+                  const active = (draft.skin_type ?? analysis.skin_type) === t;
+                  return (
+                    <button
+                      key={t}
+                      type="button"
+                      aria-pressed={active}
+                      data-testid={`skin-type-${t}`}
+                      onClick={() => setDraft((d) => d && { ...d, skin_type: t })}
+                      className={`min-h-11 rounded-full border px-4 text-sm capitalize ${
+                        active
+                          ? 'border-brand bg-brand text-brand-foreground'
+                          : 'border-sage/50 text-brand hover:bg-brand-soft'
+                      }`}
+                    >
+                      {t}
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="text-xs text-muted">Found from your photo: {analysis.skin_type}.</p>
+            </fieldset>
+
+            {analysis.concerns.length > 0 && (
+              <fieldset className="space-y-2">
+                <legend className="text-xs font-medium text-muted uppercase tracking-wide">
+                  Concerns found (untick any that are wrong)
+                </legend>
+                {[...new Set(analysis.concerns.map((c) => c.type))].map((type) => (
+                  <label key={type} className="flex min-h-11 items-center gap-3 text-sm capitalize">
+                    <input
+                      type="checkbox"
+                      data-testid={`concern-${type}`}
+                      checked={!draft.removed_concerns.includes(type)}
+                      onChange={(e) => {
+                        const keep = e.target.checked;
+                        setDraft(
+                          (d) =>
+                            d && {
+                              ...d,
+                              removed_concerns: keep
+                                ? d.removed_concerns.filter((c) => c !== type)
+                                : d.removed_concerns.includes(type)
+                                  ? d.removed_concerns
+                                  : [...d.removed_concerns, type],
+                            },
+                        );
+                      }}
+                      className="h-5 w-5 accent-brand"
+                    />
+                    {type.replace(/_/g, ' ')}
+                  </label>
+                ))}
+              </fieldset>
+            )}
+
+            <fieldset className="space-y-2">
+              <legend className="text-xs font-medium text-muted uppercase tracking-wide">
+                Allergies (products with these are left out)
+              </legend>
+              <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
+                {ALLERGENS.map((a) => (
+                  <label key={a.id} className="flex min-h-11 items-center gap-3 text-sm">
+                    <input
+                      type="checkbox"
+                      data-testid={`allergy-${a.id}`}
+                      checked={draft.allergies.includes(a.id as AllergenId)}
+                      onChange={(e) => {
+                        const flag = e.target.checked;
+                        setDraft(
+                          (d) =>
+                            d && {
+                              ...d,
+                              allergies: flag
+                                ? d.allergies.includes(a.id)
+                                  ? d.allergies
+                                  : [...d.allergies, a.id]
+                                : d.allergies.filter((id) => id !== a.id),
+                            },
+                        );
+                      }}
+                      className="h-5 w-5 accent-brand"
+                    />
+                    {a.label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <button
+                type="button"
+                data-testid="save-edits"
+                onClick={() => {
+                  const next: UserEdits = { ...draft };
+                  // Choosing the type that was found is no edit.
+                  if (next.skin_type === analysis.skin_type) delete next.skin_type;
+                  saveEdits(next);
+                }}
+                className="flex min-h-11 items-center justify-center rounded-full bg-brand px-6 text-sm font-medium text-brand-foreground hover:opacity-90"
+              >
+                Save changes
+              </button>
+              <button
+                type="button"
+                data-testid="cancel-edits"
+                onClick={() => setDraft(null)}
+                className="flex min-h-11 items-center justify-center rounded-full border border-sage/50 px-6 text-sm text-brand hover:bg-brand-soft"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                data-testid="reset-edits"
+                onClick={() => saveEdits({ removed_concerns: [], allergies: [] })}
+                className="flex min-h-11 items-center justify-center px-4 text-sm text-muted underline"
+              >
+                Reset to the found result
+              </button>
+            </div>
+          </section>
+        )}
 
         {/* Skin analysis rows: the AI result first; the browser-side analysis fills what the AI
             cannot say (skin colour, swellness) and is the whole source when there is no AI result. */}

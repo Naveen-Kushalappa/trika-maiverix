@@ -139,12 +139,12 @@ async function recommend(input: RecommendInput & { body: { ok: true; text: strin
   // 1. Validate and clean. A refused request logs nothing.
   const parsed = parseRecommendBody(input.body.text);
   if (!parsed.ok) return errorResult(parsed.code);
-  const { analysis, budgetTier } = parsed;
+  const { analysis, budgetTier, allergies } = parsed;
 
   // 2. The products: B3 only, no AI. candidates() runs without a tier so that pickByStep's
   // empty-tier fallback works (FR3.1).
   const chosen = pickByStep(
-    candidates(analysis, deps.catalogue),
+    candidates(analysis, deps.catalogue, undefined, allergies),
     analysis,
     budgetTier === undefined ? undefined : { budgetTier },
   );
@@ -167,7 +167,11 @@ async function recommend(input: RecommendInput & { body: { ok: true; text: strin
 
   // 3. The cache comes first: a hit is served even under the kill switch or the cap, and
   // takes nothing from the cap (NFR5.11).
-  const key = makeCacheKey(JSON.stringify(analysis), budgetTier ?? '');
+  // The allergies are part of the key (FR3.3) but are never put in the prompt.
+  const key = makeCacheKey(
+    allergies.length > 0 ? `${JSON.stringify(analysis)}|${allergies.join(',')}` : JSON.stringify(analysis),
+    budgetTier ?? '',
+  );
   const hit = deps.cache.get(key);
   if (hit && chosen.every((product) => typeof hit[product.id] === 'string')) {
     return finish(hit, 'cache', 'cache');

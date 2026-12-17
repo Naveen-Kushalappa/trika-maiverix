@@ -1,3 +1,5 @@
+import { highestSeverityOnly } from './topConcerns.ts';
+
 // Rows of the report's "Skin analysis" section (US-5 AC1). The AI result comes first. The
 // browser-side face analysis fills only what the AI result cannot say (skin colour and
 // swellness are not in the SPEC section 8 contract), and is the whole source when there is no
@@ -109,4 +111,25 @@ export function buildSkinRows(
     return { key, label: ROW_LABELS[key], state };
   });
   return { skinColor: browser ? browser.skin_color : null, rows };
+}
+
+export interface ReportConcernLike {
+  type: string;
+  severity: RowSeverity;
+  zones: string[];
+}
+
+/**
+ * The report's "Concerns" list: every finding the Skin analysis rows show (as the row reads it,
+ * so the two always agree) plus the other concerns that have no row (`others`, e.g. dark
+ * circles), keeping only the most serious level present: the severe ones when there are any,
+ * otherwise the moderate ones, otherwise the mild ones.
+ */
+export function reportConcerns(rows: readonly SkinRow[], others: readonly ReportConcernLike[]): ReportConcernLike[] {
+  const all: ReportConcernLike[] = [];
+  for (const row of rows) {
+    if (row.state.kind === 'found') all.push({ type: row.key, severity: row.state.severity, zones: row.state.zones });
+  }
+  all.push(...others);
+  return highestSeverityOnly(all);
 }

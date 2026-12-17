@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildSkinRows, readReportSource, ROW_KEYS } from '../lib/reportRows.ts';
+import { buildSkinRows, readReportSource, reportConcerns, ROW_KEYS } from '../lib/reportRows.ts';
 import type { AiConcernLike, BrowserFinding, BrowserSkinAnalysisLike } from '../lib/reportRows.ts';
 
 const absent: BrowserFinding = { present: false, severity: 'mild', zones: [] };
@@ -93,4 +93,28 @@ test('the default source is ai, as before', () => {
   const b = browser({ acne: { present: true, severity: 'severe', zones: ['chin'] } });
   assert.deepEqual(state(buildSkinRows([], b), 'acne'), { kind: 'none' });
   assert.deepEqual(state(buildSkinRows([], b, 'ai'), 'acne'), { kind: 'none' });
+});
+
+const ai = (type: string, severity: 'mild' | 'moderate' | 'severe', zones: string[] = []) => ({ type, severity, zones });
+
+test('Concerns shows the moderate row findings over a mild concern without a row', () => {
+  const rows = buildSkinRows([ai('acne', 'moderate', ['right_cheek']), ai('dark_spots', 'moderate', ['left_cheek'])], null);
+  const got = reportConcerns(rows.rows, [ai('dark_circles', 'mild', ['under_eyes'])]);
+  assert.deepEqual(got, [ai('acne', 'moderate', ['right_cheek']), ai('dark_spots', 'moderate', ['left_cheek'])]);
+});
+
+test('Concerns shows a severe concern without a row over moderate row findings', () => {
+  const rows = buildSkinRows([ai('acne', 'moderate', ['chin'])], null);
+  const got = reportConcerns(rows.rows, [ai('dehydration', 'severe')]);
+  assert.deepEqual(got.map((c) => c.type), ['dehydration']);
+});
+
+test('Concerns shows every mild finding when nothing is moderate or severe', () => {
+  const rows = buildSkinRows([ai('redness', 'mild')], null);
+  const got = reportConcerns(rows.rows, [ai('dark_circles', 'mild')]);
+  assert.deepEqual(got.map((c) => c.type), ['redness', 'dark_circles']);
+});
+
+test('Concerns is empty when there are no findings', () => {
+  assert.deepEqual(reportConcerns(buildSkinRows([], null).rows, []), []);
 });

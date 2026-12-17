@@ -16,6 +16,13 @@ export const QUALITY_MESSAGES: Record<PhotoQualityReason, string> = {
   filter_detected: 'Your photo appears to have a filter applied. Please use an unfiltered photo.',
 };
 
+/**
+ * Shown before the report when a filtered photo could still be analysed (US-3 AC3). A filtered
+ * photo that could not be analysed gets the retake message above instead.
+ */
+export const FILTER_WARNING_MESSAGE =
+  'Your photo seems to have a filter, so these results may vary. For the best results, use a photo without filters.';
+
 /** Shown when the server calls the photo unusable but gives no known reason (A5). */
 export const GENERIC_RETAKE_MESSAGE =
   "We couldn't use that photo. Please take a clear, well-lit photo of your face and try again.";

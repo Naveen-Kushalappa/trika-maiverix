@@ -33,6 +33,25 @@ test('the prompt tells the model to mark an unusable photo with a reason (FR2.1)
   assert.ok(/reason/.test(system));
 });
 
+test('a filtered photo with a readable face gets a full analysis, not a refusal', () => {
+  const lines = buildAnalyzePrompt().system.split('\n');
+  const refuse = lines.filter((line) => line.includes('set "usable" to false'));
+  assert.equal(refuse.length, 1);
+  assert.equal(refuse[0].includes('filter_detected'), false, 'a filter alone is no reason to refuse');
+  assert.ok(/a filter hides it \(face_not_visible\)/.test(refuse[0]));
+
+  const filtered = lines.filter((line) => line.includes('"reason" to "filter_detected"'));
+  assert.equal(filtered.length, 1);
+  assert.ok(/face can still be read/.test(filtered[0]));
+  assert.ok(/full analysis/.test(filtered[0]));
+  assert.ok(/set "usable" to true/.test(filtered[0]));
+  assert.ok(/only looks polished.*not a filtered photo/.test(filtered[0]));
+  // No line may still say that a usable photo never has a reason.
+  const usable = lines.filter((line) => line.includes('"reason" must be null'));
+  assert.equal(usable.length, 1);
+  assert.ok(usable[0].includes('one exception: "filter_detected"'), usable[0]);
+});
+
 test('the prompt asks for a 2 to 4 sentence summary from the model\'s own result only (FR4.1)', () => {
   const { system } = buildAnalyzePrompt();
   assert.ok(/summary/.test(system));

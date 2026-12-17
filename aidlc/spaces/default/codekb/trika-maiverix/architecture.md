@@ -104,6 +104,18 @@ Facts that shape a redesign:
 - SPEC §10 step 5 gives at most 5 products, within US-6 AC2's 3 to 6.
 - There is no shared analysis type: `RecommendAnalysis` (mock), `AnalysisInput` (rules) and the report page's `Analysis` are three local versions.
 
+### Recommend Route Integration Points (provider-recommend-api scan, 2026-12-16)
+
+Verified at commit 765b18c; nothing of B4 exists yet.
+
+- **Page seam**: `app/recommendations/page.tsx` imports `getRecommendations` and the `RecommendAnalysis` type from `@/lib/mockRecommend` and calls `getRecommendations(analysis, choice)` inside an effect. The call returns `{ products }`, matching SPEC §11 (catalogue entry plus `why`). Any rejection shows the error view with Try again; the page does not read HTTP statuses, so a real client wrapper must throw on non-ok.
+- **Budget mapping**: `BudgetChoice` is `'all' | 'budget' | 'mid' | 'premium'` and the page passes it unchanged. The route takes `budget_tier?`; `'all'` means no tier. Call `candidates(analysis, catalogue)` without a tier and give `pickByStep` the tier, so it can fall back and flag `outside_budget`.
+- **Rule inputs**: `AnalysisInput` needs a typed `skin_type`, `concerns[{type, severity}]` and typed `sensitivity_flags`; the stored `df_analysis` is loosely typed and can hold `skin_type: null` (written before the quality check), so the route validates and narrows first.
+- **Route style precedent**: `app/api/analyze/route.ts` exports `POST(req: NextRequest)` and returns `Response.json(...)`; no error envelope, no try/catch, no validation, no tests.
+- **Config constraints**: `cacheComponents: true` in `next.config.ts`; a POST route handler is request-time code, reads its body inside the handler and stays out of the cache. Alias `@/*` for `app/` code; `lib/` modules import siblings with `.ts` extensions so `node:test` can load them.
+- **Secrets**: no `process.env` use anywhere yet. `.env.local` (gitignored, untracked) holds two variables, both `NEXT_PUBLIC_`-prefixed (`NEXT_PUBLIC_GROQ_API_KEY`, `NEXT_PUBLIC_GEMINI_API_KEY`), which would be inlined into any client bundle that references them; SPEC §12 and T8 require server-only keys.
+- **Dependencies**: no LLM SDK, no zod; Node global `fetch` is available server-side.
+
 ### Data Flow
 
 1. User lands on /upload/guide — static instructions, including the sentence "Your photo is used only for analysis and is not stored after this session." (`app/upload/guide/page.tsx:42-44`).
@@ -229,6 +241,22 @@ sequenceDiagram
 ```
 
 Text fallback: the page posts the analysis and tier; the server filters by skin type and avoid list, then picks the best product per step, preferring the chosen tier and flagging others `outside_budget`; the LLM writes `why` for those products only; the guard checks it; the page shows cards grouped by step.
+
+Provider fallback for the LLM step (B4 design target, not yet built; `L` above is this chain):
+
+```mermaid
+flowchart LR
+    Route["/api/recommend"] --> Gem["Gemini (primary)"]
+    Gem -->|error or timeout| Groq["Groq (fallback)"]
+    Groq -->|error or timeout| Fixed["fixed why text"]
+    Gem -->|why text| Guard["guardExplanation"]
+    Groq -->|why text| Guard
+    Guard -->|mentions other ingredients| Fixed
+    Guard -->|ok| Out["products with why"]
+    Fixed --> Out
+```
+
+Text fallback: the route asks Gemini first, then Groq if Gemini fails or is slow, then uses fixed text if both fail; every generated sentence passes `guardExplanation`, and a failed check also falls back to fixed text.
 
 ### Photo Upload and Analysis Flow
 

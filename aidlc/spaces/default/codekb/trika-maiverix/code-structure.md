@@ -49,7 +49,7 @@ trika-maiverix/
 ├── scripts/
 │   ├── validateCatalogue.ts # npm run validate:catalogue
 │   └── run-tests.mjs       # node --test wrapper (not wired into npm scripts)
-├── __tests__/              # node:test; 12 files, roughly one per lib module
+├── __tests__/              # node:test; 13 files, roughly one per lib module (no test for the route handler)
 ├── public/                 # logo-navbar.png, hero-face-sample.webp, create-next-app SVGs; no product images
 ├── package.json, tsconfig.json, next.config.ts, eslint.config.mjs
 └── SPEC.md, PLAN.md, tasks.csv, README.md
@@ -106,5 +106,7 @@ trika-maiverix/
 ## Recommendations Conventions
 - Logic that can be tested lives in `lib/recommendations.ts`; the page and components stay thin, because there is no tool to test rendered markup.
 - Modules in `lib/` import siblings with the `.ts` extension (`./catalogue.ts`), no React/Next. Client pages import via `@/lib/...`. Type-only imports use `import type`.
-- Still to come: `app/api/recommend/route.ts` (B4).
+- Still to come: `app/api/recommend/route.ts` and a server-only provider layer in `lib/` (B4). Nothing under `lib/` imports `server-only` or reads `process.env` today; every `lib/` module is either pure or browser-only.
+- Route handler style (`app/api/analyze/route.ts`): `import type { NextRequest } from 'next/server'`, `export async function POST(req: NextRequest)`, `Response.json(...)`, a `// ponytail:` comment on a simplification. Logic worth testing belongs in `lib/` because routes and pages have no automated tests.
+- Test conventions: `import { test } from 'node:test'`, `assert/strict`, plain `test()`, relative `.ts` imports, inline typed fixtures (`recommend.test.ts` builds products with a `product(over)` factory), the catalogue read with `readFileSync('data/catalogue.json')`; no current test mocks a global.
 - Test style: `node:test` `test(...)` with `assert/strict`; fixtures built inline as typed product objects.

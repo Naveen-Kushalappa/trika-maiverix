@@ -5,7 +5,7 @@
 | Metric | Value |
 |---|---|
 | Test framework | Node.js built-in `node:test` + `node:assert/strict` |
-| Test files | 12, flat in `__tests__/` |
+| Test files | 13, flat in `__tests__/` (recount at commit 765b18c; `recommendationsPage.test.ts` is the addition) |
 | Test command | `npm test` = `node --experimental-transform-types --test '__tests__/**/*.test.ts'`; `scripts/run-tests.mjs` is an unwired alternative runner |
 | Coverage tooling | None configured; coverage % unknown |
 
@@ -52,6 +52,14 @@ None (no `.github/`, no pipeline files, no Dockerfile). Manual check per README:
 - No product lists `fragrance` in `all_ingredients`; `candidates` therefore also uses the `fragrance_free` flag.
 - Premium tier has one product per step. The concern and avoid tables are unreviewed (`INGREDIENT_MAP_REVIEWED = false`).
 
+## Testability of the Recommend Route (provider-recommend-api scan)
+
+- Route handlers and pages have no tests, and no test mocks a global (`fetch` or otherwise). B4's provider layer would be the first code that needs a `globalThis.fetch` stub restored in `finally` (team convention).
+- Keep decision logic (input narrowing, tier mapping, fallback ordering, guard application) in pure `lib/` modules so `node:test` can reach it; keep the route thin.
+- `recommendationsPage.test.ts` and `mockRecommend.test.ts` are the only tests tied to the files B4 changes.
+- Team posture for B4 is test-after (custom methodology: test-first only for B2, B3, B6).
+- No CI exists, so `npm test && npm run lint && npm run build` is a local gate only.
+
 ## Technical Debt
 
 Consent gaps listed in earlier scans (no gate, ungated routes, bypassing links) are resolved: `/consent`, `ConsentGuard` and `lib/consent.ts` exist. Spacing problems from the responsive-spacing scan are resolved by the shared layout classes. The header, footer, logo, step icons and content pages also exist now.
@@ -61,6 +69,9 @@ Consent gaps listed in earlier scans (no gate, ungated routes, bypassing links) 
 | Dermatologist banner on the report ignores `severe` concerns (SPEC US-5 AC4, project safety rule) | High | `app/report/page.tsx:84` | None yet; `needsDermatologistBanner` has the rule |
 | /api/recommend not implemented; the page shows the same picks for every analysis, so US-6 AC4 is not met yet | High | `lib/mockRecommend.ts` | Task B4 |
 | /api/analyze is a stub, unauthenticated, consent-unaware | High | `app/api/analyze/route.ts` | Tasks A2-A4 |
+| `.env.local` variables are `NEXT_PUBLIC_`-prefixed provider keys, contradicting server-only keys (SPEC §12, T8) | High | `.env.local` (local, untracked) | B4 / A2 naming decision |
+| `pickByStep` can omit a step, so sunscreen may be missing (US-6 AC6) | Medium | `lib/recommend.ts` | Decide in B4 plan |
+| `df_analysis` may hold a quality-fail object (`skin_type: null`) when `/recommendations` is opened directly | Medium | `app/upload/page.tsx`, `app/recommendations/page.tsx` | Route-side validation in B4 |
 | Recommendations page uses zinc and red classes instead of brand tokens | Medium | `app/recommendations/page.tsx`, `ProductCard.tsx`, `BudgetSelector.tsx` | This intent |
 | Written brand rule (black) contradicts the code (teal) | Medium | `README.md:58`, project rules | Team to confirm and correct |
 | No product images or source addresses | Medium | `data/catalogue.json` | This intent |

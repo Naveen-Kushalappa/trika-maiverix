@@ -76,7 +76,15 @@ Header links (from `lib/site.ts`): About Us `/about`, Privacy `/privacy`, Get st
 
 ### POST /api/recommend
 
-Defined in SPEC.md §11 (task B4); the route is absent from `app/api/`. Planned request `{ "analysis": {...}, "budget_tier": "budget | mid | premium | null" }`; planned response `{ "products": [{ "...catalogueItem", "why": "string" }] }`; errors `{ "error": { "code", "message" } }`; target under 5 s (SPEC §12). Because the response carries the whole catalogue item, an `image_url` set in the catalogue is already part of this contract. Per SPEC §10 and PLAN B4 the handler validates input, runs the pure rules (steps 1 to 5), asks the LLM for `why` for the chosen products only, runs `guardExplanation` on each `why`, and falls back to a fixed `why` if the LLM fails.
+Defined in SPEC.md §11 (task B4); the route is absent from `app/api/`. Planned request `{ "analysis": {...}, "budget_tier": "budget | mid | premium | null" }`; planned response `{ "products": [{ "...catalogueItem", "why": "string" }] }`; errors `{ "error": { "code", "message" } }`; target under 5 s (SPEC §12). Because the response carries the whole catalogue item, an `image_url` set in the catalogue is already part of this contract. Verified against code at commit 765b18c (provider-recommend-api scan):
+
+- The mock's `RecommendResponse` is exactly `{ products: RecommendedProduct[] }` where `RecommendedProduct = CatalogueProduct & { why: string }`, so SPEC §11 and the mock agree; the page needs no change besides its fetch wrapper.
+- The page sends `choice` (`'all' | 'budget' | 'mid' | 'premium'`); `budget_tier` is optional, so `'all'` maps to absent.
+- `pickByStep` adds `outside_budget: boolean` to each pick; SPEC §11 does not list it, the page ignores it.
+- `pickByStep` can omit a step, so a response may lack a sunscreen (US-6 AC6 wants one always); the page copes by showing "No product in this budget".
+- Input is not validated anywhere today. `df_analysis` may hold a quality-fail object (`skin_type: null`, empty concerns), because the upload page stores it before checking `photo_quality.usable`.
+- The page treats any rejected promise as the error view, so a client wrapper must throw on a non-2xx status.
+- `df_skin_analysis` (MediaPipe skin colour, acne, pores, dark spots, redness, swelling) is a different, browser-only shape and is never part of this request. Per SPEC §10 and PLAN B4 the handler validates input, runs the pure rules (steps 1 to 5), asks the LLM for `why` for the chosen products only, runs `guardExplanation` on each `why`, and falls back to a fixed `why` if the LLM fails.
 
 ### Analysis contract (SPEC §8) as typed in code
 
@@ -91,6 +99,7 @@ Defined in SPEC.md §11 (task B4); the route is absent from `app/api/`. Planned 
 ### lib/mockRecommend
 
 - `getRecommendations(analysis: RecommendAnalysis, budgetTier: BudgetChoice = 'all'): Promise<{ products: RecommendedProduct[] }>`. Each product is its catalogue entry unchanged plus `why`. The analysis is ignored. Throws if a fixed pick is missing from the catalogue.
+- Also exports `RecommendAnalysis { skin_type: string; concerns: { type: string; severity: string; zones: string[] }[]; sensitivity_flags: string[]; referral_flag: boolean; confidence: string; summary: string | null }` and `RecommendResponse`. The page and `mockRecommend.test.ts` import them from here.
 
 ### lib/recommendations
 
@@ -104,7 +113,8 @@ Defined in SPEC.md §11 (task B4); the route is absent from `app/api/`. Planned 
 
 - `candidates(analysis, catalogue, budgetTier?)`: skin type, tier, fragrance flag and avoid-list filter, in catalogue order.
 - `score(product, analysis)`: 3 x severity weight per targeted concern, plus 1 per distinct look-for key ingredient.
-- `pickByStep(candidates, analysis, { budgetTier }?)`: one product per step, a second treatment only for another concern; ties by price, then id; falls back to other tiers with `outside_budget: true`.
+- `pickByStep(candidates, analysis, { budgetTier }?)`: one product per step, a second treatment only for another concern; ties by price, then id; falls back to other tiers with `outside_budget: true`. Pass it candidates computed WITHOUT a tier. A step with no candidate is omitted.
+- Types: `AnalysisInput { skin_type: SkinType; concerns: ReadonlyArray<{ type: string; severity: Severity }>; sensitivity_flags: readonly SensitivityFlag[] }`, `Severity`, `PickedProduct = CatalogueProduct & { outside_budget: boolean }`.
 
 ### lib/catalogue
 
@@ -123,9 +133,13 @@ Defined in SPEC.md §11 (task B4); the route is absent from `app/api/`. Planned 
 - `avoid(concerns, sensitivityFlags): IngredientId[]` — union of avoid rows plus `fragrance` for `redness` or `irritation`; sorted, fresh.
 - `INGREDIENT_MAP_REVIEWED = false`, `INGREDIENT_MAP_SOURCES` — lists are unreviewed.
 
-### lib/explanationGuard — `guardExplanation(product, explanation, catalogue): {ok, unverifiedMentions}`
+### lib/explanationGuard — `guardExplanation(product, explanation, catalogue): GuardResult { ok: boolean; unverifiedMentions: string[] }`
 
-Pure post-check (B6, SPEC §13 T5): flags any catalogue-wide ingredient term in the text that is not in this product's `all_ingredients`.
+Pure post-check (B6, SPEC §13 T5): flags any catalogue-wide ingredient term in the text that is not in this product's `all_ingredients`. It makes no AI call, and its header names `/api/recommend` as its caller. It does not check product names, brands, numbers or sentence count.
+
+### Environment variables (read in no code yet)
+
+`.env.local` (gitignored, untracked) defines `NEXT_PUBLIC_GROQ_API_KEY` and `NEXT_PUBLIC_GEMINI_API_KEY`. No `process.env` read exists in `app/`, `lib/`, `__tests__/` or `scripts/`, and there is no `.env.example` (PLAN A2). The `NEXT_PUBLIC_` prefix makes Next.js inline a referenced value into client bundles, against SPEC §12 and T8.
 
 ### lib/consent
 

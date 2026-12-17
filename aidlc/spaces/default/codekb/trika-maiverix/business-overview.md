@@ -24,7 +24,8 @@ Daily Face is a hackathon prototype (Team Maverix, Trika Hackathon Dec 14–18 2
 | Consent page (US-1, PLAN task C1) | Done (`app/consent/page.tsx`, `lib/consent.ts`, `ConsentGuard`) |
 | Landing page (custom, task C2) | Done: hero, sample face illustration, How it works cards, header, footer, logo |
 | Recommendations page and budget selector (C3, C4) | Done against a mock (`lib/mockRecommend.ts`); text-only product cards, no product images |
-| POST /api/recommend | Not started (PLAN B4) |
+| POST /api/recommend | Not built at commit 765b18c; being built by intent 261216-provider-recommend-api (PLAN B4) |
+| Server-side LLM provider layer (Gemini primary, Groq fallback) | Not built at commit 765b18c; same intent. No LLM SDK installed, no `process.env` read anywhere in the code |
 | Product catalogue (B5) | Done: `data/catalogue.json`, 44 products (cleanser 10, treatment 19, moisturiser 8, sunscreen 7; budget 22, mid 18, premium 4), validated by `scripts/validateCatalogue.ts`; no images or source links |
 | Ingredient map and per-concern look-for/avoid lists (B2) | Done in `lib/ingredientMap.ts`; marked UNREVIEWED by the BA/HR/PM owners |
 | Matching functions `candidates`, `score`, `pickByStep` (B3, SPEC §10 steps 3-5) | Done in `lib/recommend.ts`, not called by any page yet; no `lib/contract.ts` yet (A1 not merged) |
@@ -39,6 +40,15 @@ Daily Face is a hackathon prototype (Team Maverix, Trika Hackathon Dec 14–18 2
 - A medical disclaimer is always visible; a dermatologist referral banner appears when any concern is `severe` or `referral_flag` is true (the report page currently checks only `referral_flag`, see `code-quality-assessment.md`).
 - Analysis JSON follows a fixed schema (SPEC.md §8) frozen after Tue noon.
 - API keys live server-side only; never bundled into the frontend.
+
+## Provider and Recommend API Intent (261216-provider-recommend-api)
+
+Request (PLAN B4): `POST /api/recommend` plus a reusable server-only LLM provider layer, Gemini first and Groq as fallback, and replace the mock on the recommendations page with the real route.
+
+- Business rule it must keep: the code picks products (SPEC §10 steps 1 to 5, already built as `lib/recommend.ts`); the LLM only writes the "why this suits you" sentence for products already chosen; `guardExplanation` post-checks that text (SPEC §13 T5); a fixed fallback `why` is used when the LLM fails (PLAN B4).
+- Targets: recommendations in under 5 s (SPEC §12); keys server-side only and not visible in the browser (SPEC §12, T8); errors as `{ "error": { "code", "message" } }` (SPEC §11).
+- Closes the open point from the earlier intent: US-6 AC4 (no avoid-list ingredient) and AC5 (LLM text) were not met by the mock, which ignored the analysis.
+- Provider choice for recommendations is an implementation decision of this intent; SPEC §16 open decision #2 concerns the vision provider.
 
 ## Recommendations Redesign Intent (261216-recommendations-redesign)
 

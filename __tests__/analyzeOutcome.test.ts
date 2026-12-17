@@ -21,9 +21,21 @@ type Input = Parameters<typeof decideAnalyzeOutcome>[0];
 const response = (status: number, body: unknown): Input => ({ kind: 'response', status, body });
 
 // FR5.1
-test('a usable photo: store the analysis and go to the report, and clear the consent', () => {
+test('a usable photo with no filter: store the analysis, go to the report with no warning, and clear the consent', () => {
   const decision = decideAnalyzeOutcome(response(200, usableBody));
-  assert.deepEqual(decision, { action: 'report', store: usableBody, clearConsent: true });
+  assert.deepEqual(decision, { action: 'report', store: usableBody, warning: null, clearConsent: true });
+});
+
+test('a usable filtered photo: the analysis is stored with its reason and the exact warning is given', () => {
+  const filtered = { ...usableBody, photo_quality: { usable: true, reason: 'filter_detected' } };
+  assert.deepEqual(decideAnalyzeOutcome(response(200, filtered)), {
+    action: 'report',
+    store: filtered,
+    // Written out here so that the test does not trust the module's own text.
+    warning:
+      'Your photo seems to have a filter, so these results may vary. For the best results, use a photo without filters.',
+    clearConsent: true,
+  });
 });
 
 test('the stored analysis holds only the section 8 fields and the summary (extra fields are dropped)', () => {

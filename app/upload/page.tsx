@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState, useEffect } from 'react';
+import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 import { resizeImage } from '@/lib/resizeImage';
 import { FACE_CHECK_MESSAGES } from '@/lib/qualityMessages';
@@ -35,9 +36,10 @@ function fileToDataUrl(f: File): Promise<string> {
   });
 }
 
-// Which action the error box offers: the general one resets to the preview, 'retake' asks for
-// another photo (the photo was unusable), 'retry' resends the same photo (the analysis failed).
-type ErrorKind = 'general' | 'retake' | 'retry';
+// Which action the amber box offers: the general one resets to the preview, 'retake' asks for
+// another photo (the photo was unusable), 'retry' resends the same photo (the analysis failed),
+// 'warning' opens the report that is already stored or asks for another photo (a filtered photo, US-3 AC3).
+type ErrorKind = 'general' | 'retake' | 'retry' | 'warning';
 
 export default function UploadPage() {
   return (
@@ -132,7 +134,7 @@ function UploadContent() {
     setErrorKind('general');
   }
 
-  // After an unusable photo: forget it and go back to the start.
+  // After an unusable or filtered photo: forget it and go back to the start.
   function handleChooseAnother() {
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     resizedRef.current = null;
@@ -360,6 +362,13 @@ function UploadContent() {
         setStatus('error');
         return;
       }
+      if (decision.warning !== null) {
+        // The result is saved; the person reads the warning and then opens the report.
+        setError(decision.warning);
+        setErrorKind('warning');
+        setStatus('preview');
+        return;
+      }
       router.push('/report');
       return;
     }
@@ -374,6 +383,15 @@ function UploadContent() {
   return (
     <main className={CARD_MAIN_CLASS}>
       <div className={CARD_CLASS}>
+        {/* Hidden while analysing: the answer would open the report after the person had left. */}
+        <Link
+          href="/consent"
+          data-testid="link-back"
+          className={`text-sm text-muted hover:text-brand ${isSubmitting ? 'invisible' : ''}`}
+        >
+          ← Back
+        </Link>
+
         <h1 className="text-2xl font-semibold tracking-tight">Upload your photo</h1>
 
         {status === 'camera' ? (
@@ -486,7 +504,7 @@ function UploadContent() {
           aria-label="Choose a photo"
         />
 
-        {/* Inline error + retry */}
+        {/* Inline error or filter warning, with its action */}
         {error && (
           <div
             role="alert"
@@ -511,6 +529,25 @@ function UploadContent() {
               >
                 Try again
               </button>
+            ) : errorKind === 'warning' ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => router.push('/report')}
+                  data-testid="btn-continue-report"
+                  className="mt-2 h-12 w-full rounded-lg bg-brand text-brand-foreground text-sm font-semibold shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-dark hover:shadow-md"
+                >
+                  Continue to report
+                </button>
+                <button
+                  type="button"
+                  onClick={handleChooseAnother}
+                  data-testid="btn-choose-another"
+                  className="min-h-11 w-full text-xs font-medium text-accent underline"
+                >
+                  Choose another photo
+                </button>
+              </>
             ) : (
               <button
                 type="button"
@@ -526,7 +563,7 @@ function UploadContent() {
         <button
           type="button"
           onClick={handleSubmit}
-          disabled={!file || isSubmitting || errorKind === 'retake'}
+          disabled={!file || isSubmitting || errorKind === 'retake' || errorKind === 'warning'}
           data-testid="btn-submit"
           className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-brand text-brand-foreground text-sm font-semibold shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-dark hover:shadow-md disabled:translate-y-0 disabled:opacity-40 disabled:shadow-none disabled:cursor-not-allowed"
         >

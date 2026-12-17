@@ -82,7 +82,7 @@ As a user, I want to understand my skin in plain language.
 - AC2: A face diagram (or the user's photo with a landmark overlay) colours each affected zone by severity.
 - AC3: A 2–4 sentence plain-language summary written by the LLM from the structured result only.
 - AC4: If any concern is `severe`, or `referral_flag` is true, a visible banner says: "Some signs may need a professional opinion. Please consider seeing a dermatologist."
-- AC5: A disclaimer is always visible: "Daily Face gives cosmetic guidance, not a medical diagnosis."
+- AC5: A disclaimer is always visible: "Daily Face only gives cosmetic guidance, not medical diagnosis."
 
 ### US-6 Product recommendations
 As a user, I want products that fit my skin, at a price I can afford.

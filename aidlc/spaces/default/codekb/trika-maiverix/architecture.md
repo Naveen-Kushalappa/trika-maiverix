@@ -2,11 +2,11 @@
 
 ## Architecture Analysis
 
-> The analyze, upload and report parts were re-read at 4bf6751. Parts about the homepage, layout, catalogue and recommend service keep the prose of earlier scans. See `reverse-engineering-timestamp.md`.
+> Staleness note (c1e709a): the upload page and cameraCapture module were re-read in full this run. Statements about `/api/analyze` being a stub and the report and provider-layer details predate PR #13 and PR #14. The camera-switch-fix run adds a new section on the camera capture flow.
 
 ### System Overview
 
-Single Next.js 16 (App Router) application deployed as one unit. No separate backend service. API routes in `app/api/` run as serverless functions (or Node.js handlers). The browser does significant pre-processing work (face count check, skin-landmark read, image resize) before the upload reaches the server. Two routes exist, both real: `POST /api/analyze` and `POST /api/recommend`. Both use the same Gemini then Groq provider layer, with separate daily caps.
+Single Next.js 16 (App Router) application deployed as one unit. No separate backend service. API routes in `app/api/` run as serverless functions (or Node.js handlers). The browser does significant pre-processing work (face detection, skin-landmark read, image resize) before the upload reaches the server. Two routes exist: `POST /api/analyze` (real since PR #13) and `POST /api/recommend` (real, with a Gemini then Groq provider layer).
 
 ### Architectural Style
 
@@ -17,147 +17,124 @@ Monolithic Next.js App — single deployable, all pages and API routes co-locate
 ```mermaid
 flowchart TD
     Browser["Browser (Client)"]
-    Layout["RootLayout<br/>SiteHeader + SiteFooter"]
-    Landing["LandingPage /"]
-    SiteCfg["lib/site.ts<br/>links, steps, layout classes"]
-    Consent["ConsentPage /consent"]
-    GuidePage["GuidePage /upload/guide"]
-    UploadPage["UploadPage /upload"]
-    ReportPage["ReportPage /report"]
-    RecPage["RecommendationsPage /recommendations"]
-    Outcome["lib/analyzeOutcome<br/>report, retake or error"]
-    Contract["lib/contract<br/>section 8 validator"]
-    Messages["lib/qualityMessages"]
-    AnalyzeAPI["POST /api/analyze"]
-    AnalyzeSvc["lib/analyzeService<br/>prompt, upload, summary"]
-    RecommendAPI["POST /api/recommend"]
-    Providers["lib/llm<br/>Gemini, Groq, budget, config"]
-    CameraCapture["lib/cameraCapture"]
-    FaceCheck["lib/faceCheck (MediaPipe)"]
-    ResizeImage["lib/resizeImage"]
-    SessionStorage["sessionStorage<br/>df_analysis, df_skin_analysis, df_edits"]
-    Rows["lib/reportRows"]
-    Edits["lib/userEdits"]
-    Routine["lib/routine"]
-    ExternalCDN["External CDN and GCS<br/>MediaPipe WASM and models"]
-    ProductImage["ProductImage"]
-    CatalogueJSON["data/catalogue.json"]
-    ImageHosts["13 external image hosts"]
+    Layout["RootLayout\n(SiteHeader + SiteFooter)"]
+    Landing["LandingPage /\n(hero + How it works)"]
+    SiteCfg["lib/site.ts\nNAV/FOOTER links, steps, layout classes"]
+    Consent["ConsentPage\n/consent"]
+    GuidePage["GuidePage\n/upload/guide"]
+    UploadPage["UploadPage\n/upload"]
+    ReportPage["ReportPage\n/report"]
+    RecPage["RecommendationsPage\n/recommendations"]
+    AnalyzeAPI["API Route\nPOST /api/analyze (real since PR #13)"]
+    RecommendAPI["API Route\nPOST /api/recommend"]
+    Providers["lib/llm/\nGemini, Groq, budget, config"]
+    CameraCapture["lib/cameraCapture\nopenCamera (facingMode: environment — BUG)"]
+    FaceCheck["lib/faceCheck\n(MediaPipe)"]
+    ResizeImage["lib/resizeImage\n(OffscreenCanvas)"]
+    QualityMessages["lib/qualityMessages\n(error strings)"]
+    SessionStorage["sessionStorage\ndf_analysis, df_skin_analysis"]
+    ExternalCDN["External CDN/GCS\nMediaPipe WASM + models"]
+    ProductImage["ProductImage\n(next/image or SVG drawing)"]
+    CatalogueJSON["data/catalogue.json\n63 products, 26 with https:// image_url"]
+    ImageHosts["External Image Hosts\n13 brand/CDN domains"]
 
     Browser --> Landing
     Layout --> SiteCfg
     Landing --> SiteCfg
+    Layout --> Landing
+    Layout --> Consent
     Landing --> Consent
     Consent --> GuidePage
     GuidePage --> UploadPage
     UploadPage --> CameraCapture
     UploadPage --> FaceCheck
     UploadPage --> ResizeImage
-    UploadPage --> Outcome
-    Outcome --> Contract
-    Outcome --> Messages
+    UploadPage --> QualityMessages
     FaceCheck --> ExternalCDN
     UploadPage --> AnalyzeAPI
-    AnalyzeAPI --> AnalyzeSvc
-    AnalyzeSvc --> Contract
-    AnalyzeSvc --> Providers
     UploadPage --> SessionStorage
     SessionStorage --> ReportPage
     SessionStorage --> RecPage
-    ReportPage --> Rows
-    ReportPage --> Edits
     ReportPage --> RecPage
-    RecPage --> Edits
-    RecPage --> Routine
     RecPage --> RecommendAPI
     RecommendAPI --> Providers
     RecommendAPI --> CatalogueJSON
     RecPage --> ProductImage
-    ProductImage --> ImageHosts
+    ProductImage -.->|"image_url (https://) — blocked by IN_APP_PATH guard"| ImageHosts
     ReportPage -.-> Consent
     RecPage -.-> Consent
 ```
 
-Text fallback: RootLayout wraps every page with SiteHeader and SiteFooter. Landing links to consent, consent to the guide, the guide to upload. The upload page offers camera capture or file choice, checks the face count, resizes and posts to `/api/analyze`. The service asks the providers and validates the answer with `lib/contract`. The browser passes the answer to `lib/analyzeOutcome`, which validates it again and decides between report, retake and error. A usable result goes to sessionStorage, where the report and recommendations pages read it. User edits are saved in `df_edits`. The recommendations page posts the edited analysis to `/api/recommend`, shows product cards and builds the routine. Product photos load from 13 external hosts.
+Text fallback: RootLayout wraps every page with SiteHeader and SiteFooter. Landing `/` links to `/consent`. Consent leads to Guide, Guide to Upload. Upload page offers camera capture or file choice; the camera path calls `lib/cameraCapture.openCamera`, which always requests `facingMode: 'environment'` (rear camera), locking mobile users to the back camera with no flip option. The file path is unrestricted. After capture, the page calls `lib/faceCheck`, then `lib/resizeImage`, then POSTs to `/api/analyze`. UploadPage writes the JSON response to sessionStorage. The report page reads it, links to the recommendations page. The recommendations page reads the same key, posts it to `/api/recommend` (which reads `catalogue.json`), and renders `ProductCard`. Each card renders `ProductImage`, which calls `productImageSrc`. That function currently returns `null` for all absolute `https://` URLs, causing the generic SVG drawing to show instead.
 
-### Analyze Endpoint (delivered by PR #13, verified at 4bf6751)
+### Camera Capture Flow (re-analyzed at c1e709a, 2026-12-17)
 
-- **Route**: `app/api/analyze/route.ts` (21 lines) builds the deps once per process, starts an 18 s abort timer, reads the photo with `readPhoto` and calls `handleAnalyze`.
-- **Upload**: multipart field `front`, 4 MB limit, type judged from the first bytes (JPEG or PNG). `left` and `right` are not read.
-- **Attempts**: at most two, Gemini (12 s) then Groq (6 s, needs 3 s left), or the only enabled provider twice (`lib/analyzeService.ts:36-42`, `:153-157`). The second runs only after a failure or an invalid answer. An "unusable photo" answer is valid and ends the loop (`:203-209`).
-- **Prompt**: fixed text with no request data, temperature 0, 1500 output tokens.
-- **Validation**: strict. An unknown value or a wrong type makes the whole answer invalid; extra fields are dropped.
-- **Summary**: the model's own summary is kept when it passes the checks, otherwise a template replaces it. The checks know skin types, concerns, zones and claim words; they know nothing about filters.
-- **No cache**: photo analyses are never cached. Each submit is a new call counted against 150 per UTC day.
-- **Client**: 22 s timeout, one decision function, consent cleared only when the server has answered about the photo.
-
-### Filtered Photo Handling (filter-warning scan, 2026-12-17)
-
-The vision model is the only filter detector. The browser check only counts faces (`lib/faceCheck.ts:64-71`).
+**Root cause of the camera-switch bug**: `lib/cameraCapture.ts` `openCamera` hard-codes `facingMode: 'environment'`.
 
 ```mermaid
 flowchart TD
-    P["Filtered photo reaches the model"]
-    Q{"photo_quality.usable"}
-    F["usable false, reason filter_detected<br/>no skin data asked for"]
-    T["usable true, reason filter_detected<br/>full analysis"]
-    QF["qualityFail replaces the answer"]
-    DR["reason overwritten with null"]
-    RT["Retake message<br/>nothing stored, no report"]
-    RP["Report shown<br/>no mention of a filter"]
+    A["User taps 'Open Camera' (btn-open-camera)"]
+    B["handleOpenCamera — requires consent"]
+    C["setStatus: camera — video element mounts"]
+    D["openCamera(videoRef.current)"]
+    E["getUserMedia({ video: { facingMode: 'environment' }, audio: false })"]
+    F["Rear camera only — OS flip button suppressed"]
+    G["Viewfinder: Take Photo + Cancel buttons only"]
+    H["No flip-camera button"]
 
-    P --> Q
-    Q -->|false| F
-    Q -->|true| T
-    F --> QF
-    QF --> RT
-    T --> DR
-    DR --> RP
+    A --> B --> C --> D --> E --> F --> G
+    G --> H
 ```
 
-Text fallback: if the model says the photo is unusable because of a filter, the validator replaces the answer with the fixed failure shape, and the user sees a retake message and no report. If the model says the photo is usable but names the filter, the analysis is kept, the reason is overwritten with null, and the report says nothing about it.
+Text fallback: the user opens the camera; the page calls `openCamera`, which calls `getUserMedia` with `facingMode: 'environment'`; the OS gives the rear camera stream and suppresses its own camera-flip UI; the viewfinder renders with only Take Photo and Cancel — no way to switch to the front camera.
 
-| Step | Where | What happens to the signal |
-|---|---|---|
-| Prompt | `lib/analyzePrompt.ts:40` | Lists "a filter or heavy editing (filter_detected)" as a reason to set `usable` to false, then "add nothing else about the skin" |
-| Prompt | `lib/analyzePrompt.ts:25-26`, `:36` | `reason` must be null when usable; "Describe the skin you see even if the photo looks polished." |
-| Schema | `lib/analyzePrompt.ts:65-72` | Already allows any reason beside `usable: true` |
-| Validator | `lib/contract.ts:145-149` | Unusable: whole answer replaced, skin data lost |
-| Validator | `lib/contract.ts:151-156`, `:170` | Usable with a reason: reason dropped |
-| Decision | `lib/analyzeOutcome.ts:54-63` | Unusable: retake. Usable: validated again in the browser, so a reason would be dropped a second time |
-| Storage | `app/upload/page.tsx:280` | `df_analysis` includes `photo_quality`, today always `{ usable: true, reason: null }` |
-| Report | `app/report/page.tsx:20-27` | The local type has no `photo_quality`; nothing reads it |
-| Products | `lib/recommendInput.ts:125-131` | Drops `photo_quality`; matching, prompts and the cache key are unaffected |
+**Fix paths**:
 
-Constraints for a change:
-- The §8 contract is frozen; only existing fields and values may carry the signal (`api-documentation.md`, "Filter signal and the contract").
-- The page alone cannot fix it: an unusable answer holds no skin data.
-- Too dark, blurry, hidden face and several faces must keep the retake flow (SPEC US-3 AC2).
-- The upload page leaves for `/report` as soon as the result is stored (`app/upload/page.tsx:291`). The report already has an amber notice style (`app/report/page.tsx:131-136`).
+```mermaid
+flowchart LR
+    Current["Current: facingMode: 'environment' (hard-coded)"]
+    Fix1["Option A: Remove facingMode constraint — OS offers choice"]
+    Fix2["Option B: Change to facingMode: 'user' — front camera default (selfie app)"]
+    Fix3["Option C: Add facingMode state + Flip button in viewfinder"]
 
-### Recommendations Wiring (delivered by B4; edits, allergies and routine added later)
+    Current --> Fix1
+    Current --> Fix2
+    Current --> Fix3
+```
 
-SPEC §7 and §10 design: rules pick, AI explains. The page posts the stored analysis with the user's edits, the budget choice and any allergies to `POST /api/recommend`; the route cleans the body (`lib/recommendInput.ts`), picks with `lib/recommend.ts`, asks Gemini then Groq for the `why` sentences inside one 4.5 s deadline, checks them with the explanation guard, and falls back to template sentences. The earlier mock (`lib/mockRecommend.ts`) no longer exists.
+Text fallback: three options — remove the constraint (OS decides), change to front camera default (matches the selfie use-case), or add a flip toggle with state in the upload page.
+
+### Analyze Endpoint Integration Points (real-analyze-endpoint scan, 2026-12-17)
+
+Verified at commit a80ea8f. Nothing of A1, A3, A4 or A5 exists yet.
+
+- **Stub**: `app/api/analyze/route.ts:28-34` returns a hardcoded §8 object plus `summary` after an 800 ms sleep; `?fail=quality` returns the `too_dark` failure. No body read, no error envelope, no try/catch, no test.
+- **Request shape**: the upload page sends `FormData` with one field `front` (resized JPEG, file name `front.jpg`; `app/upload/page.tsx:285`). `left` and `right` are never sent.
+- **Client order** (updated at c1e709a): consent check, `checkFace` (browser, US-3 AC1), `analyzeSkinFromFile` (browser, optional, writes `df_skin_analysis`), `resizeImage` (1024 px, JPEG 0.92), then `sendPhoto` which checks `REPORT_SOURCE` (browser-only mode bypass), then `fetch POST /api/analyze` with a 22 s client timeout (`ANALYZE_CLIENT_TIMEOUT_MS`), delegates outcome to `decideAnalyzeOutcome`. Consent is now cleared only after the server responds.
+- **Client failure handling today** (updated at c1e709a): `decideAnalyzeOutcome` returns `{ action: 'report' | 'retake' | 'retry' | 'general', message, clearConsent }`. The upload page sets `errorKind` from the action, so the error panel offers the right button. A `'retry'` error keeps the same resized photo in `resizedRef.current` for a consent-safe resend via `handleRetry`.
+- **Provider layer reuse**: reuse readiness notes from the earlier scan remain valid.
+
+### Recommendations Wiring (delivered by B4; image display refreshed 2026-12-17)
+
+SPEC §7 and §10 design: rules pick, AI explains. The page posts the stored analysis and the budget choice to `POST /api/recommend`; the route cleans the body (`lib/recommendInput.ts`), picks with `lib/recommend.ts`, asks Gemini then Groq for the `why` sentences inside one 4.5 s deadline, checks them with the explanation guard, and falls back to template sentences. The earlier mock (`lib/mockRecommend.ts`) no longer exists.
 
 ```mermaid
 flowchart TD
-    SS["sessionStorage<br/>df_analysis, df_edits"]
+    SS["sessionStorage df_analysis"]
     RecPage["RecommendationsPage"]
-    Edits["lib/userEdits<br/>applyEdits"]
-    Client["lib/recommendClient"]
+    Client["lib/recommendClient.ts\nfetch wrapper, RecommendError"]
     Route["app/api/recommend/route.ts"]
-    Service["lib/recommendService"]
-    Input["lib/recommendInput<br/>clean body"]
-    Rules["lib/recommend<br/>candidates, score, pickByStep"]
-    Why["lib/recommendWhy<br/>prompt, parse, template"]
-    LLM["lib/llm<br/>Gemini then Groq"]
-    Guard["lib/explanationGuard"]
-    Data["data/catalogue.json"]
-    Card["ProductCard and ProductImage"]
-    Routine["lib/routine<br/>buildRoutine"]
+    Service["lib/recommendService.ts\nhandleRecommend"]
+    Input["lib/recommendInput.ts\nclean body"]
+    Rules["lib/recommend.ts\ncandidates, score, pickByStep"]
+    Why["lib/recommendWhy.ts\nprompt, parse, template"]
+    LLM["lib/llm/\nGemini then Groq"]
+    Guard["lib/explanationGuard.ts"]
+    Data["data/catalogue.json\n63 products, 26 with image_url"]
+    Card["ProductCard"]
+    PImg["ProductImage\nproductImageSrc → null for https://"]
 
     SS --> RecPage
-    RecPage --> Edits
     RecPage --> Client
     Client --> Route
     Route --> Service
@@ -168,30 +145,37 @@ flowchart TD
     Why --> Guard
     Rules --> Data
     RecPage --> Card
-    RecPage --> Routine
+    Card --> PImg
 ```
 
-Text fallback: the page applies the user's edits, then calls the client wrapper, the route and the service. The service validates, picks products with pure code and leaves out allergy ingredients, asks the providers in order for sentences about those products only, checks them, and answers with products plus `why`. The page shows cards and builds the morning and night routine from the same products with rules, not AI. Allergies are part of the sentence cache key but are not sent to the model.
+Text fallback: page -> client wrapper -> route -> service; the service validates, picks products with pure code, asks the providers in order for sentences about those products only, checks them, and answers with products plus `why`. Each product card renders ProductImage, which calls `productImageSrc`. Because all 26 `image_url` values in the catalogue are absolute `https://` URLs and `productImageSrc` only accepts in-app paths, the function returns null and the generic SVG drawing is shown instead.
 
-### Product Image Display (fixed by PR #15)
+### Product Image Display (product-image-fix scan, 2026-12-17)
 
-`productImageSrc` (`lib/recommendations.ts:96-106`) returns an in-app path or an absolute `http(s)://` URL, otherwise null. `next.config.ts` lists the 13 external hosts in `images.remotePatterns`. `ProductImage` shows the photo, or a drawing per product step when there is no image or it fails to load. 26 of 63 products have an image. SPEC §9 still describes external addresses as showing a drawing.
+**Current broken flow:**
+1. `data/catalogue.json` stores `image_url` as an absolute `https://` URL for 26 of 63 products.
+2. The route spreads the full `CatalogueProduct` into the response (`{ ...product, why }`), so `image_url` reaches the client unchanged.
+3. `RecommendationsPage` renders `ProductCard` for each product.
+4. `ProductCard` renders `ProductImage`, passing the full product.
+5. `ProductImage` calls `productImageSrc(product)` from `lib/recommendations.ts`.
+6. `productImageSrc` checks `IN_APP_PATH = /^\/(?![/\\])[^\s?]*$/`. All absolute `https://` URLs fail this test; `null` is returned.
+7. `ProductImage` renders the generic SVG drawing instead of the photo.
 
-### Recommend Route Integration Points (provider-recommend-api scan, 2026-12-16, historical)
-
-Written at commit 765b18c, before B4; kept as prior prose. The seams it named were implemented: `getRecommendations` now lives in `lib/recommendClient.ts` and throws `RecommendError` on a non-ok answer; `'all'` maps to an absent `budget_tier`; the route validates and narrows the analysis first (a quality-fail object is rejected as `invalid_analysis`); `cacheComponents: true` does not affect the POST handler. `.env.example` documents eight server-only names and `recommendSecurity.test.ts` bans `NEXT_PUBLIC_*KEY|SECRET|TOKEN` in `app/` and `lib/`. `.env.local` was not opened.
+**Fix scope (minimal):**
+- `lib/recommendations.ts` — `productImageSrc`: also return the url when it matches `^https?://`.
+- `next.config.ts` — add `images.remotePatterns` entries for each of the 13 external hosts.
 
 ### Data Flow
 
-1. User lands on /upload/guide — static tips, including "No makeup, no filters"; how the photo is used is explained on the consent page.
-2. User picks a file or opens the camera; both paths end in `handleFile` (`app/upload/page.tsx:103`), which checks consent and size (10 MB or less) and creates a local object URL for preview.
-3. On submit (`handleSubmit`, `:194`): `checkFace` validates the face count; `analyzeSkinFromFile` runs the landmark read (non-fatal); `resizeImage` scales to 1024 px max. The resized photo is kept in memory for a retry.
-4. `sendPhoto` (`:246`) posts `multipart/form-data` with the JPEG as `front` and a 22 s timeout.
-5. The route returns the section 8 JSON plus `summary`, or the error envelope.
-6. `decideAnalyzeOutcome` returns `report`, `retake` or `error`. Consent is cleared for the first two.
-7. `report`: `df_analysis` is written, `df_edits` removed, `df_skin_analysis` written when present, and the router opens /report. Nothing is stored for the other two.
-8. /report shows the result with the user's edits applied. "Edit details and allergies" saves `df_edits`.
-9. /recommendations reads `df_analysis` and `df_edits`, requests products for the chosen budget, and shows cards and the routine.
+1. User lands on /upload/guide — static instructions.
+2. User picks a file or opens the camera; camera path calls `openCamera` (rear camera only — bug); both paths end in `handleFile`, which validates size (≤10 MB) and creates a local object URL for preview.
+3. On submit (`handleSubmit`): `checkFace` (MediaPipe, lazy) validates face count; `analyzeSkinFromFile` runs the landmark read (non-fatal); `resizeImage` scales to 1024 px max.
+4. `sendPhoto` checks `REPORT_SOURCE`; if browser mode, stores result directly; otherwise `fetch POST /api/analyze` with a 22 s client timeout. Consent is cleared only after the server responds.
+5. API route returns JSON matching the section 8 contract. The upload page stores the response in `sessionStorage['df_analysis']`.
+6. If `photo_quality.usable` is true, router pushes to /report; otherwise an inline error with the appropriate action button.
+7. /report reads both keys and renders skin type, concerns, severity badges, sensitivity flags, summary, disclaimer and an optional dermatologist banner.
+8. "See product recommendations" leads to /recommendations, which reads `df_analysis` again and requests products for the chosen budget from `/api/recommend`.
+9. The route spreads the full catalogue entry (including `image_url`) into each product in the response. `ProductCard` renders `ProductImage`, which currently shows the generic drawing for all 26 products with external URLs.
 
 ### Key Design Decisions
 
@@ -201,48 +185,27 @@ Written at commit 765b18c, before B4; kept as prior prose. The seams it named we
 | Client-side resize (OffscreenCanvas) | Reduces upload payload; works in modern mobile browsers |
 | sessionStorage for analysis hand-off | Stateless by default; avoids URL length limits and server state |
 | MediaPipe lazy-imported on submit | Avoids bundling ~8 MB WASM at build time |
-| Hand-written strict validator shared by server and browser | No new dependency; untrusted model output is checked on both sides |
-| Usable wins over a stray quality reason (`lib/contract.ts:151-153`) | Gemini called a polished photo usable and still named a reason; the full analysis was kept. The reason is lost as a side effect |
-| Page decision in a pure module (`lib/analyzeOutcome.ts`) | The page has no automated test, so the logic is tested apart from it |
-| Summary written in the photo call | One call keeps the wait under 20 s and halves the cost |
-| User edits kept apart from the analysis | The §8 contract stays unchanged |
+| `facingMode: 'environment'` in openCamera | Original design for a skin analysis app assumed a rear-camera selfie; the intent report shows users expect to switch to front camera |
 | Singleton MediaPipe detector | Acceptable for single-user browser context; ponytail comment marks it |
-| Provider layer on plain `fetch`, fixed error kinds, injected deps | No SDK dependency (SPEC §15); adapters never throw or leak raw error text; tests need no key or network |
-| One service instance per process, per route | Keeps the daily cap (and the recommend cache) across calls; in-memory only, best effort on serverless |
-
-### Consent Hook Points (historical, from photo-consent-page; since implemented)
-
-Consent exists as `/consent`, `ConsentGuard`, `lib/consent.ts` and `sessionStorage['df_consent']`. The earlier pre-implementation analysis (commit dde73a9) named these points, all since covered in the browser: the guide and upload pages, the camera and file chooser, and submit. One limit still stands: `/api/analyze` has no consent check, so consent is client-side only; a server-side record or header would need a new contract.
+| Provider layer on plain `fetch`, fixed error kinds, injected deps | No SDK dependency (SPEC §15); adapters never throw or leak raw error text |
+| `productImageSrc` accepts only in-app paths | Original design assumed photos would live in `public/`; the updated catalogue uses external brand CDN URLs, which the guard rejects |
 
 ### Layout and Styling Conventions
 
-- `app/layout.tsx` is the only shell: Plus Jakarta Sans and Geist Mono (`next/font/google`) as CSS variables on `<html>`, `body.min-h-full.flex.flex-col`, then SiteHeader, one `flex-1` content div, SiteFooter. Each page supplies its own `<main>`.
-- Styling: Tailwind v4 utilities only. Brand tokens live in `app/globals.css` (values in `component-inventory.md`, GlobalStyles) and change by themselves in dark mode through `prefers-color-scheme`.
-- Components use the tokens (`text-muted`, `bg-surface`, `border-surface-border`, `bg-brand-soft`, `text-accent`). Amber (`accent`, `accent-soft`) is for warnings only.
-- Routes and links: `/` -> `/consent` -> `/upload/guide` -> `/upload` -> `/report` -> `/recommendations`; internal links use `next/link` with absolute paths.
-- Next 16 `cacheComponents: true` (and `partialPrefetching`): `Copyright.tsx` uses `'use cache'` + `cacheLife('days')` and is wrapped in `Suspense` so the `new Date()` year read is allowed at prerender; new server pages should avoid request-time/dynamic reads outside such a pattern.
+- `app/layout.tsx` is the only shell. Styling: Tailwind v4 utilities only. Brand tokens live in `app/globals.css` and change by themselves in dark mode through `prefers-color-scheme`.
+- Routes and links: `/` -> `/consent` -> `/upload/guide` -> `/upload` -> `/report` -> `/recommendations`.
+- Next 16 `cacheComponents: true` (and `partialPrefetching`): `Copyright.tsx` uses `'use cache'` + `cacheLife('days')` and is wrapped in `Suspense`.
 
-### Header, Footer and Homepage Wiring
+### Content Pages (footer-menu-steps; re-verified at b1238a8)
 
-- Header/footer links are data in `lib/site.ts` (`NAV_LINKS`, `FOOTER_LINKS`, each `{label, href, testId, button?}`), rendered by `SiteHeader`/`SiteFooter` with `next/link`. Homepage steps come from `HOW_IT_WORKS_STEPS` (`{title, text}`) rendered by `HowItWorks` as an `<ol>` in `section#how-it-works`.
-- Tests (`__tests__/site.test.ts`, node:test) pin the link lists and search page and layout source text.
-
-### Layout and Spacing Structure
-
-The responsive-spacing work replaced per-page padding with shared classes in `lib/site.ts`: `CONTAINER_CLASS` (header, footer), `PAGE_MAIN_CLASS` (home, content pages), `CARD_MAIN_CLASS` plus `CARD_CLASS` (consent, guide, upload, report, recommendations). All share `max-w-5xl px-4`, so edges line up. Only the layout wrapper uses `flex-1`. `layout.test.ts` pins these rules for every page except recommendations.
-
-Text fallback: header, stretching content wrapper and footer stack in a full-height column; every page's `<main>` uses one of two shared shells, and card pages place one narrow card inside it.
-
-### Content Pages (footer-menu-steps; updated for PR #16)
-
-`/faq`, `/about`, `/terms`, `/disclaimer`, `/privacy` are thin server pages rendering `ContentPage` with data from `lib/pages.ts` (`PAGES`); each exports `metadata` titled `<Name> | DailyFace`. Privacy adds one child paragraph with a `Link` to `/consent`.
+`/faq`, `/about`, `/terms`, `/disclaimer`, `/privacy` are thin server pages rendering `ContentPage` with data from `lib/pages.ts` (`PAGES`).
 
 ```mermaid
 flowchart LR
-    Consent["lib/consent.ts<br/>CONSENT_NOTICE"]
-    Site["lib/site.ts<br/>DISCLAIMER"]
-    Pages["lib/pages.ts<br/>PAGES"]
-    Routes["app/about, app/privacy<br/>and three more pages"]
+    Consent["lib/consent.ts\nCONSENT_NOTICE"]
+    Site["lib/site.ts\nCOPYRIGHT_OWNER, DISCLAIMER"]
+    Pages["lib/pages.ts\nPAGES"]
+    Routes["app/about, app/privacy\nand three more pages"]
     Shell["ContentPage"]
     Consent --> Pages
     Site --> Pages
@@ -252,20 +215,17 @@ flowchart LR
 
 Text fallback: shared sentences from `lib/consent.ts` and `lib/site.ts` feed the page text in `lib/pages.ts`; each route passes its entry to `ContentPage`, which renders it.
 
-Content shape: a section is `{ heading, body, list?, link? }`. `body` strings render as paragraphs, or as a bulleted or numbered list when `list` is set. `link` turns the first match of its words into a link. `intro` is optional. Other markup in the strings would show literally.
-
 ### Improvement Opportunities
 
-- Tell the user when the model names a filter instead of dropping it (this intent).
-- Use `needsDermatologistBanner` on the report page as well, so both pages follow the same safety rule.
-- Remove an old `df_skin_analysis` when the new browser-side read fails.
-- Guard `JSON.parse` of stored results on the report and recommendations pages.
+- Fix `lib/cameraCapture.ts` `openCamera` to allow front/rear camera selection — either remove the `facingMode` constraint, default to `'user'` (front camera, more natural for a selfie skin analysis app), or accept a `facingMode` parameter with a UI toggle in the upload page. The existing test must be updated.
 - Replace sessionStorage hand-off with URL param or server-side session for resilience to direct navigation.
 - Add CDN fallback or local copy of MediaPipe WASM for offline/poor-network scenarios; pin the `@latest` CDN URL.
+- Fix `productImageSrc` to accept absolute `https://` URLs and add `images.remotePatterns` to `next.config.ts` (product-image-fix intent).
+- Use `needsDermatologistBanner` on the report page as well, so both pages follow the same safety rule.
 
 ## Interaction Diagrams
 
-### Photo Upload and Analysis Flow (current)
+### Photo Upload and Analysis Flow (current, updated at c1e709a)
 
 Consent is enforced by `ConsentGuard` before this flow starts.
 
@@ -273,46 +233,56 @@ Consent is enforced by `ConsentGuard` before this flow starts.
 sequenceDiagram
     participant U as User
     participant UP as UploadPage
+    participant CC as lib/cameraCapture (facingMode: environment)
     participant FC as lib/faceCheck
+    participant RI as lib/resizeImage
+    participant AO as lib/analyzeOutcome
     participant API as /api/analyze
-    participant P as Gemini then Groq
-    participant D as lib/analyzeOutcome
     participant SS as sessionStorage
     participant RP as ReportPage
 
-    U->>UP: selects file or opens camera
+    U->>UP: taps Open Camera
+    UP->>CC: openCamera(videoEl)
+    CC->>CC: getUserMedia({video:{facingMode:'environment'}})
+    note over CC: Rear camera locked; no flip button
+    CC-->>UP: MediaStream (rear camera)
+    UP->>U: viewfinder with Take Photo + Cancel only
+    U->>UP: Take Photo
+    UP->>UP: captureFrame → handleFile → preview
+
     U->>UP: Analyse my skin
-    UP->>FC: checkFace(file)
-    FC-->>UP: ok, no_face or multiple_faces
+    UP->>FC: checkFace(file) [lazy import]
+    FC-->>UP: ok or reason
     alt face check fails
-        UP->>U: face check message
+        UP->>U: show FACE_CHECK_MESSAGES[reason]
     else face ok
-        UP->>FC: analyzeSkinFromFile(file), non-fatal
-        UP->>UP: resizeImage, longest edge 1024 px
-        UP->>API: POST multipart field front
-        API->>P: photo, fixed prompt, schema
-        P-->>API: JSON text
-        API->>API: validate, settle summary
-        API-->>UP: section 8 JSON plus summary, or error envelope
-        UP->>D: decideAnalyzeOutcome
-        alt usable photo
-            D-->>UP: report
-            UP->>SS: df_analysis, df_skin_analysis, remove df_edits
-            UP->>RP: open /report
-            RP->>U: skin report
-        else unusable photo, filter_detected included
-            D-->>UP: retake
-            UP->>U: reason message and Choose another photo
-        else failure
-            D-->>UP: error
-            UP->>U: friendly message and Try again
+        UP->>FC: analyzeSkinFromFile(file) [non-fatal]
+        UP->>RI: resizeImage(file, 1024)
+        RI-->>UP: JPEG blob
+        UP->>API: POST multipart field front (22s timeout)
+        alt timeout or network error
+            UP->>AO: decideAnalyzeOutcome({kind:timeout|network})
+            AO-->>UP: action:retry, message
+            UP->>U: show retry button
+        else response not ok
+            UP->>AO: decideAnalyzeOutcome({kind:response, status, body})
+            AO-->>UP: action, message, clearConsent?
+            UP->>U: show retake or retry button
+        else response ok, photo_quality.usable
+            API-->>UP: JSON section 8
+            UP->>AO: decideAnalyzeOutcome({kind:response, status:200, body})
+            AO-->>UP: action:report, clearConsent:true
+            UP->>SS: setItem df_analysis
+            UP->>RP: router.push('/report')
+            RP->>SS: getItem df_analysis
+            RP->>U: render skin report
         end
     end
 ```
 
-Text fallback: the user picks a photo and submits. The page checks the face count, reads skin landmarks, resizes and posts the JPEG. The route asks Gemini, then Groq if the first fails or answers badly, and returns a validated result or an error. The page stores a usable result and opens the report. An unusable photo, including a filtered one, shows its reason and asks for another photo. A failure offers a retry with the same photo and keeps consent.
+Text fallback: the user opens the camera — rear camera locked, no flip option. The user captures a photo, submits; the page checks faces in the browser, reads skin landmarks, resizes to 1024 px, and posts the JPEG as `front`. The outcome decision delegates to `lib/analyzeOutcome`. Consent is cleared only after the server responds. A retry keeps the resized blob for a consent-safe resend. A successful answer opens the report.
 
-### Recommendations Page (current)
+### Recommendations Page (current, real route)
 
 ```mermaid
 sequenceDiagram
@@ -321,28 +291,31 @@ sequenceDiagram
     participant SS as sessionStorage
     participant CL as lib/recommendClient
     participant API as /api/recommend
+    participant PI as ProductImage
 
     U->>RC: opens /recommendations
-    RC->>SS: getItem df_analysis and df_edits
+    RC->>SS: getItem df_analysis
     alt no analysis
         RC->>U: No analysis found, link to /consent
     else analysis found
-        RC->>CL: getRecommendations(edited analysis, choice, allergies)
-        CL->>API: POST analysis, budget_tier, allergies
+        RC->>CL: getRecommendations(analysis, choice)
+        CL->>API: POST analysis and budget_tier
         alt request fails
             API-->>CL: error envelope or network failure
             CL-->>RC: RecommendError (status, code)
-            RC->>U: error text and Try again, or Retake photo
+            RC->>U: error text and Try again
         else products returned
-            API-->>RC: products with why
-            RC->>U: cards with photos or drawings, and the routine
+            API-->>RC: products with why (including image_url from catalogue)
+            RC->>PI: productImageSrc(product)
+            PI-->>RC: null (all https:// URLs rejected by IN_APP_PATH guard)
+            RC->>U: cards with generic SVG drawings (no photos)
         end
         U->>RC: picks another budget
-        RC->>CL: getRecommendations with the new choice
+        RC->>CL: getRecommendations(analysis, new choice)
     end
 ```
 
-Text fallback: the page reads the analysis and the edits, asks the route for products, then shows cards and the morning and night routine. A refused analysis offers a retake; other failures offer a retry.
+Text fallback: the page reads the analysis, asks the route for products, renders cards. `ProductImage` calls `productImageSrc`, which returns null for all absolute `https://` URLs — so the generic SVG drawing renders instead of the product photo.
 
 ### Recommendation Service Flow (delivered, B4)
 
@@ -359,7 +332,7 @@ sequenceDiagram
 
     API->>S: body (readLimited, 32 KB) and startedAt
     S->>I: parse and clean body
-    I-->>S: analysis, budgetTier, allergies or error code
+    I-->>S: analysis, budgetTier or error code
     S->>R: candidates, pickByStep
     S->>C: cache lookup, kill switch, daily cap
     alt hit or disabled or capped
@@ -374,4 +347,4 @@ sequenceDiagram
     end
 ```
 
-Text fallback: the route reads the body with a size limit; the service cleans it, picks products with pure code, serves from the cache or template if the cache hits, the kill switch is on or the cap is spent, otherwise asks Gemini then Groq within one 4.5 s deadline, keeps only valid sentences and fills gaps with templates. Provider failures never fail the request.
+Text fallback: the route reads the body with a size limit; the service cleans it, picks products with pure code, serves from the cache or template if the cache hits, the kill switch is on or the cap is spent, otherwise asks Gemini then Groq within one 4.5 s deadline, keeps only valid sentences and fills gaps with templates.

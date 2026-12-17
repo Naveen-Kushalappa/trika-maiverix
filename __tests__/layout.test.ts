@@ -25,15 +25,15 @@ function spacing(cls: string, prefix: string) {
   return { base, sm };
 }
 
-test('container has 16px side padding and max-w-5xl (FR2.3, FR3.1)', () => {
+test('container has 16px side padding and max-w-5xl; the card pages are wider, max-w-7xl (FR2.3, FR3.1)', () => {
   const t = tokens(CONTAINER_CLASS);
   assert.ok(t.includes('px-4'));
   assert.ok(t.includes('max-w-5xl'));
   assert.ok(t.includes('mx-auto'));
   assert.ok(!t.some((x) => /^(sm:)?px-(?!4$)\d+$/.test(x)), 'no other px-* value');
-  for (const cls of [PAGE_MAIN_CLASS, CARD_MAIN_CLASS]) {
-    assert.ok(tokens(cls).includes('px-4') && tokens(cls).includes('max-w-5xl'));
-  }
+  // Plain pages stay at 5xl; the report and recommendations pages use the wider 7xl.
+  assert.ok(tokens(PAGE_MAIN_CLASS).includes('px-4') && tokens(PAGE_MAIN_CLASS).includes('max-w-5xl'));
+  assert.ok(tokens(CARD_MAIN_CLASS).includes('px-4') && tokens(CARD_MAIN_CLASS).includes('max-w-7xl'));
 });
 
 test('page and card main classes keep vertical padding within 4 / sm:6 and have no flex-1 (FR2.1, FR2.4, FR3.3)', () => {
@@ -52,11 +52,10 @@ test('page main gaps are at most 4 below 640px and 6 from sm: (FR2.2)', () => {
   assert.ok(gap.sm > 0 && gap.sm <= 6, `gap sm ${gap.sm}`);
 });
 
-test('card class uses space-y-4, max-w-sm and sm:max-w-md (FR2.4)', () => {
+test('card class uses space-y-4 and max-w-lg (FR2.4)', () => {
   const t = tokens(CARD_CLASS);
   assert.ok(t.includes('space-y-4'));
-  assert.ok(t.includes('max-w-sm'));
-  assert.ok(t.includes('sm:max-w-md'));
+  assert.ok(t.includes('max-w-lg'));
   assert.ok(spacing(CARD_CLASS, 'space-y').base <= 4);
 });
 

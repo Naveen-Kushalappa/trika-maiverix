@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { CARD_CLASS, CARD_MAIN_CLASS } from '@/lib/site';
-import { buildSkinRows, readReportSource } from '@/lib/reportRows';
+import { buildSkinRows, readReportSource, reportConcerns } from '@/lib/reportRows';
 import { SKIN_TYPES, type SkinType } from '@/lib/catalogue';
 import {
   ALLERGENS,
@@ -54,9 +54,25 @@ const SEVERITY_COLOUR: Record<Concern['severity'], string> = {
   severe: 'bg-accent-soft text-accent border border-accent/40',
 };
 
+// First letter up, the rest as it is ("light-dark" becomes "Light-dark").
+function upperFirst(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+// Each part of the face with a capital on every word: "Left Cheek, Under Eyes".
+function zoneTitleLabel(zones: string[]): string {
+  return zones
+    .map((z) => (z === 't_zone' ? 'T-Zone' : z.split('_').map(upperFirst).join(' ')))
+    .join(', ');
+}
+
 function zoneLabel(zones: string[]): string {
   if (zones.length === 0) return '';
-  return zones.map(z => z.replace(/_/g, ' ')).join(', ');
+  return zones.map((z) => (z === 't_zone' ? 'T-zone' : z.replace(/_/g, ' '))).join(', ');
+}
+
+function concernLabel(type: string): string {
+  return type === 'swellness' ? 'swelling' : type.replace(/_/g, ' ');
 }
 
 export default function ReportPage() {
@@ -65,6 +81,7 @@ export default function ReportPage() {
   // What the user changed (skin type, wrong concerns, allergies); saved for the recommendations page.
   const [edits, setEdits] = useState<UserEdits>({ removed_concerns: [], allergies: [] });
   const [draft, setDraft] = useState<UserEdits | null>(null); // non-null while the edit panel is open
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
 
   useEffect(() => {
     const raw = sessionStorage.getItem('df_analysis');
@@ -86,6 +103,18 @@ export default function ReportPage() {
     setEdits(readEdits(sessionStorage.getItem(EDITS_KEY)));
   }, []);
 
+  useEffect(() => {
+    // The upload page saves the analysed photo as a data URL under df_skin_image.
+    let url: string | null = null;
+    try {
+      url = localStorage.getItem('df_skin_image');
+    } catch {
+      url = null;
+    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (url) setPhotoUrl(url);
+  }, []);
+
   function saveEdits(next: UserEdits) {
     setEdits(next);
     setDraft(null);
@@ -99,11 +128,15 @@ export default function ReportPage() {
 
   // The report shows the analysis with the user's edits applied (the same view the products use).
   const shown = analysis ? applyEdits(analysis, edits) : null;
-  const otherConcerns = (shown?.concerns ?? []).filter((c) => !ROWED_TYPES.includes(c.type));
   const skinRows = buildSkinRows(shown ? shown.concerns : null, skinAnalysis, REPORT_SOURCE);
+  // The row findings plus the concerns without a row, only the most serious level present:
+  // severe, else moderate, else mild.
+  const concerns = reportConcerns(skinRows.rows, (shown?.concerns ?? []).filter((c) => !ROWED_TYPES.includes(c.type)));
   // The headline (skin type, confidence) follows the same order as the rows.
   const headline = REPORT_SOURCE === 'browser' && skinAnalysis ? skinAnalysis : (shown ?? skinAnalysis);
-  const skinTypeEdited = edits.skin_type !== undefined && !(REPORT_SOURCE === 'browser' && skinAnalysis);
+  // The user's chosen skin type wins over the found one, whichever result is the headline.
+  const skinTypeEdited = analysis !== null && edits.skin_type !== undefined;
+  const shownSkinType = skinTypeEdited ? edits.skin_type : headline?.skin_type;
 
   // The AI result is the report. The browser-side face analysis is only a fallback for when
   // there is no AI result, so the two can never disagree on screen.
@@ -125,8 +158,21 @@ export default function ReportPage() {
         {/* Header */}
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Your skin report</h1>
-          <p className="text-xs text-muted mt-1">Confidence: {headline?.confidence}</p>
+          <p className="text-xs text-muted mt-1">Confidence: <span className="capitalize">{headline?.confidence}</span></p>
         </div>
+
+        {/* Analysed photo */}
+        {photoUrl && (
+          <div className="relative w-full aspect-square overflow-hidden rounded-2xl border border-surface-border bg-surface shadow-sm">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={photoUrl}
+              alt="The photo you uploaded for analysis"
+              data-testid="report-photo"
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+          </div>
+        )}
 
         {/* Referral banner */}
         {analysis?.referral_flag && (
@@ -139,54 +185,71 @@ export default function ReportPage() {
         <section className="rounded-xl border border-surface-border bg-surface px-5 py-4 space-y-1 shadow-sm">
           <p className="text-xs font-medium text-muted uppercase tracking-wide">Skin type</p>
           <p className="text-xl font-semibold capitalize" data-testid="skin-type">
-            {headline?.skin_type}
+            {shownSkinType}
             {skinTypeEdited && (
               <span className="ml-2 text-xs font-normal normal-case text-muted">(edited by you)</span>
             )}
           </p>
           {analysis && (
             <p className="text-xs text-muted">
-              One photo can be misleading, for example after sweating or washing your face.
+              Skin type analysis from one photo can be inaccurate, you can edit this value in the section below
             </p>
           )}
         </section>
 
-        {/* Edit and allergies: only with an AI result, because products are matched from it. */}
+        {/* Your details and allergies: its own card, only with an AI result (products are matched from it). */}
         {analysis && draft === null && (
-          <section className="space-y-3" data-testid="your-details">
-            <div className="flex items-center justify-between gap-3">
-              <p className="text-xs font-medium text-muted uppercase tracking-wide">Your details</p>
-              <button
-                type="button"
-                data-testid="edit-button"
-                onClick={() =>
-                  setDraft({
-                    ...edits,
-                    removed_concerns: [...edits.removed_concerns],
-                    allergies: [...edits.allergies],
-                  })
-                }
-                className="min-h-11 rounded-full border border-sage/50 px-4 text-sm font-medium text-brand hover:bg-brand-soft"
-              >
-                Edit details and allergies
-              </button>
-            </div>
-            {edits.allergies.length > 0 ? (
-              <div className="flex flex-wrap gap-2" data-testid="allergy-pills">
-                {edits.allergies.map((id) => (
-                  <span key={id} className="rounded-full bg-accent-soft px-2 py-1 text-xs text-accent">
-                    No {ALLERGENS.find((a) => a.id === id)?.label}
-                  </span>
-                ))}
-              </div>
-            ) : (
-              <p className="text-xs text-muted">No allergies flagged. Products are not filtered for allergies yet.</p>
-            )}
-            {edits.removed_concerns.length > 0 && (
-              <p className="text-xs text-muted">
-                Removed by you: {edits.removed_concerns.map((c) => c.replace(/_/g, ' ')).join(', ')}
+          <section
+            className="space-y-4 rounded-xl border border-surface-border bg-surface px-5 py-4 shadow-sm"
+            data-testid="your-details"
+          >
+            <div className="space-y-1">
+              <p className="text-lg font-semibold tracking-tight text-foreground">Your details and allergies</p>
+              <p className="text-xs leading-relaxed text-muted">
+                Skin type not right, or allergic to something? Change it here before we pick your products.
               </p>
+            </div>
+
+            {edits.allergies.length > 0 && (
+              <div className="space-y-2">
+                <p className="text-xs font-medium text-foreground">Allergies</p>
+                <div className="flex flex-wrap gap-2" data-testid="allergy-pills">
+                  {edits.allergies.map((id) => (
+                    <span key={id} className="rounded-full bg-accent-soft px-3 py-1 text-xs font-medium text-accent">
+                      No {ALLERGENS.find((a) => a.id === id)?.label}
+                    </span>
+                  ))}
+                </div>
+              </div>
             )}
+
+            {edits.removed_concerns.length > 0 && (
+              <div className="space-y-2">
+                <p className="text-xs font-medium text-foreground">Concerns you removed</p>
+                <div className="flex flex-wrap gap-2" data-testid="removed-pills">
+                  {edits.removed_concerns.map((c) => (
+                    <span key={c} className="rounded-full border border-sage/50 px-3 py-1 text-xs capitalize text-muted">
+                      {c.replace(/_/g, ' ')}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <button
+              type="button"
+              data-testid="edit-button"
+              onClick={() =>
+                setDraft({
+                  ...edits,
+                  removed_concerns: [...edits.removed_concerns],
+                  allergies: [...edits.allergies],
+                })
+              }
+              className="flex min-h-11 w-full items-center justify-center rounded-full border border-sage/50 px-4 text-sm font-medium text-brand transition-colors hover:bg-brand-soft"
+            >
+              Edit details and allergies
+            </button>
           </section>
         )}
 
@@ -218,7 +281,7 @@ export default function ReportPage() {
                   );
                 })}
               </div>
-              <p className="text-xs text-muted">Found from your photo: {analysis.skin_type}.</p>
+              <p className="text-xs text-muted">Found from your photo: {upperFirst(analysis.skin_type)}.</p>
             </fieldset>
 
             {analysis.concerns.length > 0 && (
@@ -246,7 +309,7 @@ export default function ReportPage() {
                             },
                         );
                       }}
-                      className="h-5 w-5 accent-brand"
+                      className="h-5 w-5 shrink-0 accent-brand"
                     />
                     {type.replace(/_/g, ' ')}
                   </label>
@@ -256,7 +319,7 @@ export default function ReportPage() {
 
             <fieldset className="space-y-2">
               <legend className="text-xs font-medium text-muted uppercase tracking-wide">
-                Allergies (products with these are left out)
+                Your allergies (if any)
               </legend>
               <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
                 {ALLERGENS.map((a) => (
@@ -279,7 +342,7 @@ export default function ReportPage() {
                             },
                         );
                       }}
-                      className="h-5 w-5 accent-brand"
+                      className="h-5 w-5 shrink-0 accent-brand"
                     />
                     {a.label}
                   </label>
@@ -287,7 +350,7 @@ export default function ReportPage() {
               </div>
             </fieldset>
 
-            <div className="flex flex-col gap-2 sm:flex-row">
+            <div className="flex flex-col gap-3 border-t border-surface-border pt-5">
               <button
                 type="button"
                 data-testid="save-edits"
@@ -297,7 +360,7 @@ export default function ReportPage() {
                   if (next.skin_type === analysis.skin_type) delete next.skin_type;
                   saveEdits(next);
                 }}
-                className="flex min-h-11 items-center justify-center rounded-full bg-brand px-6 text-sm font-medium text-brand-foreground hover:opacity-90"
+                className="flex min-h-12 w-full items-center justify-center rounded-full bg-brand px-6 text-sm font-semibold text-brand-foreground shadow-sm transition-opacity hover:opacity-90"
               >
                 Save changes
               </button>
@@ -305,7 +368,7 @@ export default function ReportPage() {
                 type="button"
                 data-testid="cancel-edits"
                 onClick={() => setDraft(null)}
-                className="flex min-h-11 items-center justify-center rounded-full border border-sage/50 px-6 text-sm text-brand hover:bg-brand-soft"
+                className="flex min-h-12 w-full items-center justify-center rounded-full border border-sage/50 px-6 text-sm font-medium text-brand transition-colors hover:bg-brand-soft"
               >
                 Cancel
               </button>
@@ -313,7 +376,7 @@ export default function ReportPage() {
                 type="button"
                 data-testid="reset-edits"
                 onClick={() => saveEdits({ removed_concerns: [], allergies: [] })}
-                className="flex min-h-11 items-center justify-center px-4 text-sm text-muted underline"
+                className="mx-auto flex min-h-11 items-center justify-center px-4 text-sm text-muted underline underline-offset-4 hover:text-foreground"
               >
                 Reset to the found result
               </button>
@@ -323,33 +386,43 @@ export default function ReportPage() {
 
         {/* Skin analysis rows: the AI result first; the browser-side analysis fills what the AI
             cannot say (skin colour, swellness) and is the whole source when there is no AI result. */}
-        <section className="space-y-4" data-testid="skin-analysis">
+        <section className="space-y-3" data-testid="skin-analysis">
           <p className="text-xs font-medium text-muted uppercase tracking-wide">Skin analysis</p>
 
-          {skinRows.skinColor && (
-            <div className="flex items-center justify-between space-x-3">
-              <p className="text-sm font-medium text-muted">Skin color</p>
-              <div className="rounded-lg border border-surface-border bg-surface px-3 py-2 text-xl font-semibold">
-                {skinRows.skinColor}
+          <div className="divide-y divide-surface-border rounded-xl border border-surface-border bg-surface px-5 shadow-sm">
+            {skinRows.skinColor && (
+              <div className="flex items-center justify-between gap-3 py-3">
+                <p className="text-sm font-medium text-foreground">Skin color</p>
+                <p className="text-sm font-semibold" data-testid="skin-color">
+                  {upperFirst(skinRows.skinColor)}
+                </p>
               </div>
-            </div>
-          )}
+            )}
 
-          {skinRows.rows.map((row) =>
-            row.state.kind === 'unknown' ? null : (
-              <div key={row.key} className="flex items-center justify-between space-x-3">
-                <p className="text-sm font-medium text-muted">{row.label}</p>
-                {row.state.kind === 'found' ? (
-                  <div className={`flex items-center gap-2 rounded-lg px-3 py-2 text-xs ${SEVERITY_COLOUR[row.state.severity]}`}>
-                    <span className="font-medium capitalize">{row.state.severity}</span>
-                    {zoneLabel(row.state.zones)}
+            {skinRows.rows.map((row) =>
+              row.state.kind === 'unknown' ? null : (
+                <div key={row.key} className="flex items-center justify-between gap-6 py-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-foreground">{row.label}</p>
+                    {row.state.kind === 'found' && row.state.zones.length > 0 && (
+                      <p className="mt-1 text-xs leading-relaxed text-muted">
+                        {upperFirst(zoneLabel(row.state.zones))}
+                      </p>
+                    )}
                   </div>
-                ) : (
-                  <p className="text-xs text-muted">None detected</p>
-                )}
-              </div>
-            ),
-          )}
+                  {row.state.kind === 'found' ? (
+                    <span
+                      className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold tracking-wide uppercase ${SEVERITY_COLOUR[row.state.severity]}`}
+                    >
+                      {row.state.severity}
+                    </span>
+                  ) : (
+                    <p className="shrink-0 text-xs text-muted">None detected</p>
+                  )}
+                </div>
+              ),
+            )}
+          </div>
         </section>
 
         {/* Summary */}
@@ -361,20 +434,25 @@ export default function ReportPage() {
         )}
 
         {/* Concerns */}
-        {analysis && otherConcerns.length > 0 && (
+        {concerns.length > 0 && (
           <section className="space-y-3">
             <p className="text-xs font-medium text-muted uppercase tracking-wide">Concerns</p>
-            {otherConcerns.map((c) => (
-              <div key={c.type} className="rounded-xl border border-surface-border bg-surface px-4 py-3 space-y-1 shadow-sm">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium capitalize">{c.type.replace('_', ' ')}</span>
-                  <span className={`text-xs font-medium uppercase tracking-wide px-2 py-0.5 rounded-full ${SEVERITY_COLOUR[c.severity]}`}>
-                    {c.severity}
-                  </span>
+            {concerns.map((c) => (
+              <div
+                key={c.type}
+                className="flex items-center justify-between gap-6 rounded-xl border border-surface-border bg-surface px-4 py-3 shadow-sm"
+              >
+                <div className="min-w-0">
+                  <p className="text-sm font-medium capitalize">{concernLabel(c.type)}</p>
+                  {c.zones.length > 0 && (
+                    <p className="mt-1 text-xs leading-relaxed text-muted">{zoneTitleLabel(c.zones)}</p>
+                  )}
                 </div>
-                <p className="text-xs text-muted">
-                  Zones: {c.zones.map(z => z.replace('_', ' ')).join(', ')}
-                </p>
+                <span
+                  className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold tracking-wide uppercase ${SEVERITY_COLOUR[c.severity]}`}
+                >
+                  {c.severity}
+                </span>
               </div>
             ))}
           </section>
@@ -396,7 +474,7 @@ export default function ReportPage() {
 
         {/* Disclaimer */}
         <p className="text-xs text-muted text-center pt-2">
-          Daily Face gives cosmetic guidance, not a medical diagnosis.
+          Daily Face only gives cosmetic guidance, not medical diagnosis.
         </p>
 
         {/* Recommendations: they need the AI result */}
@@ -415,7 +493,7 @@ export default function ReportPage() {
           href="/consent"
           className="flex h-11 w-full items-center justify-center rounded-lg border border-sage/50 bg-surface text-sm text-brand hover:bg-brand-soft transition-colors"
         >
-          Analyse another photo
+          Analyse a different photo
         </Link>
       </div>
     </main>

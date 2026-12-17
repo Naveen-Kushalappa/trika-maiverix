@@ -5,16 +5,16 @@ export const APP_NAME = 'DailyFace';
 export const APP_DESCRIPTION =
   'DailyFace looks at a face photo and gives cosmetic skin guidance.';
 export const COPYRIGHT_OWNER = 'DailyFace by Trika Technologies';
-export const DISCLAIMER = 'DailyFace gives cosmetic guidance, not a medical diagnosis.';
+export const DISCLAIMER = 'Daily Face only gives cosmetic guidance, not medical diagnosis.';
 
 // Shared layout classes. Written as whole literal strings so Tailwind can see
 // every class name. Small-screen values first, wider-screen values after `sm:`.
 export const CONTAINER_CLASS = 'mx-auto w-full max-w-5xl px-4';
 export const PAGE_MAIN_CLASS =
   'mx-auto w-full max-w-5xl px-4 flex flex-col gap-4 py-4 sm:gap-6 sm:py-6';
-export const CARD_MAIN_CLASS = 'mx-auto w-full max-w-5xl px-4 py-4 sm:py-6';
+export const CARD_MAIN_CLASS = 'mx-auto w-full max-w-7xl px-4 py-4 sm:py-6';
 export const CARD_CLASS =
-  'mx-auto w-full max-w-sm space-y-4 rounded-3xl border border-black/5 bg-background p-6 shadow-sm dark:border-white/10 sm:max-w-md sm:p-8';
+  'mx-auto w-full max-w-lg space-y-4 rounded-3xl border border-black/5 bg-background p-6 shadow-sm dark:border-white/10 sm:max-w-lg sm:p-8';
 
 export interface SiteLink {
   label: string;

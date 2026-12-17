@@ -3,95 +3,71 @@
 ## Run Record
 
 - Date: 2026-12-17
-- Commit: 4bf67511bc93bdfc6990d33d2926ef1d89b40b4b
-- Run type: focused scan merged into a STALE store (last built by intent about-us-content at b1238a8). This run (intent 261217-filter-warning) deeply analyzed the photo analysis path: the analyze route and its modules, the contract validator, the provider layer, the upload and report pages, and the tests that pin them. Prior prose outside this area is preserved, with outdated statements about the product images, About Us, AM/PM routine and allergies corrected from a light read. The store's earlier deep coverage was demoted to shallow.
-- Previous runs: b1238a8 (about-us-content), 16c84e5 (product-image-fix), a80ea8f (real-analyze-endpoint).
-- Less certain prose: the homepage, layout, catalogue data and recommend service sections come from earlier scans and were not fully re-read.
+- Commit: c1e709ad9fc4c422dd7f967f53f795bb4f215206
+- Run type: focused scan merged into a STALE store (last built by intent about-us-content at b1238a8). This run (intent 261217-camera-switch-fix) deeply analyzed `app/upload/page.tsx`, `lib/cameraCapture.ts`, `app/_components/FaceScanIllustration.tsx`, and `app/upload/guide/page.tsx`. Root cause found: `lib/cameraCapture.ts` line 21 — `facingMode: 'environment'` locks `getUserMedia` to the rear camera; no camera-flip UI exists. Prior prose for areas outside these paths is preserved; the store's earlier deep coverage is demoted to shallow.
+- Previous run: b1238a8b0934b8360181103c429568e94a20fc29 (intent about-us-content) deeply analyzed About Us, Privacy, ContentPage, lib/pages.ts, lib/site.ts, lib/consent.ts and their tests. Its paths are listed as shallow here.
+- Known stale prose: the analyze, upload (prior description), report and provider-layer sections describe commit a80ea8f/b1238a8, before PR #13 (PLAN A3-A5). The upload page has been substantially updated since that scan. This run re-read it completely.
 
 ## Scope of Analysis
 
 ```yaml
 scope_version: 1
 kind: partial
-intent: filter-warning
-fingerprint: ceee2300490643aee329a16b2e43ebeeaecf4c1b
+intent: camera-switch-fix
+fingerprint: 2a6a1c25883b43eb47e92c1675c32cf874a3a7d2
 analyzed:
   paths:
-    - app/api/analyze/
     - app/upload/
-    - app/report/
-    - lib/analyzeOutcome.ts
-    - lib/analyzePrompt.ts
-    - lib/analyzeService.ts
-    - lib/analyzeSummary.ts
-    - lib/analyzeUpload.ts
-    - lib/contract.ts
-    - lib/qualityMessages.ts
-    - lib/reportRows.ts
-    - lib/faceCheck.ts
-    - lib/userEdits.ts
-    - lib/recommendInput.ts
-    - lib/llm/
-    - __tests__/analyzeFakes.ts
-    - __tests__/analyzeOutcome.test.ts
-    - __tests__/analyzePrompt.test.ts
-    - __tests__/analyzeService.test.ts
-    - __tests__/analyzeSummary.test.ts
-    - __tests__/contract.test.ts
-    - __tests__/qualityMessages.test.ts
-    - __tests__/reportRows.test.ts
+    - app/_components/FaceScanIllustration.tsx
   components:
-    - AnalyzeAPIRoute
-    - analyzeService
-    - analyzeUpload
-    - analyzePrompt
-    - analyzeSummary
-    - contract
-    - analyzeOutcome
     - UploadPage
+    - UploadContent
     - GuidePage
-    - ReportPage
-    - reportRows
-    - userEdits
-    - recommendInput
-    - llmProviderLayer
-    - faceCheck
-    - qualityMessages
+    - FaceScanIllustration
+    - openCamera
+    - isCameraSupported
+    - captureFrame
+    - stopStream
 shallow:
   paths:
     - app/about/
-    - app/privacy/
     - app/_components/ContentPage.tsx
+    - app/privacy/
     - lib/pages.ts
     - lib/site.ts
     - lib/consent.ts
     - __tests__/pages.test.ts
     - __tests__/site.test.ts
     - app/api/
-    - app/recommendations/
-    - app/_components/BudgetSelector.tsx
-    - app/_components/ProductCard.tsx
-    - app/_components/ProductImage.tsx
-    - app/_components/
-    - app/globals.css
-    - app/layout.tsx
-    - app/
+    - app/report/page.tsx
+    - lib/llm/
+    - lib/qualityMessages.ts
     - lib/resizeImage.ts
     - lib/readLimited.ts
     - lib/recommendService.ts
+    - lib/recommendInput.ts
+    - lib/faceCheck.ts
+    - package.json
+    - __tests__/recommendSecurity.test.ts
+    - __tests__/qualityMessages.test.ts
     - lib/recommend.ts
     - lib/recommendations.ts
     - lib/recommendWhy.ts
     - lib/recommendClient.ts
-    - lib/routine.ts
     - lib/catalogue.ts
     - lib/ingredientMap.ts
     - lib/explanationGuard.ts
     - lib/cameraCapture.ts
     - lib/
+    - app/recommendations/
+    - app/_components/BudgetSelector.tsx
+    - app/_components/ProductCard.tsx
+    - app/_components/
+    - app/globals.css
+    - app/layout.tsx
+    - app/
     - data/
     - public/
-    - __tests__/recommendSecurity.test.ts
     - __tests__/recommend.test.ts
     - __tests__/explanationGuard.test.ts
     - __tests__/recommendationsPage.test.ts
@@ -114,12 +90,11 @@ shallow:
     - next.config.ts
     - tsconfig.json
     - eslint.config.mjs
-    - package.json
-    - package-lock.json
     - SPEC.md
     - PLAN.md
     - tasks.csv
     - README.md
+    - package-lock.json
     - .gitignore
     - .gitattributes
     - .env.example

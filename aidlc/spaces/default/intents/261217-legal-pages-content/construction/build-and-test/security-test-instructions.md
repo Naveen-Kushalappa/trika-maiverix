@@ -1,0 +1,1 @@
+No auth/data surface change. The consent flow's only state is three client-side booleans gating a button; `giveConsent`/`sessionStorage` logic is unchanged. Covered by existing `consent.test.ts` and new `consentPageContent.test.ts`.

@@ -1,0 +1,1 @@
+`__tests__/pages.test.ts`: 10/10 pass, including FR3.5 (every `CONSENT_NOTICE` line appears verbatim in the privacy page). No code changed by this intent; result confirms already-shipped content remains correct.

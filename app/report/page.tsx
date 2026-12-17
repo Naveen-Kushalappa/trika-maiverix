@@ -59,6 +59,13 @@ function upperFirst(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+// Each part of the face with a capital on every word: "Left Cheek, Under Eyes".
+function zoneTitleLabel(zones: string[]): string {
+  return zones
+    .map((z) => (z === 't_zone' ? 'T-Zone' : z.split('_').map(upperFirst).join(' ')))
+    .join(', ');
+}
+
 function zoneLabel(zones: string[]): string {
   if (zones.length === 0) return '';
   return zones.map((z) => (z === 't_zone' ? 'T-zone' : z.replace(/_/g, ' '))).join(', ');
@@ -431,16 +438,21 @@ export default function ReportPage() {
           <section className="space-y-3">
             <p className="text-xs font-medium text-muted uppercase tracking-wide">Concerns</p>
             {concerns.map((c) => (
-              <div key={c.type} className="rounded-xl border border-surface-border bg-surface px-4 py-3 space-y-1 shadow-sm">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium capitalize">{concernLabel(c.type)}</span>
-                  <span className={`text-xs font-medium uppercase tracking-wide px-2 py-0.5 rounded-full ${SEVERITY_COLOUR[c.severity]}`}>
-                    {c.severity}
-                  </span>
+              <div
+                key={c.type}
+                className="flex items-center justify-between gap-6 rounded-xl border border-surface-border bg-surface px-4 py-3 shadow-sm"
+              >
+                <div className="min-w-0">
+                  <p className="text-sm font-medium capitalize">{concernLabel(c.type)}</p>
+                  {c.zones.length > 0 && (
+                    <p className="mt-1 text-xs leading-relaxed text-muted">{zoneTitleLabel(c.zones)}</p>
+                  )}
                 </div>
-                {c.zones.length > 0 && (
-                  <p className="text-xs text-muted">Zones: {zoneLabel(c.zones)}</p>
-                )}
+                <span
+                  className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold tracking-wide uppercase ${SEVERITY_COLOUR[c.severity]}`}
+                >
+                  {c.severity}
+                </span>
               </div>
             ))}
           </section>

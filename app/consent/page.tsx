@@ -80,7 +80,7 @@ export default function ConsentPage() {
               checked={agreedAge}
               onChange={(e) => setAgreedAge(e.target.checked)}
               data-testid="consent-checkbox-age"
-              className="mt-0.5 h-5 w-5 shrink-0"
+              className="mt-0.5 h-5 w-5 shrink-0 accent-brand"
             />
             <span>I am 18 years or older.</span>
           </label>
@@ -91,7 +91,7 @@ export default function ConsentPage() {
               checked={agreedOwnPhoto}
               onChange={(e) => setAgreedOwnPhoto(e.target.checked)}
               data-testid="consent-checkbox-own-photo"
-              className="mt-0.5 h-5 w-5 shrink-0"
+              className="mt-0.5 h-5 w-5 shrink-0 accent-brand"
             />
             <span>The photo I upload will be of my own face.</span>
           </label>
@@ -102,7 +102,7 @@ export default function ConsentPage() {
               checked={agreedProcess}
               onChange={(e) => setAgreedProcess(e.target.checked)}
               data-testid="consent-checkbox-process"
-              className="mt-0.5 h-5 w-5 shrink-0"
+              className="mt-0.5 h-5 w-5 shrink-0 accent-brand"
             />
             <span>
               I agree to DailyFace processing my photo as described above, and I have read the Privacy

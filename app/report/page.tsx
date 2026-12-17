@@ -327,7 +327,7 @@ export default function ReportPage() {
           <p className="text-xs font-medium text-muted uppercase tracking-wide">Skin analysis</p>
 
           {skinRows.skinColor && (
-            <div className="flex items-center justify-between space-x-3">
+            <div className="flex items-start justify-between space-x-3">
               <p className="text-sm font-medium text-muted">Skin color</p>
               <div className="rounded-lg border border-surface-border bg-surface px-3 py-2 text-xl font-semibold">
                 {skinRows.skinColor}
@@ -337,7 +337,7 @@ export default function ReportPage() {
 
           {skinRows.rows.map((row) =>
             row.state.kind === 'unknown' ? null : (
-              <div key={row.key} className="flex items-center justify-between space-x-3">
+              <div key={row.key} className="flex items-start justify-between space-x-3">
                 <p className="text-sm font-medium text-muted">{row.label}</p>
                 {row.state.kind === 'found' ? (
                   <div className={`flex items-center gap-2 rounded-lg px-3 py-2 text-xs ${SEVERITY_COLOUR[row.state.severity]}`}>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState, useEffect } from 'react';
+import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 import { resizeImage } from '@/lib/resizeImage';
 import { FACE_CHECK_MESSAGES } from '@/lib/qualityMessages';
@@ -334,6 +335,15 @@ function UploadContent() {
   return (
     <main className={CARD_MAIN_CLASS}>
       <div className={CARD_CLASS}>
+        {/* Hidden while analysing: the answer would open the report after the person had left. */}
+        <Link
+          href="/consent"
+          data-testid="link-back"
+          className={`text-sm text-muted hover:text-brand ${isSubmitting ? 'invisible' : ''}`}
+        >
+          ← Back
+        </Link>
+
         <h1 className="text-2xl font-semibold tracking-tight">Upload your photo</h1>
 
         {status === 'camera' ? (
